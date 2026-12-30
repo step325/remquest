@@ -1,12 +1,15 @@
 <body></body>
 <script type="text/javascript">
-  const urlSearchParams = new URLSearchParams(window.location.search);
-  const queryParams = Object.fromEntries(urlSearchParams.entries());
-  const widgetName = queryParams["widgetName"];
-  if (widgetName == undefined) {document.body.innerHTML+="Widget ID not specified."}
+  const widgetName = new URLSearchParams(window.location.search).get('widgetName');
 
-  const s = document.createElement('script');
-  s.type = "module";
-  s.src = widgetName+"-sandbox.js";
-  document.body.appendChild(s);
+  // Il nome arriva dall'indirizzo: senza controllo potrebbe essere un URL
+  // esterno e la pagina ne caricherebbe lo script.
+  if (!widgetName || !/^[A-Za-z0-9_-]+$/.test(widgetName)) {
+    document.body.textContent = 'Widget ID missing or not valid.';
+  } else {
+    const s = document.createElement('script');
+    s.type = 'module';
+    s.src = './' + widgetName + '-sandbox.js';
+    document.body.appendChild(s);
+  }
 </script>
