@@ -9,9 +9,9 @@ const NATURE = {
 
 export const NATURE_TRACKS: Readonly<Record<string, Track>> = {
   'music:storm': { ...NATURE, air: { rain: 0.4, thunder: 0.8, drops: 0.3 } },
-  'music:forest': { ...NATURE, air: { birds: 1.4, wind: 0.15, stream: 0.16 } },
-  'music:shore': { ...NATURE, air: { waves: 1, wind: 0.12 } },
-  'music:hearth': { ...NATURE, air: { fire: 1, rain: 0.18 } },
+  'music:forest': { ...NATURE, air: { birds: 1.4, wind: 0.08, stream: 0.16 } },
+  'music:shore': { ...NATURE, air: { waves: 1 } },
+  'music:hearth': { ...NATURE, air: { fire: 1 } },
   // Il tappeto cambia accordo ogni due battute: quasi fermo, ma respira
   'music:cocoon': {
     ...NATURE, bpm: 60, verse: 'Cadd9 Cadd9 Am9 Am9 Fmaj9 Fmaj9 Gsus2 Gsus2',

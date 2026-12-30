@@ -33,8 +33,9 @@ interface Bus {
 }
 
 /** Posa una nota sul cerchio, con la sua coda */
-function lay(bus: Bus, hit: Hit, sample: Float32Array, step: number): void {
-  const [level, side, send] = DESK[hit.part];
+function lay(bus: Bus, hit: Hit, sample: Float32Array, step: number, trim: number): void {
+  const [fader, side, send] = DESK[hit.part];
+  const level = fader * trim;
   const { length } = bus.send;
   const drum = DRUMS.has(hit.part);
   const out = drum ? bus.drums : bus.music;
@@ -120,7 +121,7 @@ export async function render(id: string, track: Track, breathe: Breathe = async 
   const hits = score(id, track);
   const sampleOf = instruments(track);
   for (const [n, hit] of hits.entries()) {
-    lay(bus, hit, sampleOf(hit), step);
+    lay(bus, hit, sampleOf(hit), step, track.mix?.[hit.part as 'hand'] ?? 1);
     if (n % 60 === 59) await breathe();
   }
   duck(bus, hits, step);

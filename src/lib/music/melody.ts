@@ -2,6 +2,7 @@
 
 import type { Hit } from './score';
 import { type Chord, dice, scaleOf } from './theory';
+import type { Track } from './types';
 
 /** Un'idea dura due battute: quando attaccano le note, in sedicesimi */
 const RHYTHMS: Readonly<Record<12 | 16, readonly (readonly number[])[]>> = {
@@ -20,6 +21,11 @@ const RHYTHMS: Readonly<Record<12 | 16, readonly (readonly number[])[]>> = {
     [0, 2, 4, 6, 12, 16],
     [6, 10, 12, 16, 18],
   ],
+};
+/** Il respiro lungo: poche note tenute, da flauto che ha tempo */
+const BREATHS: Readonly<Record<12 | 16, readonly (readonly number[])[]>> = {
+  16: [[0, 12, 16], [0, 4, 6, 20], [2, 16, 28], [0, 14, 16, 18], [0, 10, 24]],
+  12: [[0, 10, 12], [0, 6, 18], [0, 4, 12, 22], [2, 12, 18]],
 };
 /** Di quanti gradini si muove ogni nota rispetto a quella prima */
 const CONTOURS: readonly (readonly number[])[] = [
@@ -70,13 +76,15 @@ interface Stage {
   rungs: readonly number[];
   /** Sedicesimi in una battuta */
   bar: number;
+  /** Quanto puo' durare una nota, in sedicesimi */
+  held: number;
 }
 
 /**
  * Le otto battute di una parte: idea, risposta, di nuovo l'idea, e una chiusa di
  * una nota sola. La ripetizione e' voluta: quello che si prevede non distrae.
  */
-function phrase({ chords, rungs, bar }: Stage, ideas: readonly [Idea, Idea], first: number, force: number): Hit[] {
+function phrase({ chords, rungs, bar, held }: Stage, ideas: readonly [Idea, Idea], first: number, force: number): Hit[] {
   const hits: Hit[] = [];
   let place = first;
   for (const [turn, idea] of [ideas[0], ideas[1], ideas[0], null].entries()) {
@@ -86,9 +94,13 @@ function phrase({ chords, rungs, bar }: Stage, ideas: readonly [Idea, Idea], fir
       const strong = at % 8 === 0 || i === onsets.length - 1;
       const wish = i === 0 ? first + (turn === 1 ? 1 : 0) : place + (idea?.contour[i] ?? 0);
       place = settle(rungs, wish, chord, strong);
-      const gap = (onsets[i + 1] ?? at + 10) - at;
+      const gap = (onsets[i + 1] ?? Math.max(at + 10, held)) - at;
+      const midi = rungs[place];
+      const next = chords[turn * 2 + Math.floor(at / bar) + 1];
+      // Una nota tenuta che stride con l'accordo dopo si ferma prima che arrivi
+      const room = next && clashes(midi, next) ? bar - (at % bar) : held;
       hits.push({
-        part: 'lead', at: turn * 2 * bar + at, len: Math.min(gap * 0.95, 10), midi: rungs[place],
+        part: 'lead', at: turn * 2 * bar + at, len: Math.min(gap * 0.95, held, room), midi,
         vel: force * (strong ? 0.8 : 0.62),
       });
     });
@@ -96,16 +108,22 @@ function phrase({ chords, rungs, bar }: Stage, ideas: readonly [Idea, Idea], fir
   return hits;
 }
 
-/** La melodia tace nella prima parte, canta nelle due di mezzo, accenna nell'ultima */
-export function melody(id: string, tonic: string, chords: readonly Chord[], bar: 12 | 16): readonly Hit[] {
+/**
+ * La canzone tace nella prima parte, canta nelle due di mezzo, accenna
+ * nell'ultima. Il respiro lungo invece non lascia mai la scena.
+ */
+export function melody(id: string, { tonic, tune = 'song' }: Track, chords: readonly Chord[], bar: 12 | 16): readonly Hit[] {
   const roll = dice(`${id}:melodia`);
   const rungs = ladder(tonic);
-  const idea = (): Idea => ({ rhythm: pick(RHYTHMS[bar], roll), contour: pick(CONTOURS, roll) });
+  const idea = (): Idea => ({ rhythm: pick((tune === 'song' ? RHYTHMS : BREATHS)[bar], roll), contour: pick(CONTOURS, roll) });
   const [a, b, c] = [idea(), idea(), idea()];
   const middle = Math.floor(rungs.length / 2);
   const part = (n: number, ideas: readonly [Idea, Idea], first: number, force: number) =>
-    phrase({ chords: chords.slice(n * 8, n * 8 + 8), rungs, bar }, ideas, first, force)
+    phrase({ chords: chords.slice(n * 8, n * 8 + 8), rungs, bar, held: tune === 'song' ? 10 : 18 }, ideas, first, force)
       .map((hit) => ({ ...hit, at: hit.at + n * 8 * bar }));
+  if (tune === 'breath') {
+    return [...part(0, [a, b], middle, 0.8), ...part(1, [b, a], middle + 1, 1), ...part(2, [c, b], middle + 2, 1), ...part(3, [a, c], middle, 0.85)];
+  }
   return [
     ...part(1, [a, b], middle, 1),
     ...part(2, [c, b], middle + 1, 0.95),

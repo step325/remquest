@@ -101,6 +101,36 @@ test('gli strumenti sono vivi e finiti', () => {
   }
 });
 
+/** Quanto e' forte una frequenza precisa dentro un suono */
+function forza(data: Float32Array, hz: number): number {
+  let [re, im] = [0, 0];
+  const n = RATE * 0.4;
+  for (let i = 0; i < n; i++) {
+    const w = data[i + 1600] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n));
+    re += w * Math.cos((2 * Math.PI * hz * i) / RATE);
+    im += w * Math.sin((2 * Math.PI * hz * i) / RATE);
+  }
+  return Math.hypot(re, im);
+}
+
+test('la nota vera e\' sempre la piu\' forte', () => {
+  // Con l'ottava piu' forte della fondamentale uno strumento intonato sembra
+  // scordato: e' successo con chitarra, liuto e arpa
+  for (const [id, voce] of Object.entries(VOICES)) {
+    for (const midi of [48, 55, 62, 67, 74, 79]) {
+      const nota = voce(hertz(midi));
+      const vera = forza(nota, hertz(midi));
+      for (const n of [2, 3, 4, 5]) assert.ok(forza(nota, hertz(midi) * n) < vera * 0.8, `${id} ${midi}: armonica ${n}`);
+    }
+  }
+});
+
+test('ogni brano ha una base sua', () => {
+  // Stesso strumento con lo stesso giro di dita: all'orecchio e' lo stesso brano
+  const basi = brani.filter(([, t]) => t.hand).map(([, t]) => `${t.hand} ${t.comp} ${t.drums}`);
+  assert.equal(new Set(basi).size, basi.length, basi.sort().join(', '));
+});
+
 test('un brano finito ha il volume giusto e non distorce', async () => {
   const [id, track] = brani[0];
   const anello = await render(id, track);

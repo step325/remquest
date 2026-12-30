@@ -1,74 +1,11 @@
-/** I rumori d'ambiente: pioggia, fuoco, mare, bosco. Ad anello come il resto. */
+/** Il tempo che fa: pioggia, fuoco, mare, vento, bosco. I luoghi sono in air_places.ts. */
 
-import { RATE, type Stereo, cycle, filter, run, stereo } from './dsp';
+import { type Air, type Sprinkle, TAU, brown, join, pink, sprinkle, times, white, wide } from './air_kit';
+import { PLACES } from './air_places';
+import { RATE, cycle, filter, run } from './dsp';
 import type { AirId } from './types';
 
-const TAU = 2 * Math.PI;
-type Roll = () => number;
-type Air = (length: number, roll: Roll) => Stereo;
-
-const white = (length: number, roll: Roll): Float32Array =>
-  Float32Array.from({ length }, () => roll() * 2 - 1);
-
-/** Due orecchie con due rumori diversi: e' cosi' che l'aria sembra larga */
-const wide = (make: (side: number) => Float32Array): Stereo => [make(0), make(1)];
-
-const times = (data: Float32Array, level: (i: number) => number): Float32Array => {
-  for (let i = 0; i < data.length; i++) data[i] *= level(i);
-  return data;
-};
-
-/** Un filtro a un polo, col giro di riscaldamento come tutti gli altri */
-function leak(data: Float32Array, keep: number, take: number): Float32Array {
-  const out = new Float32Array(data.length);
-  let last = 0;
-  for (let i = Math.max(0, data.length - RATE); i < data.length; i++) last = last * keep + data[i] * take;
-  for (let i = 0; i < data.length; i++) out[i] = last = last * keep + data[i] * take;
-  return out;
-}
-
-/** Rumore bruno: ogni campione ricorda quello prima, e gli acuti spariscono */
-const brown = (length: number, roll: Roll): Float32Array =>
-  run(leak(white(length, roll), 0.985, 0.1), filter('high', 35));
-
-/** Rosa: la via di mezzo, con la ricetta a tre poli di Paul Kellet */
-function pink(length: number, roll: Roll): Float32Array {
-  const raw = white(length, roll);
-  const poles = [leak(raw, 0.99765, 0.099046), leak(raw, 0.963, 0.2965164), leak(raw, 0.57, 1.0526913)];
-  return run(raw.map((x, i) => (poles[0][i] + poles[1][i] + poles[2][i] + x * 0.1848) * 0.12), filter('high', 30));
-}
-
-interface Sprinkle {
-  /** Quanti al secondo */
-  rate: number;
-  seconds: number;
-  /** Un evento: riceve i secondi passati e un numero a caso tutto suo */
-  wave: (t: number, dice: number, roll: Roll) => number;
-}
-
-/** Sparge eventi brevi a caso sul cerchio; quelli a cavallo della fine rientrano dall'inizio */
-function sprinkle(length: number, roll: Roll, { rate, seconds, wave }: Sprinkle): Stereo {
-  const out = stereo(length);
-  const size = Math.round(seconds * RATE);
-  for (let n = Math.round((length / RATE) * rate); n > 0; n--) {
-    const at = Math.floor(roll() * length);
-    const [own, side, force] = [roll(), roll(), 0.25 + roll() ** 2 * 0.75];
-    for (let i = 0; i < size; i++) {
-      const x = wave(i / RATE, own, roll) * force;
-      out[0][(at + i) % length] += x * (1 - side * 0.7);
-      out[1][(at + i) % length] += x * (0.3 + side * 0.7);
-    }
-  }
-  return out;
-}
-
-function join(...layers: readonly Stereo[]): Stereo {
-  const out = stereo(layers[0][0].length);
-  for (const layer of layers) for (const side of [0, 1]) layer[side].forEach((x, i) => { out[side][i] += x; });
-  return out;
-}
-
-const drop: Sprinkle = {
+const raindrop: Sprinkle = {
   rate: 26,
   seconds: 0.05,
   wave: (t, own) => 0.13 * Math.sin(TAU * (900 + own * 2600) * (1 + t * 5) * t) * Math.exp(-t / 0.008),
@@ -111,6 +48,7 @@ const loud = (gain: number, air: Air): Air => (n, roll) => {
 };
 
 const RAW: Readonly<Record<AirId, Air>> = {
+  ...PLACES,
   brown: (n, roll) => wide(() => brown(n, roll)),
   pink: (n, roll) => wide(() => pink(n, roll)),
   vinyl: (n, roll) => join(
@@ -122,10 +60,10 @@ const RAW: Readonly<Record<AirId, Air>> = {
     return join(
       wide((side) => times(run(run(pink(n, roll), filter('high', 500)), filter('low', 7800)),
         (i) => 1.05 + 0.16 * gust(i + side * 9000) + 0.12 * slow(i))),
-      sprinkle(n, roll, drop),
+      sprinkle(n, roll, raindrop),
     );
   },
-  drops: (n, roll) => sprinkle(n, roll, { ...drop, rate: 5, wave: (t, own, r) => drop.wave(t, own, r) * 1.7 }),
+  drops: (n, roll) => sprinkle(n, roll, { ...raindrop, rate: 5, wave: (t, own, r) => raindrop.wave(t, own, r) * 1.7 }),
   thunder: (n, roll) => {
     const far = sprinkle(n, roll, rumble);
     for (const side of far) run(run(side, filter('low', 130)), filter('low', 240));
@@ -148,16 +86,26 @@ const RAW: Readonly<Record<AirId, Air>> = {
     );
   },
   fire: (n, roll) => {
-    const [a, b] = [cycle(n, 0.6), cycle(n, 0.23)];
+    const [a, b, c] = [cycle(n, 0.6), cycle(n, 0.23), cycle(n, 2.7)];
     return join(
-      wide(() => times(run(brown(n, roll), filter('low', 420)), (i) => 0.8 + 0.2 * a(i) + 0.2 * b(i))),
+      wide((side) => times(run(brown(n, roll), filter('low', 360)),
+        (i) => 0.75 + 0.2 * a(i + side * 4000) + 0.2 * b(i) + 0.08 * c(i + side * 7000))),
       sprinkle(n, roll, crackle),
+      // Ogni tanto cede un ceppo: uno schiocco piu' grave, con la sua coda
+      sprinkle(n, roll, { rate: 0.5, seconds: 0.12, wave: (t, own, r) =>
+        0.8 * (r() * 2 - 1) * Math.exp(-t / 0.006) + 0.3 * Math.sin(TAU * (160 + own * 220) * t) * Math.exp(-t / 0.03) }),
     );
   },
   wind: (n, roll) => {
-    const [a, b] = [cycle(n, 0.055), cycle(n, 0.13)];
-    return wide((side) => times(run(pink(n, roll), filter('band', 420, 0.8)),
-      (i) => 1.5 * (0.55 + 0.3 * a(i + side * 20000) + 0.15 * b(i))));
+    // Tre fischi stretti che si danno il cambio: un soffio largo e fermo pareva un camino
+    const howl = (hz: number, turn: number, late: number) => {
+      const [gust, sigh] = [cycle(n, turn), cycle(n, turn * 2.7)];
+      return wide((side) => times(run(run(pink(n, roll), filter('band', hz, 5)), filter('band', hz, 3)), (i) => {
+        const at = i + late * RATE + side * 9000;
+        return 4 * Math.max(0, 0.35 + 0.5 * gust(at) + 0.2 * sigh(at)) ** 1.6;
+      }));
+    };
+    return join(howl(330, 0.06, 0), howl(520, 0.083, 5), howl(840, 0.047, 11));
   },
   birds: (n, roll) => sprinkle(n, roll, chirp),
   crickets: (n, roll) => {
@@ -183,7 +131,7 @@ const RAW: Readonly<Record<AirId, Air>> = {
 };
 
 const GAINS: Partial<Record<AirId, number>> = {
-  vinyl: 2, rain: 1.6, drops: 2.6, thunder: 4.5, wind: 1.7, crickets: 2, birds: 1.8,
+  vinyl: 2, rain: 1.6, drops: 2.6, thunder: 4.5, crickets: 2, birds: 1.8,
 };
 
 export const AIRS = Object.fromEntries(

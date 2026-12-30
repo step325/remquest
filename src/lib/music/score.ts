@@ -22,9 +22,11 @@ export interface Hit {
   vel: number;
 }
 
-/** Sedicesimi in una battuta: valzer e giga ne hanno dodici */
+const TRIPLE: ReadonlySet<CompId> = new Set<CompId>(['waltz', 'jig', 'sway']);
+
+/** Sedicesimi in una battuta: i tempi che dondolano ne hanno dodici */
 export const stepsOf = (track: Track): 12 | 16 =>
-  track.comp === 'waltz' || track.comp === 'jig' ? 12 : 16;
+  TRIPLE.has(track.comp) ? 12 : 16;
 
 /** Attacco, durata, forza, e quale nota della mano: -1 tutte, -2 tutte meno la prima */
 type Stroke = readonly [at: number, len: number, vel: number, note: number];
@@ -45,6 +47,17 @@ const COMPS: Readonly<Record<CompId, readonly Stroke[]>> = {
     [0, 8, 0.74, 0], [2, 6, 0.46, 1], [4, 6, 0.54, 2],
     [6, 6, 0.66, 0], [8, 4, 0.46, 2], [10, 3, 0.5, 1],
   ],
+  // Il pollice alterna, le dita rispondono in levare
+  travis: [
+    [0, 7, 0.72, 0], [4, 6, 0.54, 1], [6, 6, 0.46, 3], [8, 7, 0.66, 0], [11, 4, 0.5, 2], [12, 4, 0.5, 1], [14, 3, 0.42, 3],
+  ],
+  // Una cascata dall'alto, poi si ascolta la coda
+  cascade: [[0, 16, 0.68, 3], [1, 15, 0.58, 2], [2, 14, 0.54, 1], [3, 13, 0.62, 0], [10, 6, 0.4, 2]],
+  // L'accordo che si apre come una mano, e basta
+  bloom: [[0, 16, 0.62, 0], [1.5, 14, 0.52, 1], [3, 13, 0.5, 2], [4.5, 11, 0.46, 3]],
+  pond: [[0, 8, 0.62, 2], [3, 8, 0.46, 0], [7, 8, 0.52, 3], [13, 5, 0.38, 1]],
+  koto: [[0, 14, 0.74, 0], [6, 9, 0.48, 2], [7, 8, 0.4, 1], [12, 4, 0.34, 3]],
+  sway: [[0, 6, 0.72, 0], [3, 3, 0.4, UPPER], [6, 6, 0.56, 1], [9, 3, 0.36, UPPER]],
 };
 
 /** Quanto suona la batteria nelle quattro parti: si sale e si scende, senza strappi */
@@ -127,6 +140,6 @@ export function score(id: string, track: Track): readonly Hit[] {
     if (track.bass) hits.push(...bassHits(track.bass, chord, chords[(bar + 1) % BARS], steps, start));
     hits.push(...drumHits(track, bar, steps));
   });
-  if (track.lead) hits.push(...melody(id, track.tonic, chords, steps));
+  if (track.lead) hits.push(...melody(id, track, chords, steps));
   return humanize(id, track.swing, hits);
 }

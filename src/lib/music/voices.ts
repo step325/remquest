@@ -34,27 +34,36 @@ const rhodes = (hz: number) => tone(4, (t) => {
   return Math.exp(-t / 1.5) * (0.62 * body + 0.1 * tine + 0.12 * Math.sin(TAU * hz * 1.003 * t));
 });
 
-/** Corda pizzicata: un soffio di rumore che gira su se stesso e si consuma */
-const plucked = (soft: number, life: number, seconds: number) => (hz: number) => {
-  // Le corde acute perdono brillantezza a ogni giro: si smussano di meno
-  const blur = Math.max(0.15, Math.min(0.5, 110 / hz));
-  const period = RATE / hz - blur;
-  const size = Math.floor(period);
-  const rest = period - size;
-  const burst = run(Float32Array.from({ length: size * 3 }, noise), filter('low', soft, 0.6), false);
-  const line = burst.slice(size, size * 2 + 2);
-  const mean = line.reduce((n, x) => n + x, 0) / line.length;
-  const top = Math.max(...line.map((x) => Math.abs(x - mean)));
-  const data = new Float32Array(Math.round(seconds * RATE));
-  const loss = 10 ** (-3 / (life * hz));
-  for (let i = 0; i < data.length; i++) {
-    if (i < size + 2) data[i] = (line[i] - mean) / top;
-    else {
-      const [a, b, c] = [data[i - size], data[i - size - 1], data[i - size - 2]];
-      data[i] = loss * ((1 - blur) * (a * (1 - rest) + b * rest) + blur * (b * (1 - rest) + c * rest));
-    }
-  }
-  for (let i = 0; i < data.length; i++) data[i] *= 0.6 * Math.min(1, i / 40);
+interface Wire {
+  /** Dove si pizzica: vicino al ponte (0.1) e' nasale, a meta' (0.5) e' tonda */
+  pick: number;
+  /** Quanto in fretta calano le armoniche alte: 2 e' morbido, 1 brillante */
+  soft: number;
+  /** Secondi in cui la corda si spegne, a meta' tastiera */
+  life: number;
+  seconds: number;
+}
+
+/**
+ * Corda pizzicata, sommando le sue armoniche.
+ *
+ * La prima versione nasceva da un soffio di rumore, come si fa di solito: ogni
+ * nota aveva un timbro a caso, e in alcune l'ottava copriva la nota vera. Le
+ * frequenze erano giuste e all'orecchio era scordata. Qui la fondamentale e'
+ * sempre la piu' forte, per costruzione.
+ */
+const plucked = ({ pick, soft, life, seconds }: Wire) => (hz: number) => {
+  const slow = life * Math.sqrt(220 / hz);
+  const count = Math.min(14, Math.floor((RATE * 0.4) / hz));
+  const comb = (n: number) => 0.25 + 0.75 * Math.abs(Math.sin(Math.PI * n * pick));
+  const partials = Array.from({ length: count }, (_, i): Partial3 => {
+    const n = i + 1;
+    return [n, (n === 1 ? 1 : comb(n) * 0.85) / n ** soft, slow / (1 + 0.45 * i)];
+  });
+  const data = struck(seconds, partials)(hz);
+  // Il polpastrello: un tocco sordo, non una nota
+  const touch = run(Float32Array.from({ length: 900 }, noise), filter('low', 1300, 0.6), false);
+  touch.forEach((x, i) => { data[i] += x * 0.12 * Math.exp(-i / 160) * Math.min(1, i / 20); });
   return data;
 };
 
@@ -68,9 +77,9 @@ interface Pipe {
 
 /** Un tubo in cui si soffia: tiene la nota, e il vibrato arriva dopo un attimo */
 const blown = ({ harmonics, breath, attack, vibrato }: Pipe) => (hz: number) => {
-  const air = run(Float32Array.from({ length: Math.round(3 * RATE) }, noise), filter('band', hz * 2, 2.5), false);
+  const air = run(Float32Array.from({ length: Math.round(6 * RATE) }, noise), filter('band', hz * 2, 2.5), false);
   let phase = 0;
-  return tone(3, (t) => {
+  return tone(6, (t) => {
     const sway = vibrato * Math.min(1, Math.max(0, t - 0.25) / 0.5) * Math.sin(TAU * 4.9 * t);
     phase += (TAU * hz * (1 + sway * 0.006)) / RATE;
     const body = harmonics.reduce((sum, level, n) => sum + level * Math.sin(phase * (n + 1)), 0);
@@ -83,9 +92,10 @@ export const VOICES: Readonly<Record<VoiceId, (hz: number) => Float32Array>> = {
   rhodes,
   // Feltro sui martelletti: poche armoniche, e le alte muoiono subito
   piano: struck(4, [[1, 0.55, 1.6], [2.002, 0.26, 0.9], [3.006, 0.12, 0.5], [4.014, 0.06, 0.3], [5.03, 0.03, 0.2], [7.9, 0.03, 0.03]]),
-  guitar: plucked(2600, 6, 4),
-  lute: plucked(4600, 4, 3),
-  harp: plucked(3400, 8, 5),
+  guitar: plucked({ pick: 0.3, soft: 1.55, life: 0.95, seconds: 4 }),
+  lute: plucked({ pick: 0.16, soft: 1.25, life: 0.6, seconds: 3 }),
+  harp: plucked({ pick: 0.45, soft: 1.8, life: 1.3, seconds: 5 }),
+  koto: plucked({ pick: 0.11, soft: 1.1, life: 0.8, seconds: 4 }),
   organ: blown({ harmonics: [0.6, 0.28, 0.1, 0.1], breath: 0.1, attack: 0.09, vibrato: 0.3 }),
   vibes: struck(4, [[1, 0.6, 1.9], [3.98, 0.13, 0.5], [10.1, 0.04, 0.09]]),
   flute: blown({ harmonics: [0.75, 0.2, 0.07, 0.02], breath: 0.5, attack: 0.07, vibrato: 1 }),

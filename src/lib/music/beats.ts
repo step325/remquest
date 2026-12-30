@@ -29,6 +29,8 @@ export const BEATS: Readonly<Record<DrumsId, readonly [Beat, Beat]>> = {
     { kick: 'x..o....x..o....', shaker: '....o.......o...' },
     { kick: 'x..o....x..o....', shaker: '....o.......o...' },
   ],
+  // Solo il battito: il resto lo segna l'orologio della stanza
+  hush: [{ kick: 'x..o....x.......' }, { kick: 'x..o....x..o....' }],
   waltz: [
     { kick: 'x...........', brush: '....x...x..o' },
     { kick: 'x.........o.', brush: '....x...x...' },
