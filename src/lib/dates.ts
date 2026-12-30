@@ -29,9 +29,12 @@ export function shiftDay(key: string, days: number): string {
 /** Le ore a cui puo' cominciare la giornata: oltre, non e' piu' notte */
 export const DAY_START_HOURS = [0, 1, 2, 3, 4, 5, 6] as const;
 
-/** L'ora d'inizio letta dallo storage; mezzanotte se non e' una di quelle */
+/** L'ora di chi non ha scelto: la stessa che RemNote usa di suo */
+export const DEFAULT_DAY_START = 4;
+
+/** L'ora d'inizio letta dallo storage, o quella predefinita se non e' valida */
 export function normalizeDayStart(value: unknown): number {
-  return DAY_START_HOURS.find((hour) => hour === value) ?? 0;
+  return DAY_START_HOURS.find((hour) => hour === value) ?? DEFAULT_DAY_START;
 }
 
 /**

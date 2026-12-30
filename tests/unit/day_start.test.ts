@@ -42,8 +42,10 @@ test('shiftDay e dateOfKey', () => {
 
 test('normalizeDayStart', () => {
   assert.equal(normalizeDayStart(4), 4);
+  // Mezzanotte scelta a mano resta mezzanotte, non vale come «non scelta»
+  assert.equal(normalizeDayStart(0), 0);
   for (const storto of [undefined, null, '4', -1, 7, 2.5, NaN]) {
-    assert.equal(normalizeDayStart(storto), 0);
+    assert.equal(normalizeDayStart(storto), 4);
   }
 });
 

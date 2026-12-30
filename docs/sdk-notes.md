@@ -124,7 +124,7 @@ finding it again would cost the same.
   0.3.0), so whatever review happens for updates did not hold it back.
 - **Checked against RemNote 1.30.29 (December 2026): the SDK has not moved.**
   0.0.46 is still the latest on npm. What changed is the app around it, and
-  the exam points are read from its changelog, not tried:
+  the exam points were then tried on the web app on 30 December 2026:
   - 1.29 brings a redesigned queue ("Beautiful Queue"), tried on the web app in
     December 2026. `WidgetLocation.QueueBelowTopBar` still works. Two things
     differ: `QueueCompleteCard` also fires for screens that are not cards (goal
@@ -132,10 +132,11 @@ finding it again would cost the same.
     For Today* leaves **without** a `QueueExit`, only a `URLChange` to
     `/flashcards_home`. Both are handled in `src/lib/queue_session.ts`.
   - 1.27 lets an exam sit on a folder, and exams can have several sources. We
-    only read `ExamSchedulerDate` off rem with the Deck powerup.
+    only read `ExamSchedulerDate` off rem with the Deck powerup, and a folder
+    with an exam has both: it shows up with the right countdown.
   - 1.29.5 lines up exam countdowns and reviews with the user's *start of day*.
-    The SDK has no call for that setting, so ours (`KEY_DAY_START`) is picked by
-    hand and has to match.
+    The SDK has no call for that setting (*Next Day Starts At*, 4 out of the
+    box), so ours (`KEY_DAY_START`) defaults to 4 too and has to match.
 - **`npm audit` flags zod through the SDK, and no upgrade fixes it.** The SDK
   ships its own copy inside `dist/index.js`, so overriding the npm package would
   silence the report without changing a byte of the bundle.

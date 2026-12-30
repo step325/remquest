@@ -59,8 +59,7 @@ Listen before you buy, then keep the small player open while you study.
    falls that day it pays a bonus too: 10 XP for the first ten cards, 5 up to
    thirty, 2 up to sixty. After that every answer still pays in full.
 4. Complete quests, take down the boss, earn coins.
-5. At local midnight, or at the later hour you choose, the day resets. The streak, the deeds and the bestiary do
-   not.
+5. At 4:00 local time, or at the hour you choose, the day resets. The streak, the deeds and the bestiary do not.
 
 Writing notes also pays: 10 XP per five-minute block, up to 60 a day. The
 cap is there because the point is not to grind.

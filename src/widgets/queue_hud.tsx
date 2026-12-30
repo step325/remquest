@@ -21,7 +21,7 @@ import {
 import { freshFxState, normalizeFxState } from '../lib/fx';
 import { levelProgress } from '../lib/levels';
 import { liveDay, normalizeStreakState } from '../lib/state';
-import { normalizeDayStart } from '../lib/dates';
+import { DEFAULT_DAY_START, normalizeDayStart } from '../lib/dates';
 import {
   KEY_BOSS,
   KEY_DAY,
@@ -49,7 +49,7 @@ const KEY_SOUND = 'rq_sound';
 function QueueHud() {
   const plugin = usePlugin();
   const [rawDay] = useSyncedStorageState<DayState>(KEY_DAY, freshDayState(''));
-  const [rawDayStart] = useSyncedStorageState<number>(KEY_DAY_START, 0);
+  const [rawDayStart] = useSyncedStorageState<number>(KEY_DAY_START, DEFAULT_DAY_START);
   const [rawStreak] = useSyncedStorageState<StreakState>(KEY_STREAK, freshStreakState());
   const [rawBoss] = useLocalStorageState(KEY_BOSS, freshBossState());
   const [rawFx] = useLocalStorageState(KEY_FX, freshFxState());

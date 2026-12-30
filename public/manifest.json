@@ -6,12 +6,12 @@
   "repoUrl": "https://github.com/step325/remquest",
   "version": {
     "major": 0,
-    "minor": 3,
-    "patch": 1
+    "minor": 4,
+    "patch": 0
   },
   "theme": [],
   "enableOnMobile": false,
-  "description": "Turn flashcard reviews into a 16-bit RPG: a boss made of your due cards, XP, streaks, daily quests, a 26-monster bestiary and companions.",
+  "description": "Turn flashcard reviews into a 16-bit RPG: a boss made of your due cards, XP, streaks, daily quests, a 46-monster bestiary, companions, a room to furnish and study music.",
   "requestNative": false,
   "requiredScopes": [
     {

@@ -2,7 +2,7 @@
 
 import { useLocalStorageState, usePlugin, useSyncedStorageState } from '@remnote/plugin-sdk';
 import { collectionProgress, freshCollection, normalizeCollection } from '../lib/collection';
-import { normalizeDayStart } from '../lib/dates';
+import { DEFAULT_DAY_START, normalizeDayStart } from '../lib/dates';
 import { freshTotals, normalizeTotals } from '../lib/feats';
 import { freshFxState } from '../lib/fx';
 import {
@@ -43,7 +43,7 @@ import { type TabId, validTab } from './tabs';
 export function usePanelState() {
   const plugin = usePlugin();
   const [rawDay, setDay] = useSyncedStorageState<DayState>(KEY_DAY, freshDayState(''));
-  const [rawDayStart, setDayStart] = useSyncedStorageState<number>(KEY_DAY_START, 0);
+  const [rawDayStart, setDayStart] = useSyncedStorageState<number>(KEY_DAY_START, DEFAULT_DAY_START);
   const [rawStreak, setStreak] = useSyncedStorageState<StreakState>(KEY_STREAK, freshStreakState());
   const [rawBoss, setBoss] = useLocalStorageState(KEY_BOSS, freshBossState());
   const [, setFx] = useLocalStorageState(KEY_FX, freshFxState());

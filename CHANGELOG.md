@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 ### Everything is redrawn
 
@@ -50,9 +50,10 @@
 
 ### Also new, and fixed
 
-- **The day can start later than midnight.** Settings has an hour to pick, from
-  0:00 to 6:00, so reviews done at one in the morning still count for the evening
-  before. Set it to the same hour you use in RemNote; plugins cannot read it.
+- **The day now starts at 4:00, like RemNote's own default**, so reviews done at
+  one in the morning still count for the evening before. If you changed that hour
+  in RemNote, pick the same one in Settings (0:00 to 6:00); plugins cannot read
+  it.
 
 - **RemNote's redesigned queue no longer confuses the count.** Its goal and setup
   screens were taken for cards: 8 XP and a hit on the boss each time. And
