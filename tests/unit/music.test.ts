@@ -67,6 +67,25 @@ test('i brani', async (t) => {
     }
   });
 
+  await t.test('una chitarra suona accordi interi, una corda per volta', () => {
+    // Senza la nota di base l'accordo ne sembra un altro: dal portatile il basso
+    // che dovrebbe farla non si sente, e la chitarra pare sbagliare
+    for (const [id, track] of brani) {
+      if (track.hand !== 'guitar' && track.hand !== 'jazz') continue;
+      for (const accordo of chordsOf(track)) {
+        assert.ok(accordo.tones.length <= 3 || id === 'music:shepherd', `${id}: accordo senza fondamentale`);
+      }
+    }
+  });
+
+  await t.test('due brani non hanno lo stesso giro di accordi, nemmeno trasportato', () => {
+    const giri = brani.filter(([, t]) => t.hand).map(([, t]) => {
+      const radici = chordsOf(t).slice(0, 4).map((c) => c.root);
+      return `${t.hand} ${t.comp} ${radici.map((r) => (r - radici[0] + 12) % 12).join(' ')}`;
+    });
+    assert.equal(new Set(giri).size, giri.length, giri.sort().join(', '));
+  });
+
   await t.test('lo spartito e\' sempre lo stesso', () => {
     const [id, track] = brani[0];
     assert.deepEqual(score(id, track), score(id, track));

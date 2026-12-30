@@ -93,13 +93,13 @@ export const PLACES: Readonly<Record<PlaceId, Air>> = {
   // La pioggia sentita da sotto: il tetto si tiene gli acuti e restano i tonfi
   roof: (n, roll) => {
     const [gust, slow] = [cycle(n, 0.06), cycle(n, 0.021)];
-    const bed = wide((side) => times(run(run(pink(n, roll), filter('low', 620)), filter('high', 130)),
+    const bed = wide((side) => times(run(run(pink(n, roll), filter('low', 1500)), filter('high', 220)),
       (i) => 0.8 + 0.16 * gust(i + side * 12000) + 0.12 * slow(i)));
     const taps = (rate: number, low: number, span: number, force: number, life: number) =>
       sprinkle(n, roll, { rate, seconds: 0.06, wave: (t, own) =>
         force * Math.min(1, t / 0.0015) * Math.sin(TAU * (low + own * span) * t) * Math.exp(-t / life) });
     // Fitte e leggere sulle tegole; piu' rade e piene quelle che cadono dal bordo
-    return join(bed, taps(46, 340, 520, 0.2, 0.006), taps(5, 210, 170, 0.34, 0.013));
+    return join(bed, taps(60, 480, 900, 0.24, 0.005), taps(7, 300, 260, 0.36, 0.012));
   },
   // La penna d'oca: tratti brevi, a gruppi, con le pause per intingere
   quill: (n, roll) => {

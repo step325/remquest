@@ -4,7 +4,7 @@ export type VoiceId =
   | 'rhodes' | 'piano' | 'guitar' | 'jazz' | 'lute' | 'harp' | 'koto' | 'organ' | 'vibes'
   | 'flute' | 'recorder' | 'panflute' | 'kalimba' | 'musicbox' | 'chip';
 export type CompId = 'hold' | 'half' | 'lazy' | 'push' | 'arp' | 'waltz' | 'jig'
-  | 'travis' | 'cascade' | 'bloom' | 'pond' | 'koto' | 'sway';
+  | 'travis' | 'cascade' | 'bloom' | 'pond' | 'koto' | 'sway' | 'lull' | 'bossa';
 export type BassId = 'long' | 'root' | 'walk' | 'drone';
 export type DrumsId = 'boom' | 'lazy' | 'brush' | 'rim' | 'heart' | 'hush' | 'waltz' | 'frame' | 'tavern';
 /** I suoni che appartengono a un luogo preciso (air_places.ts) */

@@ -53,6 +53,10 @@ const COMPS: Readonly<Record<CompId, readonly Stroke[]>> = {
   ],
   // Una cascata dall'alto, poi si ascolta la coda
   cascade: [[0, 16, 0.68, 3], [1, 15, 0.58, 2], [2, 14, 0.54, 1], [3, 13, 0.62, 0], [10, 6, 0.4, 2]],
+  // Ninna nanna: il basso, poi tre note che scendono e un lungo respiro
+  lull: [[0, 14, 0.74, 0], [3, 10, 0.5, 2], [5, 9, 0.44, 1], [8, 8, 0.56, 2], [10, 6, 0.4, 0]],
+  // Il levare della bossa, una corda per volta
+  bossa: [[0, 6, 0.74, 0], [3, 4, 0.5, 1], [6, 5, 0.58, 2], [8, 5, 0.62, 0], [10, 3, 0.44, 1], [13, 3, 0.52, 2]],
   // L'accordo che si apre come una mano, e basta
   bloom: [[0, 16, 0.62, 0], [1.5, 14, 0.52, 1], [3, 13, 0.5, 2], [4.5, 11, 0.46, 3]],
   pond: [[0, 8, 0.62, 2], [3, 8, 0.46, 0], [7, 8, 0.52, 3], [13, 5, 0.38, 1]],
