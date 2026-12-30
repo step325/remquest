@@ -6,10 +6,12 @@
  * utenti: si aggiunge in fondo, non si riordina.
  */
 
-import { TIER_BOSS, TIER_COMMON, TIER_UNCOMMON, type Monster, type Tier } from '../../lib/bestiary';
+import { type Foe, TIER_BOSS, TIER_COMMON, TIER_UNCOMMON, type Tier, isSeasonal } from '../../lib/bestiary';
 import type { Art } from './art';
+import { goldenArt } from './golden';
 import { BOSS_ART } from './monsters_boss';
 import { COMMON_ART } from './monsters_common';
+import { SEASON_ART } from './monsters_season';
 import { UNCOMMON_ART } from './monsters_uncommon';
 
 export const MONSTER_ART: Readonly<Record<Tier, readonly Art[]>> = {
@@ -18,8 +20,15 @@ export const MONSTER_ART: Readonly<Record<Tier, readonly Art[]>> = {
   [TIER_BOSS]: BOSS_ART,
 };
 
-/** L'indice si riporta nell'elenco: chi disegna non deve mai ricevere `undefined` */
-export function monsterArt(monster: Monster): Art {
-  const list = MONSTER_ART[monster.tier] ?? COMMON_ART;
-  return list[monster.index % list.length];
+/**
+ * La figura di chiunque, gia' d'oro se e' la versione dorata.
+ *
+ * L'indice si riporta nell'elenco: chi disegna non deve mai ricevere
+ * `undefined`. Una stagione ancora senza disegno prende in prestito un boss.
+ */
+export function monsterArt(foe: Foe): Art {
+  if (isSeasonal(foe)) return SEASON_ART[foe.index] ?? BOSS_ART[foe.index % BOSS_ART.length];
+  const list = MONSTER_ART[foe.tier] ?? COMMON_ART;
+  const figure = list[foe.index % list.length];
+  return foe.golden ? goldenArt(figure) : figure;
 }

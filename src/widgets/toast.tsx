@@ -12,6 +12,7 @@
 import { renderWidget, useLocalStorageState, useSyncedStorageState } from '@remnote/plugin-sdk';
 import { type FxEvent, type FxKind, announcedFx, freshFxState, normalizeFxState } from '../lib/fx';
 import { KEY_FX, KEY_LANG, KEY_WALLET } from '../lib/storage';
+import { themeClass } from '../lib/shop';
 import { freshWallet, normalizeWallet } from '../lib/wallet';
 import {
   AUTO_LANG,
@@ -21,6 +22,7 @@ import {
   resolveLang,
   translator,
 } from '../lib/i18n/index';
+import { gearOf } from '../ui/gear';
 import { ToastCard } from '../ui/toast_card';
 
 /** Gli eventi che meritano un annuncio, con il loro titolo */
@@ -42,7 +44,7 @@ function message(t: Translate, event: FxEvent): string {
     case 'streak':
       return t('toast.streakDays', { n: event.amount }) + (event.label ? ` · ${event.label}` : '');
     case 'bossdown':
-      return t('toast.goalReached');
+      return event.label ?? t('toast.goalReached');
     case 'halfway':
       return t('toast.halfwayBody', { n: event.amount });
     case 'feat':
@@ -67,17 +69,18 @@ function Toast() {
   const t = translator(resolveLang(rawLang, appLocale()));
   const events = announcedFx(normalizeFxState(rawFx));
   if (events.length === 0) return null;
-  const { companion } = normalizeWallet(rawWallet);
+  const wallet = normalizeWallet(rawWallet);
 
   return (
-    <div className="px px-frame rq-toasts">
+    <div className={`px px-frame rq-toasts ${themeClass(wallet)}`.trim()}>
       {events.map((event) => (
         <ToastCard
           key={event.seq}
           kind={event.kind}
           title={t(ANNOUNCED[event.kind]!)}
           text={message(t, event)}
-          companion={companion}
+          companion={wallet.companion}
+          chest={gearOf(wallet).chest}
         />
       ))}
     </div>

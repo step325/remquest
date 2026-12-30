@@ -2,6 +2,7 @@
 
 import { type Art, art } from './art';
 import { disc, fill, line, outline } from './props_base';
+import { REFUGE_TAB } from './refuge_tab';
 
 const BOOK = 'M11 9L16 4H53V55L49 60H16L11 55Z';
 
@@ -106,6 +107,7 @@ const SETTINGS: Art = art([
 
 export const TAB_ART = {
   diario: JOURNAL,
+  rifugio: REFUGE_TAB,
   cronache: CHRONICLE,
   bestiario: BESTIARY,
   emporio: SHOP,

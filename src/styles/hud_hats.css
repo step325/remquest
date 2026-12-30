@@ -1,0 +1,28 @@
+/*
+ * Il compagno con qualcosa in testa.
+ *
+ * L'accessorio sta nello stesso disegno del compagno, quindi non c'e' niente
+ * da animare a parte: qui si fa solo spazio a quello che sporge.
+ */
+
+/* Un cappello da mago e' piu' alto della tela */
+.rq-pet-wrap.has-hat .rq-figure-pet,
+.rq-pet-wrap.has-hat .rq-pet-echo > svg {
+  overflow: visible;
+}
+
+/* Zeta e stelline di solito stanno sopra la testa, che adesso e' occupata */
+.rq-pet-wrap.has-hat .rq-pet-zzz {
+  right: -26%;
+}
+
+.rq-pet-wrap.has-hat .rq-pet-cheer {
+  bottom: 74%;
+  left: 88%;
+}
+
+/* In prova nell'emporio il cappello uscirebbe dalla nicchia. Con la nota sotto
+   (il gatto di prova) il posto in basso non c'e', e a lui basta quello sopra. */
+.rq-detail-niche.is-hat > .rq-pet-wrap.has-hat:last-child {
+  top: 13px;
+}

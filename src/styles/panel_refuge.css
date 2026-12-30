@@ -1,0 +1,134 @@
+/*
+ * Il Rifugio: la stanza e la mensola dei trofei. Gli arredi da
+ * scegliere stanno in panel_refuge_goods.css.
+ *
+ * La stanza e' disegnata su 380x232 e si adatta alla larghezza del pannello:
+ * quello che ci sta sopra e' in percentuale, o in `--u`, un suo pixel.
+ */
+
+.rq-room {
+  position: relative;
+  container-type: inline-size;
+  /* Da bordo a bordo: il margine e' quello interno di .rq-scroll */
+  margin: 0 calc(var(--px-unit) * -7);
+  aspect-ratio: 380 / 232;
+  overflow: hidden;
+  background: var(--art-void, #0b0f1a);
+  border-block: calc(var(--px-unit) * 1) solid var(--px-line);
+}
+
+.rq-room-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rq-room-layer.is-front,
+.rq-room-layer.is-shade,
+.rq-room-layer.is-glow {
+  pointer-events: none;
+}
+
+/* Un velo scuro ingrigirebbe i contorni neri: moltiplicato li lascia neri */
+.rq-room-layer.is-shade {
+  mix-blend-mode: multiply;
+}
+
+/* --- Trofei --- */
+
+.rq-trophy {
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+.rq-trophy svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+button.rq-trophy {
+  cursor: pointer;
+}
+
+button.rq-trophy:hover,
+button.rq-trophy[aria-pressed='true'] {
+  transform: translateY(calc(var(--px-unit) * -1));
+}
+
+/* Sulla pietra scura il chiaro si vede in ogni tema, l'inchiostro no */
+.rq button.rq-trophy:focus-visible,
+.rq .rq-trophy-arrow:focus-visible,
+button.rq-trophy[aria-pressed='true'] {
+  outline: var(--px-unit) solid var(--art-gold-light, #ffe89a);
+  outline-offset: 0;
+}
+
+.rq-trophy-arrow {
+  position: absolute;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* Un cartello a punta: legno chiaro su bordo nero, come il resto della stanza */
+.rq-trophy-arrow::before,
+.rq-trophy-arrow::after {
+  content: '';
+  position: absolute;
+  inset: 6px 3px;
+  background: var(--art-void, #0b0f1a);
+  clip-path: polygon(0 50%, 60% 0, 60% 28%, 100% 28%, 100% 72%, 60% 72%, 60% 100%);
+}
+
+.rq-trophy-arrow::after {
+  inset: 9px 5px 9px 6px;
+  background: var(--art-gold, #ffcc44);
+}
+
+.rq-trophy-arrow.is-next {
+  transform: scaleX(-1);
+}
+
+.rq-trophy-arrow[aria-disabled='true'] {
+  cursor: default;
+}
+
+.rq-trophy-arrow[aria-disabled='true']::after {
+  background: var(--art-steel-mid, #3d4d7a);
+}
+
+/* --- Il cartiglio sotto la stanza --- */
+
+.rq-room-note {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px-unit) * 2);
+  min-height: 58px;
+  margin: 0 calc(var(--px-unit) * -7);
+  padding: calc(var(--px-unit) * 4) calc(var(--px-unit) * 7);
+  background: var(--px-panel);
+  border-bottom: var(--px-unit) solid var(--px-line);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--px-soft);
+}
+
+.rq-room-note-name {
+  font-family: var(--px-title);
+  font-size: 10px;
+  color: var(--px-ink);
+}
+
+/* Con quattro verdi soli la notte piena mangerebbe i mobili: basta un accenno */
+.px.theme-gameboy .rq-room-layer.is-shade {
+  opacity: 0.4;
+}

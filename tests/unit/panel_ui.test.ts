@@ -19,10 +19,15 @@ import { MEDAL_ART } from '../../src/ui/art/ui_medals';
 import * as records from '../../src/ui/art/ui_records';
 import * as scene from '../../src/ui/art/ui_scene';
 import { TAB_ART } from '../../src/ui/art/ui_tabs';
-import { allMonsters, stateOf } from '../../src/ui/bestiary_state';
+import { allMonsters, cardOf, lorePages, seasonDates, stateOf } from '../../src/ui/bestiary_state';
 import { featFamilies, metalAt } from '../../src/ui/feat_families';
 import { GOAL_ART } from '../../src/ui/goal_icons';
 import { lastDays } from '../../src/ui/history_days';
+import { goldenArt } from '../../src/ui/art/golden';
+import { MONSTER_ART, monsterArt } from '../../src/ui/art/monsters';
+import { SEASONS, allSeasons } from '../../src/lib/seasons';
+import { freshTrophies, withDefeat, withMet } from '../../src/lib/trophies';
+import { COLORS, type ColorName } from '../../src/ui/art/art';
 import { monsterName, tierName } from '../../src/ui/monster_name';
 
 const riga = (day: string, cards: number, won = false) => ({ day, cards, xp: 0, won });
@@ -66,7 +71,7 @@ test('ogni mostro ha un nome in tutte le lingue', () => {
   // Aggiungendo un mostro senza nome il bestiario mostrerebbe solo la rarita'
   for (const lang of LANGS) {
     const t = translator(lang);
-    const nomi = allMonsters().map((m) => {
+    const nomi = [...allMonsters(), ...allSeasons()].map((m) => {
       const nome = monsterName(t, m);
       assert.notEqual(nome, tierName(t, m.tier), `${lang}: ${m.tier}:${m.index}`);
       return nome;
@@ -80,6 +85,53 @@ test('abbattuto vince su incontrato', () => {
   assert.equal(stateOf(m, { seen: [], defeated: [] }), 'unknown');
   assert.equal(stateOf(m, { seen: ['common:0'], defeated: [] }), 'seen');
   assert.equal(stateOf(m, { seen: ['common:0'], defeated: ['common:0'] }), 'defeated');
+});
+
+test('la scheda di una creatura', async (t) => {
+  const it = translator('it');
+  const raccolta = { seen: ['boss:0'], defeated: ['boss:0'] };
+  const drago = { tier: 'boss', index: 0 } as const;
+  const zucca = { tier: 'season', index: 0 } as const;
+
+  await t.test('apre una pagina per sconfitta, fino a tre', () => {
+    let trofei = freshTrophies();
+    for (const aperte of [1, 2, 3, 3]) {
+      const pagine = lorePages(it, cardOf(drago, raccolta, trofei));
+      assert.deepEqual([pagine.length, pagine.filter((p) => p.open).length], [3, aperte]);
+      trofei = withDefeat(trofei, raccolta, drago, '2027-03-01');
+    }
+  });
+
+  await t.test('senza storia scritta non mostra nessuna pagina', () => {
+    assert.deepEqual(lorePages((key) => key, cardOf(drago, raccolta, freshTrophies())), []);
+  });
+
+  await t.test('una stagione passa da mai vista a incontrata a vinta', () => {
+    const met = withMet(freshTrophies(), zucca);
+    const won = withDefeat(met, raccolta, zucca, '2027-10-20');
+    const stati = [freshTrophies(), met, won].map((tr) => cardOf(zucca, raccolta, tr).state);
+    assert.deepEqual(stati, ['unknown', 'seen', 'defeated']);
+  });
+
+  await t.test('le date delle stagioni si leggono nella lingua giusta', () => {
+    assert.deepEqual(seasonDates(0, 'it'), { a: '15 ottobre', b: '5 novembre' });
+    assert.deepEqual(seasonDates(0, 'en'), { a: 'October 15', b: 'November 5' });
+    for (let i = 0; i < SEASONS.length; i++) assert.ok(seasonDates(i, 'it').a);
+  });
+});
+
+test('ogni mostro d\'oro usa solo oro, contorni e punti di luce', () => {
+  const ammessi = new Set(['void', 'night', 'white', 'woodMid', 'goldDark', 'goldMid', 'gold', 'goldLight']);
+  for (const f of Object.values(MONSTER_ART).flat()) {
+    const oro = goldenArt(f);
+    assert.equal(oro.shapes.length, f.shapes.length);
+    const tinte = new Set(oro.shapes.flatMap((s) => [s.fill, s.stroke]).filter((n): n is ColorName => !!n));
+    for (const tinta of tinte) assert.ok(ammessi.has(tinta) && tinta in COLORS, tinta);
+    assert.ok(tinte.size >= 5, 'troppo piatto');
+  }
+  const m = { tier: 'boss', index: 4 } as const;
+  assert.equal(monsterArt({ ...m, golden: true }), goldenArt(monsterArt(m)));
+  assert.match(monsterName(translator('it'), { tier: 'common', index: 0, golden: true }), /^Melma d'oro$/);
 });
 
 test('ogni tipo di missione e di impresa ha la sua icona', () => {

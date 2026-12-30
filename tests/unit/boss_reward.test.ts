@@ -5,7 +5,11 @@ import { type BossDeps, applyBossDamage, measureBoss } from '../../src/lib/boss'
 import { type DayState, freshDayState } from '../../src/lib/gamification';
 import { KEY_DAY, normalizeBossState, KEY_BOSS } from '../../src/lib/storage';
 import { todayKey } from '../../src/lib/dates';
-import { COINS_PER_BOSS } from '../../src/lib/wallet';
+import { isGoldenDay } from '../../src/lib/encounters';
+import { COINS_PER_BOSS, COINS_PER_GOLDEN } from '../../src/lib/wallet';
+
+/** Il test gira col giorno vero: se oggi e' una giornata d'oro il premio e' piu' alto */
+const PREMIO = COINS_PER_BOSS + (isGoldenDay(todayKey()) ? COINS_PER_GOLDEN : 0);
 
 function scena(day: Partial<DayState>, rimaste: number) {
   const store = new Map<string, unknown>([[KEY_DAY, { ...freshDayState(todayKey()), ...day }]]);
@@ -36,7 +40,7 @@ test('il premio del boss', async (t) => {
     assert.equal(s.boss().remaining, 0);
     await applyBossDamage(s.deps);
     assert.ok(s.eventi.includes('bossdown'));
-    assert.equal(s.monete(), COINS_PER_BOSS);
+    assert.equal(s.monete(), PREMIO);
   });
 
   await t.test('arriva una volta sola', async () => {
@@ -47,7 +51,7 @@ test('il premio del boss', async (t) => {
     await measureBoss(s.deps);
     await applyBossDamage(s.deps);
     assert.equal(s.eventi.filter((k) => k === 'bossdown').length, 1);
-    assert.equal(s.monete(), COINS_PER_BOSS);
+    assert.equal(s.monete(), PREMIO);
   });
 
   await t.test('non arriva finche\' il boss e\' in piedi', async () => {

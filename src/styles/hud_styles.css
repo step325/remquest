@@ -1,0 +1,140 @@
+/*
+ * Gli stili di colpo comprati.
+ *
+ * Quando arriva il colpo e quanto dura lo dicono hud_strike.css e hud_crit.css.
+ * Qui si cambia solo il nome dell'animazione delle schegge, che cosi' tiene
+ * durata e attesa di serie, e si aggiunge il dettaglio: un disegno in piu' che
+ * sta dentro il tempo delle schegge. Ogni pezzo si accende una volta sola.
+ */
+
+.rq-aftermath {
+  --rq-aftermath-at: calc(var(--rq-hit) + 150ms);
+  --rq-aftermath-time: 0.38s;
+}
+
+/* Nel critico il riquadro del taglio e' piu' largo del mostro: il dettaglio
+   gli sta addosso, quindi torna alla misura sua */
+.is-crit > .rq-aftermath {
+  --rq-aftermath-at: calc(var(--rq-hit-crit) + 250ms);
+  --rq-aftermath-time: 0.44s;
+
+  inset: 15.3%;
+  width: 69.4%;
+  height: 69.4%;
+}
+
+.rq-aftermath > svg {
+  animation: rq-aftermath-fall var(--rq-aftermath-time) steps(3, end) var(--rq-aftermath-at);
+}
+
+/* Sul Game Boy questi disegni hanno gia' il loro bordo scuro: il negativo che
+   serve al taglio di serie li renderebbe una macchia */
+.theme-gameboy .rq-strike[class*='rq-st-'] {
+  --art-white: #9bbc0f;
+  --art-gold-light: #9bbc0f;
+  --art-gold: #9bbc0f;
+  --art-sky-light: #9bbc0f;
+  --art-sky: #8bac0f;
+}
+
+/* --- Inchiostro: cola --- */
+
+.rq-st-ink .rq-shard {
+  animation-name: rq-shard-drip;
+}
+.rq-st-ink > .rq-aftermath > svg {
+  transform-origin: 50% 26%;
+  animation-name: rq-aftermath-drip;
+}
+
+/* --- Petali: cadono dondolando --- */
+
+.rq-st-petals .rq-shard {
+  animation-name: rq-shard-sway;
+}
+.rq-st-petals > .rq-aftermath > .rq-frame-1 {
+  animation-name: rq-aftermath-fall-back;
+}
+
+/* --- Sala giochi: prima di lato, poi in giu', mai in diagonale --- */
+
+.rq-st-pixel .rq-shard {
+  animation-name: rq-shard-blocks;
+}
+.rq-st-pixel > .rq-aftermath > svg {
+  animation-name: rq-aftermath-score;
+}
+
+/* --- Fuoco: sale --- */
+
+.rq-st-fire .rq-shard {
+  animation-name: rq-shard-rise;
+}
+.rq-st-fire > .rq-aftermath > svg {
+  transform-origin: 50% 94%;
+  animation-name: rq-aftermath-burn;
+}
+
+/* --- Ghiaccio: una crosta che si spacca in due --- */
+
+.rq-st-ice .rq-shard {
+  animation-name: rq-shard-shatter;
+}
+.rq-st-ice > .rq-aftermath > .rq-frame-0 {
+  animation-name: rq-aftermath-crack-left;
+}
+.rq-st-ice > .rq-aftermath > .rq-frame-1 {
+  animation-name: rq-aftermath-crack-right;
+}
+
+/* --- Fulmine: salta da un punto all'altro --- */
+
+.rq-st-lightning .rq-shard {
+  animation-name: rq-shard-zigzag;
+}
+/* I salti si accavallano: fra uno e l'altro non c'e' mai un istante di buio */
+.rq-st-lightning > .rq-aftermath > svg {
+  animation-name: rq-aftermath-jump;
+  animation-duration: 0.22s;
+}
+.rq-st-lightning > .rq-aftermath > .rq-frame-1 {
+  animation-delay: calc(var(--rq-aftermath-at) + 80ms);
+}
+.rq-st-lightning > .rq-aftermath > .rq-frame-2 {
+  animation-delay: calc(var(--rq-aftermath-at) + 160ms);
+}
+
+/* --- Ombra: i graffi restano, e sprofondano --- */
+
+.rq-st-shadow .rq-shard {
+  animation-name: rq-shard-sink;
+}
+.rq-st-shadow > .rq-aftermath > svg {
+  animation-name: rq-aftermath-sink;
+}
+
+/* --- Costellazioni: un pezzo alla volta, si spengono tutte insieme --- */
+
+.rq-st-stars .rq-shard {
+  animation-name: rq-shard-orbit;
+}
+.rq-st-stars > .rq-aftermath > svg {
+  animation-name: rq-aftermath-jump;
+}
+.rq-st-stars > .rq-aftermath > .rq-frame-1 {
+  animation-delay: calc(var(--rq-aftermath-at) + 70ms);
+  animation-duration: calc(var(--rq-aftermath-time) - 70ms);
+}
+.rq-st-stars > .rq-aftermath > .rq-frame-2 {
+  animation-delay: calc(var(--rq-aftermath-at) + 140ms);
+  animation-duration: calc(var(--rq-aftermath-time) - 140ms);
+}
+
+/* Con meno movimento le durate scendono quasi a zero, ma il primo fotogramma
+   si disegna lo stesso: tutti i pezzi accesi insieme, cioe' un lampo */
+@media (prefers-reduced-motion: reduce) {
+  .rq-strike *,
+  .rq-flash {
+    animation-name: none !important;
+  }
+}

@@ -9,7 +9,7 @@
 /* --- Insegna --- */
 
 .rq-front {
-  margin-bottom: calc(var(--px-unit) * 8);
+  margin-bottom: calc(var(--px-unit) * 1);
   border: var(--px-unit) solid var(--px-line);
   background: var(--px-panel);
 }

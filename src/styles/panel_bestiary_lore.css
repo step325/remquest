@@ -1,0 +1,86 @@
+/* La scheda di una creatura: la storia a pagine, e il reparto delle stagioni. */
+
+.rq-beast-top {
+  display: flex;
+}
+
+.rq-lore {
+  display: flex;
+  border-top: var(--px-unit) solid var(--px-line);
+}
+
+.rq-lore-tabs {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: 34px;
+  border-right: var(--px-unit) solid var(--px-line);
+}
+
+.rq-lore-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--px-void);
+  font-family: var(--px-title);
+  font-size: 10px;
+  color: var(--px-ink);
+  cursor: pointer;
+}
+
+.rq-lore-tab + .rq-lore-tab {
+  border-top: var(--px-unit) solid var(--px-line);
+}
+
+/* La linguetta aperta e' dello stesso colore della pagina, come un quaderno */
+.rq-lore-tab[aria-pressed='true'] {
+  background: var(--px-panel-up);
+  box-shadow: inset calc(var(--px-unit) * 2) 0 0 var(--rq-rare);
+}
+
+.rq-lore-text {
+  flex: 1;
+  min-width: 0;
+  min-height: 82px;
+  margin: 0;
+  padding: calc(var(--px-unit) * 3) calc(var(--px-unit) * 5);
+  background: var(--px-panel-up);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--px-ink);
+}
+
+.rq-lore-text.is-locked {
+  display: flex;
+  align-items: center;
+  color: var(--px-soft);
+}
+
+/* Su un pannello basso la vetrina con la storia coprirebbe mezza griglia */
+@media (max-height: 520px) {
+  .rq-beast {
+    position: static;
+  }
+}
+
+/* --- Le stagioni: grandi come i boss --- */
+
+.rq-tier-note {
+  margin: calc(var(--px-unit) * 3) 0 calc(var(--px-unit) * 3);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--px-soft);
+}
+
+.rq-tier-block.is-season .rq-cells {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rq-tier-block.is-season .rq-cell {
+  height: 92px;
+}

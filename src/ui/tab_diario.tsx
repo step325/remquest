@@ -6,6 +6,7 @@ import { missionsForDay } from '../lib/missions';
 import { BossCard } from './boss_card';
 import { Section } from './components';
 import { ExamList } from './exam_list';
+import { gearOf } from './gear';
 import { MissionList } from './mission_list';
 import { NextUnlock } from './shop_panel';
 import { StatStrip, Tokens } from './stat_strip';
@@ -13,13 +14,14 @@ import type { PanelState } from './use_panel_state';
 
 export function JournalTab({ state, t }: { state: PanelState; t: Translate }) {
   const { day, today, streak, boss, exams, wallet, history, lang } = state;
+  const { chest } = gearOf(wallet);
   const missions = missionsForDay(today, usualCardsFor(day, history));
   const done = missions.filter((m) => m.progress(day) >= m.target).length;
 
   return (
     <>
       <Section title={t('boss.section')}>
-        <BossCard boss={boss} lang={lang} t={t} />
+        <BossCard boss={boss} chest={chest} lang={lang} t={t} />
       </Section>
 
       <StatStrip day={day} streak={streak} lang={lang} t={t} />
@@ -28,7 +30,7 @@ export function JournalTab({ state, t }: { state: PanelState; t: Translate }) {
         title={t('missions.section')}
         aside={t('missions.count', { a: done, b: missions.length })}
       >
-        <MissionList missions={missions} day={day} t={t} />
+        <MissionList missions={missions} day={day} chest={chest} t={t} />
       </Section>
 
       <Section title={t('exams.section')}>

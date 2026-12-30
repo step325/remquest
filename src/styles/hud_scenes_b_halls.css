@@ -1,0 +1,129 @@
+/*
+ * I pezzi mobili di torre, sala del trono e stazione. Il fermo per chi vuole
+ * meno movimento, e i giri in comune, stanno in hud_scenes_b.css.
+ */
+
+/* --- Torre dell'orologio --- */
+
+/* Ventiquattro denti, sedici e dodici: le durate stanno in quel
+   rapporto, e i denti restano incastrati */
+.rq-sb-gear {
+  animation: rq-sb-turn 72s linear infinite;
+}
+.rq-sb-gear.is-mid {
+  animation-duration: 48s;
+  animation-direction: reverse;
+}
+.rq-sb-gear.is-small {
+  animation-duration: 36s;
+  animation-direction: reverse;
+}
+/* Le lancette vanno a scatti, un passo ogni tanto: come quelle vere */
+.rq-sb-hand {
+  transform-origin: 0 72px;
+}
+.rq-sb-hand.is-minute {
+  animation: rq-sb-turn 240s steps(60, end) infinite;
+}
+.rq-sb-hand.is-hour {
+  transform: rotate(-52deg);
+}
+
+@keyframes rq-sb-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- Sala del trono --- */
+
+.rq-sb-dust {
+  animation: rq-sb-rise 80s linear infinite;
+}
+.rq-sb-cloth {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: rq-sb-cloth 8s ease-in-out infinite alternate;
+}
+.rq-sb-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: rq-sb-flame 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes rq-sb-cloth {
+  from {
+    transform: skewX(-2.5deg);
+  }
+  to {
+    transform: skewX(3deg) scaleY(0.985);
+  }
+}
+@keyframes rq-sb-flame {
+  from {
+    transform: scaleY(0.94);
+  }
+  to {
+    transform: scaleY(1.08);
+  }
+}
+
+/* --- Stazione spaziale --- */
+
+.rq-sb-stars {
+  animation: rq-sb-stars 260s linear infinite;
+}
+.rq-sb-stars.is-far {
+  animation-duration: 480s;
+}
+.rq-sb-float {
+  animation: rq-sb-float 11s ease-in-out infinite alternate;
+}
+.rq-sb-float.is-late {
+  animation-duration: 15s;
+  animation-direction: alternate-reverse;
+}
+.rq-sb-dish {
+  transform-origin: 110px 106px;
+  animation: rq-sb-dish 16s ease-in-out infinite alternate;
+}
+.rq-sb-pulse path {
+  stroke-dasharray: 10 70;
+  animation: rq-sb-flow 7s steps(80, end) infinite reverse;
+}
+/* Passa di tanto in tanto: per meta' del giro e' fuori dalla scena */
+.rq-sb-satellite {
+  transform: translate(-1000px, 0);
+  animation: rq-sb-satellite 120s linear infinite;
+}
+
+@keyframes rq-sb-stars {
+  to {
+    transform: translate(1600px, 0);
+  }
+}
+@keyframes rq-sb-float {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(4px);
+  }
+}
+@keyframes rq-sb-dish {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(13deg);
+  }
+}
+@keyframes rq-sb-satellite {
+  from {
+    transform: translate(-900px, 6px);
+  }
+  50%,
+  to {
+    transform: translate(900px, -14px);
+  }
+}

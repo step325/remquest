@@ -1,0 +1,131 @@
+/*
+ * I pezzi che si muovono in sei campi di battaglia.
+ *
+ * Tutto lento e senza mai toccare l'opacita': dietro a chi studia niente si
+ * accende e si spegne. Si muove quasi solo `transform`, che il browser compone
+ * senza ridisegnare la scena. Con meno animazioni ci pensa la regola in fondo.
+ */
+
+.rq-hud-host [class^='rq-sb-']:not(.rq-sb-part, .rq-sb-lava, .rq-sb-pulse) {
+  will-change: transform;
+}
+
+/* --- Vetta innevata --- */
+
+.rq-sb-snow {
+  animation: rq-sb-snow 26s linear infinite;
+}
+.rq-sb-snow.is-far {
+  animation-duration: 44s;
+}
+.rq-sb-gust {
+  animation: rq-sb-gust 14s ease-in-out infinite alternate;
+}
+
+@keyframes rq-sb-snow {
+  to {
+    transform: translate(0, 160px);
+  }
+}
+@keyframes rq-sb-gust {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(22px);
+  }
+}
+
+/* --- Giardino --- */
+
+.rq-sb-petal {
+  animation: rq-sb-petal 34s linear infinite;
+}
+.rq-sb-petal.is-far {
+  animation-duration: 52s;
+}
+.rq-sb-ripple {
+  animation: rq-sb-sway 9s ease-in-out infinite alternate;
+}
+.rq-sb-koi {
+  animation: rq-sb-koi 28s ease-in-out infinite alternate;
+}
+
+/* Un petalo non cade dritto: scarta di lato e torna, e a fine giro e' in asse */
+@keyframes rq-sb-petal {
+  25% {
+    transform: translate(16px, 40px);
+  }
+  50% {
+    transform: translate(-6px, 80px);
+  }
+  75% {
+    transform: translate(12px, 120px);
+  }
+  to {
+    transform: translate(0, 160px);
+  }
+}
+@keyframes rq-sb-sway {
+  from {
+    transform: translateX(-4px);
+  }
+  to {
+    transform: translateX(6px);
+  }
+}
+@keyframes rq-sb-koi {
+  from {
+    transform: translateX(16px);
+  }
+  to {
+    transform: translateX(-34px);
+  }
+}
+
+/* --- Vulcano --- */
+
+.rq-sb-ember {
+  animation: rq-sb-rise 30s linear infinite;
+}
+.rq-sb-ember.is-far {
+  animation-duration: 46s;
+}
+/* Il tratteggio scorre dentro la colata, che resta ferma. Un pixel alla volta:
+   questo si ridisegna davvero, e dieci volte al secondo bastano */
+.rq-sb-lava path {
+  stroke-dasharray: 4 12 10 14;
+  animation: rq-sb-flow 9s steps(80, end) infinite;
+}
+.rq-sb-lava.is-slow path {
+  animation-duration: 13s;
+}
+
+@keyframes rq-sb-rise {
+  to {
+    transform: translate(0, -160px);
+  }
+}
+@keyframes rq-sb-flow {
+  to {
+    stroke-dashoffset: -80;
+  }
+}
+
+/* Coda stretta: serie e combo stanno sul campo senza targa, e i numeri arancio
+   su una colata non si leggono. Prendono il fondo delle targhe. */
+@media (max-width: 560px) and (min-height: 111px) {
+  .rq-backdrop.is-painted ~ .rq-hud .rq-badges {
+    padding: calc(var(--px-unit) * 2) calc(var(--px-unit) * 3);
+    background: var(--px-panel);
+    border: var(--px-unit) solid var(--px-line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rq-hud-host [class^='rq-sb-'],
+  .rq-hud-host [class^='rq-sb-'] * {
+    animation: none !important;
+    will-change: auto;
+  }
+}

@@ -1,3 +1,28 @@
-/** Le frasi del reparto «frames». */
+/** Le frasi del reparto «frames», e dei suoni che gli stanno accanto. */
 
-export const IT_FRAMES = {} as const;
+export const IT_FRAMES = {
+  'item.frame:vines': 'Rampicante',
+  'item.frame:vines.desc': 'Cresce da solo. La chiocciola è partita dal livello uno',
+  'item.frame:bones': 'Ossario',
+  'item.frame:bones.desc': 'Chi ha rimandato il ripasso a domani, in ordine di arrivo',
+  'item.frame:gears': 'Ingranaggi',
+  'item.frame:gears.desc': 'Gira tutto alla perfezione. A che cosa serva è un\'altra domanda',
+  'item.frame:roses': 'Rose e spine',
+  'item.frame:roses.desc': 'Una è bianca: non ha letto le istruzioni',
+  'item.frame:ice': 'Ghiaccio',
+  'item.frame:ice.desc': 'Il pesce sta bene. Sta aspettando la primavera',
+  'item.frame:flames': 'Fiamme',
+  'item.frame:flames.desc': 'La salamandra dorme lì e trova che si stia al fresco',
+  'item.frame:dragons': 'Due draghi',
+  'item.frame:dragons.desc': 'Litigano per la perla. A cosa servisse, non lo ricordano',
+  'item.frame:stars': 'Firmamento',
+  'item.frame:stars.desc': 'Le costellazioni sono sbagliate, ma con grande convinzione',
+  'item.sound:bells': 'Campane',
+  'item.sound:bells.desc': 'Suonano a festa. Qualche volta a morto, dipende dalla card',
+  'item.sound:flute': 'Flauto di bosco',
+  'item.sound:flute.desc': 'Chi lo suona non si vede mai. Meglio così, è un fauno',
+  'item.sound:synth': 'Synth anni Ottanta',
+  'item.sound:synth.desc': 'Spalline non incluse. Il montaggio in cui migliori, sì',
+  'item.sound:typewriter': 'Macchina da scrivere',
+  'item.sound:typewriter.desc': 'Ogni card è una riga di romanzo. Il finale ancora manca',
+} as const;

@@ -1,9 +1,9 @@
 /**
- * Suoni chiptune generati sul momento.
+ * Suoni generati sul momento.
  *
- * Nessun file audio: onde quadre e triangolari con un inviluppo, come le
- * facevano i chip sonori a 8 bit. Poche righe, niente da scaricare, e il
- * timbro e' automaticamente in tinta con il resto.
+ * Nessun file audio: solo oscillatori e fruscio con un inviluppo, niente da
+ * scaricare. Le melodie stanno in src/lib/sounds, una cartella per tutti i
+ * pacchetti; qui c'e' solo chi le fa suonare.
  *
  * Il contesto audio parte sospeso finche' l'utente non tocca *questa* pagina:
  * cliccare i pulsanti di RemNote non basta, perche' il widget vive in un
@@ -11,57 +11,8 @@
  * clic e' anche il gesto che sblocca il contesto.
  */
 
-type Wave = 'square' | 'triangle';
-
-interface Note {
-  /** Frequenza in hertz */
-  hz: number;
-  /** Da quando parte, in secondi dall'inizio del suono */
-  at: number;
-  /** Quanto dura, in secondi */
-  len: number;
-  wave?: Wave;
-}
-
-/** Volume di picco: i suoni accompagnano lo studio, non lo interrompono */
-const GAIN = 0.06;
-
-/** Le melodie, una per tipo di evento */
-const SOUNDS: Record<string, Note[]> = {
-  // Colpo secco e breve
-  hit: [{ hz: 620, at: 0, len: 0.05 }],
-  // Critico: due note che salgono, la seconda piu' lunga
-  crit: [
-    { hz: 700, at: 0, len: 0.05 },
-    { hz: 1050, at: 0.05, len: 0.12 },
-  ],
-  // Errore: scende, e si sente che e' andata male
-  miss: [
-    { hz: 300, at: 0, len: 0.07, wave: 'triangle' },
-    { hz: 190, at: 0.07, len: 0.13, wave: 'triangle' },
-  ],
-  // Arpeggio di vittoria
-  levelup: [
-    { hz: 523, at: 0, len: 0.09 },
-    { hz: 659, at: 0.09, len: 0.09 },
-    { hz: 784, at: 0.18, len: 0.09 },
-    { hz: 1047, at: 0.27, len: 0.22 },
-  ],
-  mission: [
-    { hz: 784, at: 0, len: 0.07 },
-    { hz: 1047, at: 0.07, len: 0.14 },
-  ],
-  bossdown: [
-    { hz: 392, at: 0, len: 0.1 },
-    { hz: 523, at: 0.1, len: 0.1 },
-    { hz: 659, at: 0.2, len: 0.1 },
-    { hz: 880, at: 0.3, len: 0.3 },
-  ],
-  streak: [
-    { hz: 880, at: 0, len: 0.06 },
-    { hz: 1175, at: 0.06, len: 0.12 },
-  ],
-};
+import { PREVIEW_KINDS, soundNotes } from './sounds/index';
+import { playNote } from './sounds/note';
 
 let context: AudioContext | null = null;
 
@@ -90,25 +41,41 @@ export function unlockAudio(): void {
  * Suona la melodia di un evento; senza melodia non fa niente.
  * `pack` e' il pacchetto comprato, vuoto quello di sempre.
  */
-export function playSound(kind: string, _pack = ''): void {
-  const notes = SOUNDS[kind];
+export function playSound(kind: string, pack = ''): void {
+  const notes = soundNotes(kind, pack);
   const ctx = audioContext();
   if (!notes || !ctx || ctx.state !== 'running') return;
+  for (const note of notes) playNote(ctx, ctx.destination, note, ctx.currentTime);
+}
 
-  for (const note of notes) {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = note.wave ?? 'square';
-    osc.frequency.value = note.hz;
+/** Silenzio fra un assaggio e l'altro, in secondi */
+const PREVIEW_GAP = 0.25;
 
-    // Inviluppo a spigoli: attacco immediato e coda che scende, il taglio
-    // netto del suono a 8 bit. Senza, ogni nota finirebbe con uno scatto.
-    const start = ctx.currentTime + note.at;
-    gain.gain.setValueAtTime(GAIN, start);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + note.len);
+/** L'uscita dell'assaggio in corso: staccarla lo zittisce */
+let preview: GainNode | null = null;
 
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(start);
-    osc.stop(start + note.len);
+/**
+ * Fa sentire un pacchetto in vetrina: una card, un critico, un livello.
+ *
+ * Va chiamata dal clic sul pulsante d'ascolto, che sblocca anche l'audio di
+ * quella pagina: suona pure a suoni spenti, perche' chi preme lo ha chiesto.
+ * Un secondo clic ricomincia da capo invece di accavallarsi.
+ */
+export async function previewSound(id: string): Promise<void> {
+  const ctx = audioContext();
+  if (!ctx) return;
+  preview?.disconnect();
+  const out = ctx.createGain();
+  preview = out;
+  if (ctx.state === 'suspended') await ctx.resume();
+  // Durante l'attesa puo' essere arrivato un altro clic: vince quello
+  if (preview !== out) return;
+  out.connect(ctx.destination);
+
+  let zero = ctx.currentTime;
+  for (const kind of PREVIEW_KINDS) {
+    const notes = soundNotes(kind, id) ?? [];
+    for (const note of notes) playNote(ctx, out, note, zero);
+    zero += Math.max(0, ...notes.map((n) => n.at + n.len)) + PREVIEW_GAP;
   }
 }

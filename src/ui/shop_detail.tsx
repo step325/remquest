@@ -1,8 +1,9 @@
 /** L'articolo scelto, visto da vicino: si apre sotto la riga della sua casella. */
 
 import { type Item, itemDescKey, itemNameKey, itemRarity } from '../lib/shop';
-import { themeClassById } from '../lib/themes';
-import { ItemArt, Price, RarityMark, type ShopProps, ThemeWindow } from './shop_parts';
+import { Price, RarityMark, type ShopProps } from './shop_parts';
+import { ItemPreview, previewSkin } from './shop_preview';
+import { isWidePreview } from './shop_preview_kind';
 import { type Standing, press, standing } from './shop_rules';
 import { DETAIL_ID } from './shop_tile';
 
@@ -61,15 +62,15 @@ function ActionButton({ item, shop }: { item: Item; shop: ShopProps }) {
 
 export function ShopDetail({ item, shop }: { item: Item; shop: ShopProps }) {
   const { t, wallet, tokens, maxTokens } = shop;
-  const { status } = standing(item, wallet, tokens, maxTokens);
+  const worn = standing(item, wallet, tokens, maxTokens).status === 'worn';
   const rarity = itemRarity(item.id);
-  const skin = item.kind === 'theme' ? ` px ${themeClassById(item.id)}` : '';
+  const wide = isWidePreview(item.kind);
+  const niche = `rq-detail-niche is-${item.kind}${worn && !wide ? ' is-worn' : ''}`;
 
   return (
-    <li id={DETAIL_ID} className="rq-detail">
-      <div className={`rq-detail-niche${status === 'worn' ? ' is-worn' : ''}${skin}`}>
-        <ItemArt item={item} size={64} worn={status === 'worn'} />
-        {item.kind === 'theme' && <ThemeWindow />}
+    <li id={DETAIL_ID} className={`rq-detail${wide ? ' is-wide' : ''}`}>
+      <div className={`${niche}${previewSkin({ item })}`}>
+        <ItemPreview item={item} worn={worn} shop={shop} />
       </div>
       <div className="rq-detail-label">
         <strong className="rq-detail-name">{t(itemNameKey(item.id))}</strong>

@@ -1,0 +1,23 @@
+/*
+ * Il tema di serie, un tocco solo: le lastre del pavimento appena sopra il
+ * fondo e un filetto accanto ai titoli. E' la prima cosa che vede chi installa:
+ * chi vuole le decorazioni le trova all'emporio.
+ */
+
+.px.rq:not([class*='theme-']) {
+  --tx-wall: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 64 64' shape-rendering='crispEdges'><path fill='%23141b2e' d='M0 1h1v30h-1zM40 1h1v30h-1zM10 9h1v2h-1zM24 33h1v30h-1zM48 33h1v30h-1zM57 41h1v2h-1z'/><path stroke='%23141b2e' d='M0 0h38M40 0h22M9 8h1M11 11h2M28 24h2M0 32h22M24 32h22M48 32h16M58 40h1' transform='translate(0 .5)'/><path fill='%230f1524' d='M38 0h1v31h-1zM62 0h1v31h-1zM22 32h1v31h-1zM46 32h1v31h-1z'/><path stroke='%230f1524' d='M1 30h37M41 30h21M0 62h22M25 62h21M49 62h15' transform='translate(0 .5)'/><path fill='%230b0f1a' d='M39 0h1v32h-1zM63 0h1v32h-1zM1 1h37v7h-37zM41 1h21v13h-21zM1 8h8v22h-8zM9 9h1v21h-1zM11 9h27v2h-27zM10 11h1v19h-1zM13 11h25v13h-25zM11 12h2v18h-2zM55 15h1v3h-1zM41 16h12v14h-12zM58 16h4v14h-4zM53 17h1v13h-1zM57 17h1v13h-1zM54 18h1v12h-1zM56 18h1v12h-1zM55 19h1v11h-1zM13 24h15v6h-15zM30 24h8v6h-8zM28 25h2v5h-2zM23 32h1v32h-1zM47 32h1v32h-1zM0 33h22v29h-22zM25 33h21v13h-21zM49 33h15v7h-15zM59 40h5v22h-5zM49 41h8v21h-8zM58 41h1v21h-1zM57 43h1v19h-1zM35 47h1v3h-1zM25 48h8v14h-8zM38 48h8v14h-8zM33 49h1v13h-1zM37 49h1v13h-1zM34 50h1v12h-1zM36 50h1v12h-1zM35 51h1v11h-1z'/><path stroke='%230b0f1a' d='M10 8h28M41 14h14M56 14h6M41 15h13M57 15h5M54 16h1M56 16h1M0 31h39M40 31h23M49 40h9M25 46h10M36 46h10M25 47h9M37 47h9M34 48h1M36 48h1M0 63h23M24 63h23M48 63h16' transform='translate(0 .5)'/><path stroke='%231a2340' d='M55 14h1M54 15h1M56 15h1M53 16h1M57 16h1M54 17h1M56 17h1M55 18h1M35 46h1M34 47h1M36 47h1M33 48h1M37 48h1M34 49h1M36 49h1M35 50h1' transform='translate(0 .5)'/></svg>");
+  --tx-edge-rule: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='14' viewBox='0 0 24 7' shape-rendering='crispEdges'><path stroke='%233d4d7a' d='M2 1h1M1 2h1M3 2h1M0 3h1M4 3h4M1 4h1M3 4h1M2 5h1' transform='translate(0 .5)'/><path stroke='%23232f52' d='M2 2h1M1 3h1M3 3h1M8 3h16M2 4h1' transform='translate(0 .5)'/><path stroke='%238794b8' d='M2 3h1' transform='translate(0 .5)'/></svg>");
+  background-image: var(--tx-wall);
+}
+
+.px.rq:not([class*='theme-']) .rq-section-title::after {
+  content: '';
+  flex: 1;
+  align-self: center;
+  height: 14px;
+  background: var(--tx-edge-rule) 0 50% / auto 14px no-repeat;
+}
+
+.px.rq:not([class*='theme-']) .rq-section-aside {
+  order: 1;
+}

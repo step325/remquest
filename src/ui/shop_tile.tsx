@@ -1,9 +1,9 @@
 /** Una casella dello scaffale: disegno, prezzo, a che punto si e'. */
 
-import { type Item, itemNameKey } from '../lib/shop';
+import { type Item, itemNameKey, itemRarity } from '../lib/shop';
 import type { StringKey } from '../lib/i18n/index';
 import { themeClassById } from '../lib/themes';
-import { ItemArt, Price, type ShopProps, TokenPips } from './shop_parts';
+import { ItemArt, Price, RarityPips, type ShopProps, TokenPips } from './shop_parts';
 import { type Status, standing } from './shop_rules';
 
 const SAY: Record<Status, StringKey> = {
@@ -31,6 +31,7 @@ export function ShopTile({
   const { t, wallet, tokens, maxTokens } = shop;
   const { status, missing } = standing(item, wallet, tokens, maxTokens);
   const mine = status === 'owned' || status === 'worn';
+  const rarity = itemRarity(item.id);
   const wide = item.kind === 'token';
   const name = t(itemNameKey(item.id));
   // La nicchia di un tema indossa il tema: i colori in vetrina sono quelli veri
@@ -59,6 +60,7 @@ export function ShopTile({
           {wide && <span className="rq-sr">, </span>}
         </span>
         <span className="rq-tile-info">
+          {rarity && <RarityPips rarity={rarity} t={t} />}
           {!mine && <Price amount={item.price} />}
           {!mine && <span className="rq-sr">, </span>}
           <span className="rq-tile-say">{t(SAY[status], { n: missing })}</span>

@@ -2,4 +2,9 @@
 
 import type { Rarity } from '../theme_catalog';
 
-export const SOUNDS: Readonly<Record<string, Rarity>> = {};
+export const SOUNDS: Readonly<Record<string, Rarity>> = {
+  'sound:typewriter': 'common',
+  'sound:flute': 'common',
+  'sound:bells': 'rare',
+  'sound:synth': 'epic',
+};

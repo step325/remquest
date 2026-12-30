@@ -1,0 +1,191 @@
+/* Le anteprime vere, dentro il dettaglio dell'articolo scelto. */
+
+.rq-detail.is-wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.is-wide > .rq-detail-niche {
+  height: 136px;
+  overflow: hidden;
+  padding: 0;
+}
+
+.rq-preview-note {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2px 0;
+  background: var(--px-void);
+  font-size: 10px;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--px-soft);
+}
+
+.rq-detail-niche.is-hat {
+  align-items: center;
+  min-height: 108px;
+}
+
+/* La cornice sporge dallo stemma di sei pixel per parte */
+.rq-detail-niche.is-frame {
+  align-items: center;
+  min-width: 108px;
+  min-height: 108px;
+}
+
+/* --- Campo e colpo --- */
+
+/*
+ * La striscia in piccolo. Non usa `.rq-hud-host`, che si misura sulla finestra:
+ * qui il palco e' largo quanto il pannello, e le misure sono sue.
+ */
+.rq-stage {
+  --rq-gap: 56px;
+  --rq-reach: 60px;
+  --rq-hit: 0ms;
+  --rq-hit-crit: 40ms;
+  --rq-flash: var(--px-ink);
+
+  position: absolute !important;
+  inset: 0;
+  overflow: hidden;
+}
+
+.rq-stage.has-pet {
+  --rq-hit: 150ms;
+  --rq-hit-crit: 240ms;
+}
+
+.rq-stage-floor {
+  position: absolute;
+  inset: 0 0 8px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--rq-gap);
+}
+
+/* Un pavimento c'e', quindi c'e' anche l'ombra */
+.rq-stage .rq-shadow {
+  position: absolute;
+  bottom: 1%;
+  left: 14%;
+  display: block;
+  width: 72%;
+  height: 6px;
+  background: #000;
+  opacity: 0.35;
+  clip-path: polygon(12% 0, 88% 0, 88% 25%, 100% 25%, 100% 75%, 88% 75%, 88% 100%, 12% 100%, 12% 75%, 0 75%, 0 25%, 12% 25%);
+}
+
+/* I pulsanti di prova: sopra la scena, col loro fondo */
+.rq-detail-niche > .rq-try {
+  position: absolute;
+  top: calc(var(--px-unit) * 2);
+  right: calc(var(--px-unit) * 2);
+  z-index: 5;
+}
+
+/* Un pulsante, non una scelta: niente casella da spuntare */
+.rq-try::before {
+  width: 0;
+  height: 0;
+  border: 4px solid transparent;
+  border-right-width: 0;
+  border-left: 7px solid var(--px-ink);
+}
+
+.rq-try:active {
+  transform: translateY(var(--px-unit));
+}
+
+.rq-listen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--px-unit) * 2);
+  padding: calc(var(--px-unit) * 2) 0;
+}
+
+/* --- Rombi nella casella --- */
+
+.rq-tile-gems {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: flex;
+  padding: 2px;
+  background: var(--px-void);
+}
+
+.rq-tile-gems .rq-rarity-gem {
+  width: 7px;
+  height: 7px;
+}
+
+.rq-tile-gems.is-rare {
+  --rq-gem: var(--px-sky);
+}
+.rq-tile-gems.is-epic {
+  --rq-gem: var(--px-mana);
+}
+.rq-tile-gems.is-legendary {
+  --rq-gem: var(--px-gold);
+}
+
+/* Movimento ridotto: del colpo resta l'istante in cui arriva, fermo */
+@media (prefers-reduced-motion: reduce) {
+  .rq-stage .rq-slash > .rq-frame-1 {
+    opacity: 1;
+  }
+
+  .rq-try:active {
+    transform: none;
+  }
+}
+
+/* --- Arredo: la stanza a sinistra, il pezzo da vicino a destra --- */
+
+.rq-detail.is-wide > .rq-detail-niche.is-decor {
+  display: grid;
+  grid-template-columns: minmax(0, 212px) minmax(80px, 1fr);
+  justify-content: center;
+  align-items: end;
+  gap: calc(var(--px-unit) * 2);
+  height: auto;
+  min-height: 0;
+}
+
+.rq-in-room .rq-room {
+  margin: 0;
+  border: none;
+}
+
+/* Quattro angoli: una cornice intera coprirebbe l'arredo */
+.rq-in-room-mark {
+  --rq-corner: linear-gradient(var(--art-gold, #ffcc44), var(--art-gold, #ffcc44));
+
+  position: absolute;
+  z-index: 2;
+  background:
+    var(--rq-corner) 0 0 / 8px 2px,
+    var(--rq-corner) 0 0 / 2px 8px,
+    var(--rq-corner) 100% 0 / 8px 2px,
+    var(--rq-corner) 100% 0 / 2px 8px,
+    var(--rq-corner) 0 100% / 8px 2px,
+    var(--rq-corner) 0 100% / 2px 8px,
+    var(--rq-corner) 100% 100% / 8px 2px,
+    var(--rq-corner) 100% 100% / 2px 8px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.rq-in-room-item {
+  display: flex;
+  justify-content: center;
+}
+
+.rq-in-room-item svg {
+  max-width: 100%;
+  height: auto;
+}

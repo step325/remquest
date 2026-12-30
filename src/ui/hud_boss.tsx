@@ -1,6 +1,6 @@
 /** Il mostro: respira, incassa, si para, cade e lascia lo scrigno. */
 
-import type { Monster } from '../lib/bestiary';
+import { type Foe, isGolden } from '../lib/bestiary';
 import { ArtSprite } from './art/art_sprite';
 import type { Art } from './art/art';
 import { POOF_FRAMES, RAGE_ART, SWEAT_ART } from './art/fx';
@@ -8,11 +8,12 @@ import { COIN_ART } from './art/coin';
 import { monsterArt } from './art/monsters';
 import { type ChestArt, chestArt } from './art/goods_chests';
 import { SPARK_ART } from './art/props';
+import { GoldenGlints } from './golden_glints';
 import { Frames, StrikeEffects, type StrikeKind } from './hud_effects';
 import { COIN_FLIGHTS, flight, monsterFloats } from './hud_motion';
 
 /** Chi c'e' quando ancora non si sa chi si affronta: la melma di sempre */
-const FALLBACK: Monster = { tier: 'common', index: 0 };
+const FALLBACK: Foe = { tier: 'common', index: 0 };
 
 /** Il lampo e' la sagoma del mostro sopra il mostro: si accende solo l'opacita' */
 function Body({ art, size, flash }: { art: Art; size: number; flash: boolean }) {
@@ -94,7 +95,7 @@ export function BossFigure({
   hitSeq: number;
   defeated: boolean;
   /** Chi si affronta oggi; senza, resta la melma di sempre */
-  monster?: Monster;
+  monster?: Foe;
   /** Lato in multipli di 16 px */
   scale?: number;
   /** Com'e' andata l'ultima card */
@@ -132,6 +133,7 @@ export function BossFigure({
           <span key={hitSeq} className={`rq-boss-body${hitSeq > 0 ? ` is-${strike}` : ''}`}>
             <Body art={figure} size={size} flash={hitSeq > 0 && strike !== 'miss'} />
           </span>
+          {isGolden(monster) && <GoldenGlints />}
         </span>
         {wounded && (
           <span className="rq-sweat" aria-hidden="true">

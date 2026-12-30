@@ -103,7 +103,30 @@ export interface Monster {
   tier: Tier;
   /** Posizione dentro lo scaglione */
   index: number;
+  /** La versione d'oro: stesse regole, altro aspetto e un segno nel bestiario */
+  golden?: boolean;
 }
+
+/** Un boss di stagione. Non e' uno scaglione: nei 46 del bestiario non conta. */
+export interface SeasonFoe {
+  tier: 'season';
+  /** Posizione in SEASONS (src/lib/seasons.ts) */
+  index: number;
+}
+
+/** Chiunque ci si possa trovare davanti */
+export type Foe = Monster | SeasonFoe;
+
+export const isSeasonal = (foe: Foe): foe is SeasonFoe => foe.tier === 'season';
+
+export const isGolden = (foe: Foe): boolean => !isSeasonal(foe) && foe.golden === true;
+
+/** La versione d'oro di una creatura; le stagioni non ce l'hanno e restano com'erano */
+export const gilded = (foe: Foe): Foe => (isSeasonal(foe) ? foe : { ...foe, golden: true });
+
+/** Le creature di uno scaglione, nell'ordine in cui sono numerate */
+export const monstersOf = (tier: Tier): Monster[] =>
+  Array.from({ length: MONSTER_COUNT[tier] }, (_, index) => ({ tier, index }));
 
 /**
  * Numero stabile ricavato da una stringa.
@@ -128,7 +151,7 @@ function hash(text: string): number {
  * Deve restare lo stesso per tutta la giornata e su ogni dispositivo, quindi
  * si tira dall'hash della data invece che da `Math.random()`.
  */
-function roll(seed: string): number {
+export function roll(seed: string): number {
   return hash(seed) / 4294967296;
 }
 

@@ -1,6 +1,7 @@
 import type { Translate } from '../lib/i18n/index';
 import { ArtSprite } from './art/art_sprite';
 import { TAB_ART } from './art/ui_tabs';
+import { TABS, type TabId } from './tab_ids';
 
 /**
  * Le schede del pannello.
@@ -13,20 +14,7 @@ import { TAB_ART } from './art/ui_tabs';
  * bestiario di solito ci torna.
  */
 
-export const TABS = [
-  { id: 'diario', key: 'tab.diario' },
-  { id: 'cronache', key: 'tab.cronache' },
-  { id: 'bestiario', key: 'tab.bestiario' },
-  { id: 'emporio', key: 'tab.emporio' },
-  { id: 'impostazioni', key: 'tab.impostazioni' },
-] as const;
-
-export type TabId = (typeof TABS)[number]['id'];
-
-/** La scheda da mostrare: quella salvata, se esiste ancora */
-export function validTab(value: unknown): TabId {
-  return TABS.some((t) => t.id === value) ? (value as TabId) : 'diario';
-}
+export { TABS, type TabId, validTab } from './tab_ids';
 
 export function TabBar({
   active,
@@ -48,7 +36,7 @@ export function TabBar({
             type="button"
             className={`rq-tab${isActive ? ' is-active' : ''}`}
             aria-current={isActive ? 'page' : undefined}
-            // Cinque nomi in una riga non ci stanno: si legge quello aperto,
+            // Sei nomi in una riga non ci stanno: si legge quello aperto,
             // gli altri li dicono l'icona, il suggerimento e questo nome.
             aria-label={name}
             title={isActive ? undefined : name}

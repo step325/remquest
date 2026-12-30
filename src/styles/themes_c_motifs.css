@@ -1,0 +1,113 @@
+/*
+ * Dove vanno i motivi dei quattro temi del primo negozio.
+ *
+ * Ogni tema dichiara i suoi disegni nel proprio themes_c_<nome>.css, con gli
+ * stessi nomi; qui c'e' una regola sola per tutti. Solo sfondi e bordi: nessuna
+ * misura cambia, tranne il fregio in fondo alla scheda. Niente si muove.
+ */
+
+/* --- Pannello --- */
+
+/* Muro sotto a tutto, e un fregio nel margine: dieci pixel su quattordici, che
+   il titolo accanto respiri */
+.px:is(.theme-gameboy, .theme-crypt, .theme-forge, .theme-parchment).rq {
+  background-image: var(--tx-edge-left), var(--tx-edge-right), var(--tx-wall);
+  background-position: 0 30px, 100% 30px, 0 30px;
+  background-repeat: repeat-y, repeat-y, repeat;
+  background-size: 10px auto, 10px auto, var(--tx-wall-size);
+}
+
+.rq:is(.theme-gameboy, .theme-crypt, .theme-forge, .theme-parchment) .rq-grip::before,
+.rq:is(.theme-gameboy, .theme-crypt, .theme-forge, .theme-parchment) .rq-grip::after {
+  background-image: var(--tx-edge-grip);
+  background-size: auto 10px;
+  background-repeat: round no-repeat;
+  opacity: 1;
+}
+
+/* Le schede restano opache, il contenuto ci scorre sotto: i due pilastri
+   stanno nel loro margine */
+.rq:is(.theme-gameboy, .theme-crypt, .theme-forge, .theme-parchment) .rq-tabs {
+  background-image: var(--tx-edge-post-left), var(--tx-edge-post-right);
+  background-position: 0 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Il filetto occupa quello che avanza fra il titolo e il conto a destra */
+.rq:is(.theme-gameboy, .theme-crypt, .theme-forge, .theme-parchment) .rq-section-title::after {
+  content: '';
+  flex: 1;
+  align-self: center;
+  height: 14px;
+  background: var(--tx-edge-rule) 0 50% / auto 14px round no-repeat;
+}
+
+.rq:is(.theme-gameboy, .theme-crypt, .theme-forge, .theme-parchment) .rq-section-aside {
+  order: 1;
+}
+
+/* La cornice sporge di quattro pixel e non sposta niente. Chi usa il colore del
+   bordo per dire qualcosa (boss vinto, esame vicino) si tiene il suo. */
+.rq:is(.theme-gameboy, .theme-crypt, .theme-forge, .theme-parchment)
+  :is(.rq-boss-card:not(.is-won), .rq-front, .rq-tokens, .rq-shelf-head) {
+  border-image: var(--tx-edge-frame) 12 / 12px / 4px round;
+}
+
+/* La stanza del boss: la luce a gradini le passa davanti, al centro */
+.rq:is(.theme-gameboy, .theme-crypt, .theme-forge, .theme-parchment) .rq-scene {
+  background-image: var(--tx-edge-scene-left), var(--tx-edge-scene-right);
+  background-position: 0 0, 100% 0;
+  background-repeat: no-repeat;
+}
+
+/* In fondo a ogni scheda, dove il testo e' finito */
+.rq:is(.theme-gameboy, .theme-crypt, .theme-forge, .theme-parchment) .rq-content::after {
+  content: '';
+  display: block;
+  height: 50px;
+  margin-top: calc(var(--px-unit) * 12);
+  background: var(--tx-edge-tail) 50% 0 no-repeat;
+}
+
+/* --- Striscia della coda --- */
+
+/* Il soffitto sta dietro al fondale: un campo di battaglia comprato lo copre */
+.px:is(.theme-gameboy, .theme-crypt, .theme-forge, .theme-parchment).rq-hud-host {
+  background-image: var(--tx-edge-sky);
+  background-position: 50% 0;
+  background-repeat: repeat-x;
+}
+
+/* Sotto questa larghezza le targhe perdono la cornice (hud_narrow.css) */
+@media (min-width: 561px) {
+  .rq-hud-host:is(.theme-gameboy, .theme-crypt, .theme-forge, .theme-parchment) .rq-plate {
+    border-image: var(--tx-edge-frame) 12 / 12px / 4px round;
+  }
+}
+
+/* Stretta: le due barre fanno da testata, e il soffitto comincia sotto */
+@media (max-width: 560px) and (min-height: 111px) {
+  .px:is(.theme-gameboy, .theme-crypt, .theme-forge, .theme-parchment).rq-hud-host {
+    background-position: 50% 44px;
+  }
+}
+
+/* --- Avvisi --- */
+
+.rq-toasts:is(.theme-gameboy, .theme-crypt, .theme-forge, .theme-parchment) .rq-toast-niche {
+  background-image: var(--tx-edge-niche);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+}
+
+/* --- Leggibilita' --- */
+
+/* Le tinte restano quelle comprate: dove una scritta piccola stava sotto il
+   4,5 a 1 si usa la piu' leggibile fra quelle che il tema ha gia'. */
+.rq:is(.theme-crypt, .theme-parchment) .px-label {
+  color: var(--px-soft);
+}
+
+.theme-gameboy :is(.rq-feat-target, .rq-combo-count) {
+  color: var(--px-ink);
+}

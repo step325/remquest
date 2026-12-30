@@ -1,8 +1,7 @@
 /** Un anno di vita di un profilo, giocato sul motore vero. */
 
 import { type Profile, dueToday, leftBehind, pressButton, seeded } from './profiles';
-import type { StreakState } from '../../src/lib/gamification';
-import type { Wallet } from '../../src/lib/wallet';
+import { Ledger } from './ledger';
 import { type World, clock, createWorld } from './world';
 
 const DAY_MS = 86_400_000;
@@ -19,11 +18,13 @@ export type Lib = typeof import('../../src/lib/gamification') &
   typeof import('../../src/lib/state') &
   typeof import('../../src/lib/storage') &
   typeof import('../../src/lib/fx') &
-  typeof import('../../src/lib/engine') & {
+  typeof import('../../src/lib/engine') &
+  // Mancano nelle versioni prima dei trofei, che il simulatore deve saper misurare
+  Partial<typeof import('../../src/lib/trophies')> & {
     /** Esisteva prima dei premi a scaglioni; serve a misurare le versioni vecchie */
     XP_FIRST_WIN_BONUS?: number;
   };
-export type Source = 'risposte' | 'bonus' | 'missioni' | 'appunti' | 'boss' | 'imprese';
+export type Source = 'risposte' | 'bonus' | 'missioni' | 'appunti' | 'boss' | 'dorati' | 'imprese';
 
 export interface Snapshot {
   day: number;
@@ -36,6 +37,15 @@ export interface Snapshot {
   active: number;
   seen: number;
   defeated: number;
+  /** Boss d'oro abbattuti, contando anche i ripetuti */
+  goldenDown: number;
+  /** Mostri che portano il segno d'oro nel bestiario */
+  goldenMarks: number;
+  /** Mostri del bestiario con tutte e tre le pagine di storia */
+  loreDone: number;
+  /** Boss di stagione incontrati e abbattuti, su sei */
+  seasonsMet: number;
+  seasonsDown: number;
   feats: number;
   prestige: number;
   /** Missioni completate, su tre per giorno di studio */
@@ -61,57 +71,6 @@ function goShopping(lib: Lib, world: World, day: number, life: Life): void {
     if (!('wallet' in outcome)) return;
     world.set(lib.KEY_WALLET, outcome.wallet);
     life.purchases.push({ day, id: next.id, price: next.price });
-  }
-}
-
-/** Chi tiene i conti: attribuisce XP e monete a quello che li ha fruttati */
-class Ledger {
-  readonly xpBy: Partial<Record<Source, number>> = {};
-  readonly coinsBy: Partial<Record<Source, number>> = {};
-  missions = 0;
-  private lastSeq = 0;
-  private readonly lib: Lib;
-  private readonly world: World;
-
-  constructor(lib: Lib, world: World) {
-    this.lib = lib;
-    this.world = world;
-  }
-
-  get xp(): number {
-    return this.world.get<StreakState | undefined>(this.lib.KEY_STREAK)?.lifetimeXp ?? 0;
-  }
-
-  get coins(): number {
-    return this.world.get<Wallet | undefined>(this.lib.KEY_WALLET)?.earned ?? 0;
-  }
-
-  /** Manda un evento; `own` sono gli XP di cui si sa gia' la fonte, il resto e' missioni */
-  async step(event: string, payload: unknown, own: Partial<Record<Source, number>> = {}): Promise<void> {
-    const { xp, coins } = this;
-    await this.world.fire(event, payload);
-    let known = 0;
-    for (const [source, n] of Object.entries(own) as [Source, number][]) {
-      this.xpBy[source] = (this.xpBy[source] ?? 0) + n;
-      known += n;
-    }
-    this.xpBy.missioni = (this.xpBy.missioni ?? 0) + this.xp - xp - known;
-    this.countCoins(this.coins - coins);
-  }
-
-  private countCoins(gained: number): void {
-    const { lib, coinsBy } = this;
-    let rest = gained;
-    for (const e of lib.unseenFx(lib.normalizeFxState(this.world.get(lib.KEY_FX)), this.lastSeq)) {
-      this.lastSeq = e.seq;
-      if (e.kind === 'mission') this.missions++;
-      const feat = e.kind === 'feat' ? lib.COINS_PER_FEAT : 0;
-      const boss = e.kind === 'halfway' ? lib.COINS_HALFWAY : e.kind === 'bossdown' ? lib.COINS_PER_BOSS : 0;
-      coinsBy.imprese = (coinsBy.imprese ?? 0) + feat;
-      coinsBy.boss = (coinsBy.boss ?? 0) + boss;
-      rest -= feat + boss;
-    }
-    coinsBy.missioni = (coinsBy.missioni ?? 0) + rest;
   }
 }
 
@@ -145,6 +104,21 @@ async function studyDay(lib: Lib, world: World, ledger: Ledger, profile: Profile
   await world.fire('QueueExit');
 }
 
+/** Sconfitte per la terza pagina di storia */
+const LORE_FULL = 3;
+
+function trophyCounts(lib: Lib, world: World) {
+  const trophies = lib.normalizeTrophies?.(world.get(lib.KEY_TROPHIES));
+  const defeats = Object.entries(trophies?.defeats ?? {});
+  const seasonal = (id: string) => id.startsWith('season:');
+  return {
+    goldenMarks: Object.keys(trophies?.golden ?? {}).length,
+    loreDone: defeats.filter(([id, n]) => !seasonal(id) && n >= LORE_FULL).length,
+    seasonsMet: trophies?.met.length ?? 0,
+    seasonsDown: defeats.filter(([id]) => seasonal(id)).length,
+  };
+}
+
 function snapshot(lib: Lib, world: World, ledger: Ledger, life: Life, day: number, active: number): Snapshot {
   const totals = lib.normalizeTotals(world.get(lib.KEY_TOTALS));
   const collection = lib.normalizeCollection(world.get(lib.KEY_COLLECTION));
@@ -154,6 +128,7 @@ function snapshot(lib: Lib, world: World, ledger: Ledger, life: Life, day: numbe
     owned: life.purchases.length, catalog: lib.CATALOG.filter((i) => i.kind !== 'token').length,
     missions: ledger.missions / Math.max(1, active * 3),
     seen: collection.seen.length, defeated: collection.defeated.length,
+    goldenDown: ledger.goldenDown, ...trophyCounts(lib, world),
     feats: lib.earnedFeats(totals).length, prestige: lib.prestigeFor(level).rank,
     xpBy: { ...ledger.xpBy }, coinsBy: { ...ledger.coinsBy },
   };

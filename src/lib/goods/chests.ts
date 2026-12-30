@@ -2,4 +2,11 @@
 
 import type { Rarity } from '../theme_catalog';
 
-export const CHESTS: Readonly<Record<string, Rarity>> = {};
+export const CHESTS: Readonly<Record<string, Rarity>> = {
+  'chest:coffin': 'common',
+  'chest:pirate': 'common',
+  'chest:present': 'rare',
+  'chest:geode': 'rare',
+  'chest:tome': 'epic',
+  'chest:dragonegg': 'legendary',
+};

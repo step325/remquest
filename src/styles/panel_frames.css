@@ -1,0 +1,56 @@
+/*
+ * La cornice comprata attorno allo stemma.
+ *
+ * La testata non deve crescere: la cornice esce di 6px dal riquadro dello
+ * stemma, dentro al margine che c'e' gia', e lo stemma si stringe di quel che
+ * serve perche' attorno resti posto. Le proporzioni sono quelle della vetrina
+ * (src/ui/art/goods_frames.ts): cambiarle qui vuol dire cambiarle la'.
+ */
+
+/* La cornice sporge anche verso il titolo: due pixel d'aria in piu' */
+.rq-crest.is-framed {
+  margin-right: 2px;
+}
+
+.rq-crest.is-framed > svg {
+  position: absolute;
+}
+
+.rq-crest.is-framed > .rq-crest-frame {
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  pointer-events: none;
+}
+
+.rq-crest.is-framed > .rq-crest-art {
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+}
+
+.rq-crest.is-framed .rq-crest-number {
+  top: 41%;
+  font-size: 15px;
+}
+
+.rq-crest.is-framed .rq-crest-number.is-long {
+  top: 43%;
+  font-size: 11px;
+}
+
+@media (max-width: 359px) {
+  .rq-crest.is-framed > .rq-crest-art {
+    inset: 6px;
+    width: calc(100% - 12px);
+    height: calc(100% - 12px);
+  }
+
+  .rq-crest.is-framed .rq-crest-number {
+    font-size: 13px;
+  }
+
+  .rq-crest.is-framed .rq-crest-number.is-long {
+    font-size: 9px;
+  }
+}

@@ -1,25 +1,32 @@
 /**
- * La bottega: insegna col borsellino, poi scaffali di caselle.
+ * La bottega: insegna col borsellino, gettone alla cassa, poi un reparto per volta.
  *
- * Trentatre' articoli con la loro descrizione facevano un rotolo di quattromila
- * pixel. Le caselle tengono solo quello che serve a scegliere — disegno, prezzo,
- * quanto manca — e il resto si apre sotto la riga di quella toccata.
+ * Le caselle tengono solo quello che serve a scegliere — disegno, prezzo, quanto
+ * manca — e il resto si apre sotto la riga di quella toccata.
  *
  * Nessuna offerta a tempo e nessuna fretta: la merce resta li' ad aspettare.
  */
 
-import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
-import { CATALOG, itemNameKey, nextUnlock } from '../lib/shop';
+import { type KeyboardEvent, useState } from 'react';
+import { CATALOG, type Item, itemNameKey, nextUnlock } from '../lib/shop';
 import type { Translate } from '../lib/i18n/index';
 import type { Wallet } from '../lib/wallet';
 import { ArtSprite } from './art/art_sprite';
 import { PURSE_ART } from './art/items';
 import { ItemArt, Price, type ShopProps } from './shop_parts';
-import { SHELVES, neighbour } from './shop_rules';
-import { ShopShelf } from './shop_shelf';
-import { DETAIL_ID } from './shop_tile';
+import { reachable, shelvesOf } from './shop_departments';
+import { useDepartment } from './shop_memory';
+import { neighbour } from './shop_rules';
+import { type Picking, ShopShelf, Wares } from './shop_shelf';
+import { ReachFilter, ShopSigns } from './shop_signs';
+import { usePicked } from './shop_picked';
 
 const CHEAPEST = Math.min(...CATALOG.map((i) => i.price));
+const TOKENS = CATALOG.filter((i) => i.kind === 'token');
+
+/** Col filtro acceso puo' non restare niente, per due ragioni opposte */
+const emptyKey = (items: readonly Item[], wallet: Wallet) =>
+  items.every((i) => wallet.owned.includes(i.id)) ? 'shop.reachAll' : 'shop.reachNone';
 
 /**
  * Il prossimo sblocco.
@@ -78,12 +85,22 @@ function ShopFront({ wallet, t }: { wallet: Wallet; t: Translate }) {
           </span>
         </span>
       </div>
-      <p className="rq-front-note">{t(wallet.coins < CHEAPEST ? 'shop.earnHint' : 'shop.hint')}</p>
+      {wallet.coins < CHEAPEST && <p className="rq-front-note">{t('shop.earnHint')}</p>}
     </div>
   );
 }
 
-/** Le frecce saltano di casella in casella: a colpi di Tab sarebbero trentatre' */
+/** Il gettone sta alla cassa: serve a chi ha fretta, non va cercato in un reparto */
+function Counter({ shop, ...picking }: Picking & { shop: ShopProps }) {
+  return (
+    <section className="rq-counter" aria-labelledby="rq-counter-title">
+      <h3 className="rq-sr" id="rq-counter-title">{shop.t('shop.shelf.token')}</h3>
+      <Wares items={TOKENS} labelledBy="rq-counter-title" shop={shop} {...picking} />
+    </section>
+  );
+}
+
+/** Le frecce saltano di casella in casella: a colpi di Tab sarebbero trenta */
 function onArrow(e: KeyboardEvent<HTMLDivElement>) {
   const tiles = [...e.currentTarget.querySelectorAll<HTMLElement>('.rq-tile')];
   const from = tiles.indexOf(e.target as HTMLElement);
@@ -97,34 +114,40 @@ function onArrow(e: KeyboardEvent<HTMLDivElement>) {
 
 export function ShopPanel(shop: ShopProps) {
   const { t, wallet } = shop;
-  const [picked, setPicked] = useState<string | null>(null);
-  const touched = useRef<{ tile: HTMLElement; top: number } | null>(null);
+  const [department, setDepartment] = useDepartment();
+  const [reachOnly, setReachOnly] = useState(false);
+  // Le caselle toccate da quando il filtro e' acceso: restano anche comprate
+  const [kept, setKept] = useState<readonly string[]>([]);
+  const { picked, onPick, close } = usePicked((id) => setKept([...kept, id]));
 
-  const onPick = (id: string, tile: HTMLElement) => {
-    touched.current = { tile, top: tile.getBoundingClientRect().top };
-    setPicked(picked === id ? null : id);
+  const shelves = shelvesOf(department);
+  const all = shelves.flatMap((s) => s.groups.flatMap((g) => g.items));
+  const near = reachable(all, wallet, []);
+  const shown = reachOnly ? shelvesOf(department, reachable(all, wallet, kept)) : shelves;
+  const picking = { picked, onPick };
+
+  const change = (apply: () => void) => () => {
+    close();
+    setKept([]);
+    apply();
   };
 
-  // Il dettaglio che si chiude piu' in alto si porta via la sua altezza: la
-  // casella appena toccata deve restare sotto il dito.
-  useLayoutEffect(() => {
-    const last = touched.current;
-    if (!last) return;
-    touched.current = null;
-    const box = last.tile.closest('.rq-scroll');
-    if (box) box.scrollTop += last.tile.getBoundingClientRect().top - last.top;
-    document.getElementById(DETAIL_ID)?.scrollIntoView({ block: 'nearest' });
-  }, [picked]);
-
   return (
-    // Niente "prossimo sblocco" qui: in vetrina i prezzi ci sono gia' tutti, e
-    // ripetere il piu' vicino sopra lo scaffale che lo contiene non aggiunge
-    // niente. Nel Diario invece serve, perche' li' il negozio non si vede.
     <div className="rq-shop" onKeyDown={onArrow}>
       <ShopFront wallet={wallet} t={t} />
-      {SHELVES.map((shelf) => (
-        <ShopShelf key={shelf.kind} shelf={shelf} shop={shop} picked={picked} onPick={onPick} />
+      <Counter shop={shop} {...picking} />
+      <ShopSigns active={department} onPick={(id) => change(() => setDepartment(id))()} t={t} />
+      <ReachFilter
+        active={department}
+        on={reachOnly}
+        count={near.length}
+        onToggle={change(() => setReachOnly(!reachOnly))}
+        t={t}
+      />
+      {shown.map((shelf) => (
+        <ShopShelf key={shelf.kind} shelf={shelf} shop={shop} {...picking} />
       ))}
+      {shown.length === 0 && <p className="rq-reach-none">{t(emptyKey(all, wallet))}</p>}
     </div>
   );
 }

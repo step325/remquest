@@ -15,6 +15,7 @@ import { ShopPanel } from '../ui/shop_panel';
 import { BestiaryTab } from '../ui/tab_bestiario';
 import { ChronicleTab } from '../ui/tab_cronache';
 import { JournalTab } from '../ui/tab_diario';
+import { RefugeTab } from '../ui/tab_rifugio';
 import { TabBar, type TabId } from '../ui/tabs';
 import { usePanelState } from '../ui/use_panel_state';
 
@@ -65,6 +66,9 @@ function Panel() {
 
         <main className="rq-content" ref={content}>
           {tab === 'diario' && <JournalTab state={state} t={t} />}
+          {tab === 'rifugio' && (
+            <RefugeTab state={state} onShop={() => onPick('emporio')} t={t} />
+          )}
           {tab === 'cronache' && <ChronicleTab state={state} t={t} />}
           {tab === 'bestiario' && <BestiaryTab state={state} t={t} />}
           {tab === 'emporio' && (

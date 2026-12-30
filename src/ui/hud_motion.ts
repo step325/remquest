@@ -1,7 +1,7 @@
 /** Regole di movimento della scena: chi vola, dove schizzano i frammenti. */
 
 import type { CSSProperties } from 'react';
-import { TIER_BOSS, TIER_COMMON, TIER_UNCOMMON, type Monster } from '../lib/bestiary';
+import { TIER_BOSS, TIER_COMMON, TIER_UNCOMMON, type Foe } from '../lib/bestiary';
 import { monsterId } from '../lib/collection';
 
 /** Chi non tocca terra. Un mostro nuovo che vola si aggiunge qui. */
@@ -17,9 +17,9 @@ const FLOATING_MONSTERS: ReadonlySet<string> = new Set([
   `${TIER_BOSS}:10`, // mietitore
 ]);
 
-const FLOATING_PETS: ReadonlySet<string> = new Set(['pet:tome', 'pet:ghostling']);
+const FLOATING_PETS: ReadonlySet<string> = new Set(['pet:tome', 'pet:ghostling', 'pet:phoenix']);
 
-export const monsterFloats = (m: Monster): boolean => FLOATING_MONSTERS.has(monsterId(m));
+export const monsterFloats = (m: Foe): boolean => FLOATING_MONSTERS.has(monsterId(m));
 
 export const petFloats = (id: string): boolean => FLOATING_PETS.has(id);
 

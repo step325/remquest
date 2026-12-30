@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import type { DayState } from '../../src/lib/gamification';
 import { COINS_PER_FEAT, type Wallet } from '../../src/lib/wallet';
-import { clock, createWorld } from '../../scripts/balance/world';
+import { clock, createWorld, playSession } from '../../scripts/balance/world';
 
 /*
  * Il motore intero su un RemNote finto. Il test piu' vicino e' boss_reward, che
@@ -18,17 +18,6 @@ const S = await import('../../src/lib/storage');
 const SERA = new Date(2027, 2, 1, 20).getTime();
 const GIORNO = 86_400_000;
 
-/** Ripassa `cards` card di fila, tutte sapute, a cinque secondi l'una */
-async function sessione(world: ReturnType<typeof createWorld>, cards: number, prefisso: string) {
-  for (let i = 0; i < cards; i++) {
-    world.remaining = cards - i;
-    await world.fire('QueueLoadCard', {});
-    clock.now += 5_000;
-    await world.fire('QueueCompleteCard', { cardId: `${prefisso}-${i}`, score: 1 });
-  }
-  await world.fire('QueueExit');
-}
-
 test('ogni missione completa a fine giornata e\' stata pagata', async () => {
   // Serie di colpi e coda svuotata non pagavano mai: si scrivevano fuori dal
   // giro degli XP, e nessuno le guardava.
@@ -37,7 +26,7 @@ test('ogni missione completa a fine giornata e\' stata pagata', async () => {
   const pagate = new Set<string>();
   for (let d = 0; d < 40; d++) {
     clock.now = SERA + d * GIORNO;
-    await sessione(world, 30, String(d));
+    await playSession(world, 30, String(d));
     const day = world.get<DayState>(S.KEY_DAY);
     assert.deepEqual([...day.missionsPaid].sort(), completedMissions(day).map((m) => m.id).sort(), day.dayKey);
     for (const id of day.missionsPaid) pagate.add(id);

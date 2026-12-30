@@ -17,18 +17,25 @@ import { planFor, plannedFromQueue } from './boss_plan';
 import type { FxEmitter } from './fx';
 import { averageCards } from './history';
 import {
+  type BossState,
   readBoss,
   readHistory,
   writeBoss,
   writeDay,
   freshBossState,
   readCollection,
+  readLang,
+  readTrophies,
   writeCollection,
+  writeTrophies,
 } from './storage';
-import { type Monster, monsterForDay } from './bestiary';
+import { type Foe, isGolden, isSeasonal } from './bestiary';
+import { encounterForDay } from './encounters';
+import { withDefeat, withMet } from './trophies';
+import { translator } from './i18n/index';
 import { withDefeated, withSeen } from './collection';
 import type { Totals } from './feats';
-import { COINS_HALFWAY, COINS_PER_BOSS } from './wallet';
+import { COINS_HALFWAY, COINS_PER_BOSS, COINS_PER_GOLDEN } from './wallet';
 import type { Notifier } from './notifier';
 
 export interface BossDeps {
@@ -69,7 +76,7 @@ export async function measureBoss(deps: BossDeps): Promise<void> {
   const monster =
     boss.maxHp > 0
       ? boss.monster
-      : monsterForDay(today, cardsPlanned, averageCards(await readHistory(deps.plugin)));
+      : encounterForDay(today, cardsPlanned, averageCards(await readHistory(deps.plugin)));
 
   await writeBoss(deps.plugin, {
     ...freshBossState(today),
@@ -86,10 +93,46 @@ export async function measureBoss(deps: BossDeps): Promise<void> {
 }
 
 /** Segna nel bestiario il mostro di oggi, senza riscrivere se c'era gia' */
-async function recordSeen(deps: BossDeps, monster: Monster): Promise<void> {
+async function recordSeen(deps: BossDeps, monster: Foe): Promise<void> {
+  // I boss di stagione stanno fra i trofei: nel bestiario falserebbero il conto
+  if (isSeasonal(monster)) {
+    const trophies = await readTrophies(deps.plugin);
+    const met = withMet(trophies, monster);
+    if (met !== trophies) await writeTrophies(deps.plugin, met);
+    return;
+  }
   const collection = await readCollection(deps.plugin);
   const next = withSeen(collection, monster);
   if (next !== collection) await writeCollection(deps.plugin, next);
+}
+
+/** Segna la sconfitta; dice quanti mostri diversi sono caduti finora */
+async function recordDefeat(deps: BossDeps, monster: Foe, day: string): Promise<number> {
+  const collection = await readCollection(deps.plugin);
+  // Prima i trofei: contano sul bestiario com'era, e si aggiorna subito dopo
+  const trophies = withDefeat(await readTrophies(deps.plugin), collection, monster, day);
+  await writeTrophies(deps.plugin, trophies);
+  if (isSeasonal(monster)) return collection.defeated.length;
+  const next = withDefeated(collection, monster);
+  if (next !== collection) await writeCollection(deps.plugin, next);
+  return next.defeated.length;
+}
+
+/** Il boss e' caduto adesso: annuncio, bestiario, monete, totali */
+async function rewardFall(deps: BossDeps, boss: BossState, day: string): Promise<void> {
+  const { monster, maxHp } = boss;
+  const golden = isGolden(monster);
+  const label = golden
+    ? translator(await readLang(deps.plugin))('toast.goldenDown', { n: COINS_PER_GOLDEN })
+    : undefined;
+  // Prima l'evento, poi l'avviso: quest'ultimo legge l'ultimo evento
+  // scritto, quindi deve trovarcelo gia'.
+  await deps.emit({ kind: 'bossdown', damage: maxHp, label });
+  deps.notifier.now();
+
+  const monstersDefeated = await recordDefeat(deps, monster, day);
+  await deps.payCoins(COINS_PER_BOSS + (golden ? COINS_PER_GOLDEN : 0));
+  await deps.bumpTotals((totals) => ({ ...totals, bosses: totals.bosses + 1, monstersDefeated }));
 }
 
 /**
@@ -127,21 +170,7 @@ export async function applyBossDamage(deps: BossDeps): Promise<boolean> {
 
   if (daPremiare) {
     await writeDay(deps.plugin, { ...day, queueCleared: 1 });
-    // Prima l'evento, poi l'avviso: quest'ultimo legge l'ultimo evento
-    // scritto, quindi deve trovarcelo gia'.
-    await deps.emit({ kind: 'bossdown', damage: boss.maxHp });
-    deps.notifier.now();
-
-    const collection = await readCollection(deps.plugin);
-    const next = withDefeated(collection, boss.monster);
-    if (next !== collection) await writeCollection(deps.plugin, next);
-
-    await deps.payCoins(COINS_PER_BOSS);
-    await deps.bumpTotals((totals) => ({
-      ...totals,
-      bosses: totals.bosses + 1,
-      monstersDefeated: next.defeated.length,
-    }));
+    await rewardFall(deps, boss, day.dayKey);
   }
   return daPremiare;
 }

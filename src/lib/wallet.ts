@@ -41,6 +41,9 @@ export const COINS_HALFWAY = 5;
 /** Monete per un boss abbattuto */
 export const COINS_PER_BOSS = 5;
 
+/** Monete in piu' quando il boss era d'oro: circa una volta su quaranta giornate */
+export const COINS_PER_GOLDEN = 20;
+
 /** Monete per un'impresa sbloccata: si prendono una volta e non tornano */
 export const COINS_PER_FEAT = 25;
 

@@ -9,6 +9,7 @@
  * deve avere gli stessi, e un test lo verifica.
  */
 
+import { IT_BESTIARY } from './it_bestiary';
 import { IT_CHESTS } from './it_chests';
 import { IT_DECOR } from './it_decor';
 import { IT_FRAMES } from './it_frames';
@@ -197,6 +198,7 @@ export const IT = {
 
   ...IT_PANEL,
   ...IT_MONSTERS,
+  ...IT_BESTIARY,
   ...IT_CHESTS,
   ...IT_DECOR,
   ...IT_FRAMES,

@@ -7,13 +7,21 @@
  */
 
 import { type Art, art } from './art';
+import { AXOLOTL } from './companions_axolotl';
 import { CAT } from './companions_cat';
 import { DRAGONLING } from './companions_dragonling';
 import { FIRE } from './companions_fire';
+import { FOX } from './companions_fox';
+import { FROG } from './companions_frog';
 import { GHOSTLING } from './companions_ghostling';
 import { GOLEM } from './companions_golem';
+import { HEDGEHOG } from './companions_hedgehog';
 import { type Mood, line, outline, fill } from './companions_kit';
+import { MIMIC_PUP } from './companions_mimic';
+import { OCTOPUS } from './companions_octopus';
 import { OWL } from './companions_owl';
+import { PHOENIX } from './companions_phoenix';
+import { RAVEN } from './companions_raven';
 import { SLIME } from './companions_slime';
 import { TOME } from './companions_tome';
 
@@ -28,6 +36,14 @@ export const COMPANION_ART: Readonly<Record<string, Readonly<Record<Mood, Art>>>
   'pet:golem': GOLEM,
   'pet:fire': FIRE,
   'pet:slime': SLIME,
+  'pet:fox': FOX,
+  'pet:frog': FROG,
+  'pet:raven': RAVEN,
+  'pet:axolotl': AXOLOTL,
+  'pet:octopus': OCTOPUS,
+  'pet:hedgehog': HEDGEHOG,
+  'pet:mimic': MIMIC_PUP,
+  'pet:phoenix': PHOENIX,
 };
 
 /**

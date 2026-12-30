@@ -1,0 +1,114 @@
+/*
+ * Chi si muove nella stanza: il compagno e il fuoco.
+ *
+ * I passi partono dal tappeto e sono in `--u`, un pixel del disegno. I tre
+ * punti d'arrivo sono letto, tappeto e finestra; quello del letto cambia con il
+ * letto e arriva da src/ui/refuge_layout.ts.
+ */
+
+.rq-room-pet {
+  --u: calc(100cqw / 380);
+  --bed: calc(var(--u) * var(--bed-x)), calc(var(--u) * var(--bed-y));
+  --glass: calc(var(--u) * 57), calc(var(--u) * -44);
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  width: 56px;
+  margin-left: -28px;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.rq-room-pet.is-bed {
+  transform: translate(var(--bed)) scale(var(--nap));
+}
+
+.rq-room-pet.is-roam {
+  animation: rq-stroll 64s linear infinite;
+}
+
+.rq-room-pet.is-roam .rq-room-turn {
+  animation: rq-turn 64s steps(1, end) infinite;
+}
+
+/* L'ombra della striscia di battaglia qui serve: c'e' un pavimento */
+.rq-room-pet .rq-shadow {
+  position: absolute;
+  bottom: 1%;
+  left: 14%;
+  display: block;
+  width: 72%;
+  height: 6px;
+  background: #0b0f1a;
+  opacity: 0.35;
+  clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
+}
+
+@container (max-width: 340px) {
+  .rq-room-turn {
+    zoom: 0.85;
+    margin-left: 5px;
+  }
+}
+
+/*
+ * Un giro in poco piu' di un minuto: sosta lunga, passeggiata a saltelli,
+ * sosta. Piu' svelto diventerebbe una cosa da guardare, e non lo e'.
+ */
+@keyframes rq-stroll {
+  0%, 24% { transform: translate(0, 0); }
+  25% { transform: translate(calc(var(--u) * 18), calc(var(--u) * -14)); }
+  26% { transform: translate(calc(var(--u) * 37), calc(var(--u) * -22)); }
+  27% { transform: translate(calc(var(--u) * 47), calc(var(--u) * -38)); }
+  28%, 52% { transform: translate(var(--glass)); }
+  53% { transform: translate(calc(var(--u) * 42), calc(var(--u) * -34)); }
+  54% { transform: translate(calc(var(--u) * 25), calc(var(--u) * -18)); }
+  55% { transform: translate(0, calc(var(--u) * -6)); }
+  56% { transform: translate(calc(var(--u) * -30), calc(var(--u) * -4)); }
+  57% { transform: translate(calc(var(--u) * -60), calc(var(--u) * -10)); }
+  /* Il salto sul letto */
+  58% { transform: translate(calc(var(--u) * -98), calc(var(--u) * (var(--bed-y) - 16))); }
+  59%, 90% { transform: translate(var(--bed)) scale(var(--nap)); }
+  91% { transform: translate(calc(var(--u) * -98), calc(var(--u) * (var(--bed-y) - 12))); }
+  92% { transform: translate(calc(var(--u) * -66), 0); }
+  93% { transform: translate(calc(var(--u) * -44), calc(var(--u) * -7)); }
+  94% { transform: translate(calc(var(--u) * -22), 0); }
+  95%, 100% { transform: translate(0, 0); }
+}
+
+/* I compagni guardano a destra: tornando verso il letto si girano */
+@keyframes rq-turn {
+  0% { transform: scaleX(1); }
+  52% { transform: scaleX(-1); }
+  72% { transform: scaleX(1); }
+}
+
+/* Il fuoco si allunga e si piega: non cambia mai luce, quindi non lampeggia */
+.rq-room-fire {
+  transform-origin: 188px 147px;
+  animation: rq-hearth 1.6s steps(4, end) infinite alternate;
+}
+
+@keyframes rq-hearth {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.95, 1.07) skewX(2deg); }
+  100% { transform: scale(1.04, 0.92) skewX(-2deg); }
+}
+
+/* Fermi tutti: sveglio sta alla finestra, dove si vede meglio */
+@media (prefers-reduced-motion: reduce) {
+  .rq-room-pet.is-roam {
+    animation: none;
+    transform: translate(var(--glass));
+  }
+
+  .rq-room-pet.is-roam .rq-room-turn,
+  .rq-room-fire {
+    animation: none;
+  }
+
+  button.rq-trophy:hover,
+  button.rq-trophy[aria-pressed='true'] {
+    transform: none;
+  }
+}

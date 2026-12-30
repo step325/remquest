@@ -76,3 +76,11 @@ test('il lampo sul mostro non sfarfalla', () => {
   assert.equal(opacita.length, 2, 'si accende una volta e sfuma');
   assert.ok(opacita[0] <= 0.6 && opacita[1] === 0);
 });
+
+test('ogni schermata veste il tema comprato', () => {
+  // Gli avvisi restavano coi colori di serie: comprare un tema sembrava averlo
+  // applicato a meta'.
+  for (const widget of ['panel', 'queue_hud', 'toast']) {
+    assert.match(readFileSync(`src/widgets/${widget}.tsx`, 'utf8'), /themeClass\(wallet\)/, widget);
+  }
+});

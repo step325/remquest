@@ -6,7 +6,7 @@ import { ALL_MISSIONS_BONUS, MISSION_REWARD, type Mission } from '../lib/mission
 import { COINS_ALL_MISSIONS, COINS_PER_MISSION } from '../lib/wallet';
 import { ArtSprite } from './art/art_sprite';
 import { COIN_ART } from './art/coin';
-import { CHEST_CLOSED_ART, CHEST_OPEN_ART } from './art/props';
+import { chestArt } from './art/goods_chests';
 import { Bar } from './components';
 import { goalArt } from './goal_icons';
 
@@ -50,12 +50,15 @@ function MissionRow({ mission, day, t }: { mission: Mission; day: DayState; t: T
   );
 }
 
-export function MissionList({ missions, day, t }: {
+export function MissionList({ missions, day, chest, t }: {
   missions: readonly Mission[];
   day: DayState;
+  /** Lo scrigno comprato; vuoto, quello di sempre */
+  chest: string;
   t: Translate;
 }) {
   const all = missions.every((m) => m.progress(day) >= m.target);
+  const { open, closed } = chestArt(chest);
   const prize = { a: ALL_MISSIONS_BONUS, b: COINS_ALL_MISSIONS };
   return (
     <>
@@ -65,7 +68,7 @@ export function MissionList({ missions, day, t }: {
         ))}
       </ul>
       <div className={`rq-mission-bonus${all ? ' is-done' : ''}`}>
-        <ArtSprite art={all ? CHEST_OPEN_ART : CHEST_CLOSED_ART} size={32} />
+        <ArtSprite art={all ? open : closed} size={32} />
         <span>{t(all ? 'missions.bonusDone' : 'missions.bonus', prize)}</span>
       </div>
     </>

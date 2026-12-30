@@ -1,3 +1,28 @@
 /** Le frasi del reparto «scenes». */
 
-export const IT_SCENES = {} as const;
+export const IT_SCENES = {
+  'item.scene:forest': 'Bosco di notte',
+  'item.scene:forest.desc': 'La civetta ti fissa: lei la risposta la sa',
+  'item.scene:graveyard': 'Cimitero',
+  'item.scene:graveyard.desc': 'Qui riposano i «domani comincio presto»',
+  'item.scene:desert': 'Rovine nel deserto',
+  'item.scene:desert.desc': 'Il colosso ha perso il conto dei secoli. Tu, dei ripassi',
+  'item.scene:harbor': 'Porto al tramonto',
+  'item.scene:harbor.desc': 'Le navi partono ogni sera. Tu hai ancora delle carte',
+  'item.scene:library': 'Biblioteca infinita',
+  'item.scene:library.desc': 'Il fantasma cerca un libro dal 1684. Era in prestito',
+  'item.scene:seabed': 'Fondale marino',
+  'item.scene:seabed.desc': 'Il polpo ha otto braccia e nessuna voglia di ripassare',
+  'item.scene:snowpeak': 'Vetta innevata',
+  'item.scene:snowpeak.desc': 'Lassù il segnale non arriva. Le scadenze, purtroppo, sì',
+  'item.scene:garden': 'Giardino d\'Oriente',
+  'item.scene:garden.desc': 'La gru medita da ore. Tu, al massimo, fissi la carta',
+  'item.scene:volcano': 'Cuore del vulcano',
+  'item.scene:volcano.desc': 'Il drago non ha mai finito il ripasso. Si vede dalle ossa',
+  'item.scene:clocktower': 'Torre dell\'orologio',
+  'item.scene:clocktower.desc': 'Da dietro il quadrante l\'ora è al contrario. È tardi lo stesso',
+  'item.scene:throne': 'Trono in rovina',
+  'item.scene:throne.desc': 'Il re è uscito un attimo, quattro secoli fa. La corona è lì',
+  'item.scene:space': 'Avamposto stellare',
+  'item.scene:space.desc': 'Nello spazio nessuno può sentirti sbagliare',
+} as const;

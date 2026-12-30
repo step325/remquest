@@ -10,7 +10,7 @@
  * roba di giornata.
  */
 
-import { TOTAL_MONSTERS, type Monster } from './bestiary';
+import { type Foe, TOTAL_MONSTERS, type Monster } from './bestiary';
 
 export interface Collection {
   /** Id dei mostri comparsi almeno una volta */
@@ -27,7 +27,7 @@ export const freshCollection = (): Collection => ({ seen: [], defeated: [] });
  * Lo scaglione fa parte del nome: senza, il primo comune e il primo boss
  * avrebbero lo stesso id e sbloccarne uno segnerebbe anche l'altro.
  */
-export const monsterId = (monster: Monster): string => `${monster.tier}:${monster.index}`;
+export const monsterId = (monster: Foe): string => `${monster.tier}:${monster.index}`;
 
 /** Aggiunge una voce solo se manca, restituendo lo stesso array quando c'e' gia' */
 function including(list: string[], id: string): string[] {

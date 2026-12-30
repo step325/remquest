@@ -28,6 +28,7 @@ import {
   KEY_STREAK,
   KEY_TAB,
   KEY_TOTALS,
+  KEY_TROPHIES,
   KEY_WALLET,
   freshBossState,
   freshExamsState,
@@ -35,6 +36,7 @@ import {
   normalizeExamsState,
 } from '../lib/storage';
 import { freshWallet, normalizeWallet } from '../lib/wallet';
+import { freshTrophies, normalizeTrophies } from '../lib/trophies';
 import { type TabId, validTab } from './tabs';
 
 export function usePanelState() {
@@ -45,6 +47,7 @@ export function usePanelState() {
   const [, setFx] = useLocalStorageState(KEY_FX, freshFxState());
   const [rawExams] = useLocalStorageState(KEY_EXAMS, freshExamsState());
   const [rawCollection, setCollection] = useSyncedStorageState(KEY_COLLECTION, freshCollection());
+  const [rawTrophies, setTrophies] = useSyncedStorageState(KEY_TROPHIES, freshTrophies());
   const [rawTotals, setTotals] = useSyncedStorageState(KEY_TOTALS, freshTotals());
   const [rawHistory, setHistory] = useSyncedStorageState(KEY_HISTORY, freshHistory());
   const [rawWallet, setWallet] = useSyncedStorageState(KEY_WALLET, freshWallet());
@@ -85,6 +88,7 @@ export function usePanelState() {
     setStreak(freshStreakState());
     setWallet(freshWallet());
     setCollection(freshCollection());
+    setTrophies(freshTrophies());
     setTotals(freshTotals());
     setHistory(freshHistory());
     setBoss(freshBossState(today));
@@ -104,6 +108,8 @@ export function usePanelState() {
     exams: normalizeExamsState(rawExams),
     collection,
     collected: collectionProgress(collection),
+    /** Sconfitte, dorati e boss di stagione: `trophiesWon` ne ricava l'elenco */
+    trophies: normalizeTrophies(rawTrophies),
     totals: normalizeTotals(rawTotals),
     history: normalizeHistory(rawHistory),
     wallet,

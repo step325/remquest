@@ -1,11 +1,12 @@
-/** Uno scaffale: titolo, voce «di serie», caselle divise per rarita'. */
+/** Uno scaffale: titolo, voce «di serie», caselle. Gli arredi vanno per punto. */
 
 import { Fragment } from 'react';
-import type { GearKind } from '../lib/goods/index';
-import { wornIn } from '../lib/shop';
+import { CATALOG, type Item, wornIn } from '../lib/shop';
+import type { Shelf, ShelfGroup, ShelfKind } from './shop_departments';
 import { ShopDetail } from './shop_detail';
-import { RarityMark, type ShopProps } from './shop_parts';
-import { type Shelf, type ShelfGroup, bareItem } from './shop_rules';
+import type { ShopProps } from './shop_parts';
+import { bareItem } from './shop_rules';
+import { SpotHead } from './shop_spot';
 import { ShopTile } from './shop_tile';
 
 /**
@@ -14,7 +15,7 @@ import { ShopTile } from './shop_tile';
  * Sta nel titolo e c'e' sempre: chi vuole tornare com'era non deve prima
  * ricordarsi cosa indossa e andarlo a cercare fra ventiquattro caselle.
  */
-function ResetButton({ kind, shop }: { kind: 'theme' | 'companion' | GearKind; shop: ShopProps }) {
+function ResetButton({ kind, shop }: { kind: Exclude<ShelfKind, 'decor'>; shop: ShopProps }) {
   const bare = wornIn(shop.wallet, kind) === '';
   return (
     <button
@@ -31,7 +32,9 @@ function ResetButton({ kind, shop }: { kind: 'theme' | 'companion' | GearKind; s
   );
 }
 
-function Count({ items, shop }: { items: ShelfGroup['items']; shop: ShopProps }) {
+/** Conta tutto lo scaffale, anche quello che il filtro sta nascondendo */
+function Count({ kind, shop }: { kind: ShelfKind; shop: ShopProps }) {
+  const items = CATALOG.filter((i) => i.kind === kind);
   const a = items.filter((i) => shop.wallet.owned.includes(i.id)).length;
   const b = items.length;
   return (
@@ -42,45 +45,66 @@ function Count({ items, shop }: { items: ShelfGroup['items']; shop: ShopProps })
   );
 }
 
-export function ShopShelf({
-  shelf: { kind, groups },
+export interface Picking {
+  picked: string | null;
+  onPick: (id: string, tile: HTMLElement) => void;
+}
+
+/** Le caselle, col dettaglio subito dopo quella aperta */
+export function Wares({
+  items,
+  labelledBy,
   shop,
   picked,
   onPick,
-}: {
-  shelf: Shelf;
+}: Picking & { items: readonly Item[]; labelledBy: string; shop: ShopProps }) {
+  return (
+    // Il ruolo scritto: senza pallini, e coi figli in griglia, qualche lettore
+    // di schermo smette di annunciarlo come elenco.
+    <ul className="rq-shelf-wares" role="list" aria-labelledby={labelledBy}>
+      {items.map((item) => (
+        <Fragment key={item.id}>
+          <ShopTile item={item} shop={shop} open={picked === item.id} onPick={onPick} />
+          {picked === item.id && <ShopDetail item={item} shop={shop} />}
+        </Fragment>
+      ))}
+    </ul>
+  );
+}
+
+function Group({ group, titleId, ...rest }: Picking & {
+  group: ShelfGroup;
+  titleId: string;
   shop: ShopProps;
-  picked: string | null;
-  onPick: (id: string, tile: HTMLElement) => void;
 }) {
+  if (!group.spot) return <Wares items={group.items} labelledBy={titleId} {...rest} />;
+  const id = `${titleId}-${group.spot}`;
+  return (
+    <div className="rq-spot">
+      <SpotHead spot={group.spot} id={id} shop={rest.shop} />
+      <Wares items={group.items} labelledBy={id} {...rest} />
+    </div>
+  );
+}
+
+export function ShopShelf({
+  shelf: { kind, groups },
+  shop,
+  ...picking
+}: Picking & { shelf: Shelf; shop: ShopProps }) {
   const titleId = `rq-shelf-${kind}`;
   return (
     <section className="rq-shelf" aria-labelledby={titleId}>
       <div className="rq-shelf-head">
         <h3 className="rq-shelf-title" id={titleId}>
           {shop.t(`shop.shelf.${kind}`)}
-          {/* Il gettone si consuma: contarlo fra le cose possedute non ha senso */}
-          {kind !== 'token' && <Count items={groups.flatMap((g) => g.items)} shop={shop} />}
+          <Count kind={kind} shop={shop} />
         </h3>
-        {kind !== 'token' && kind !== 'decor' && <ResetButton kind={kind} shop={shop} />}
+        {/* Per gli arredi «di serie» si decide punto per punto, qui sotto */}
+        {kind !== 'decor' && <ResetButton kind={kind} shop={shop} />}
       </div>
-      {groups.map(({ rarity, items }) => (
-        <Fragment key={rarity ?? kind}>
-          {rarity && (
-            <h4 className="rq-shelf-rarity" id={`${titleId}-${rarity}`}>
-              <RarityMark rarity={rarity} t={shop.t} />
-              <Count items={items} shop={shop} />
-            </h4>
-          )}
-          <ul className="rq-shelf-wares" aria-labelledby={rarity ? `${titleId}-${rarity}` : titleId}>
-            {items.map((item) => (
-              <Fragment key={item.id}>
-                <ShopTile item={item} shop={shop} open={picked === item.id} onPick={onPick} />
-                {picked === item.id && <ShopDetail item={item} shop={shop} />}
-              </Fragment>
-            ))}
-          </ul>
-        </Fragment>
+      {groups.map((group) => (
+        <Group key={group.spot ?? kind} group={group} titleId={titleId} shop={shop} {...picking} />
       ))}
     </section>
   );

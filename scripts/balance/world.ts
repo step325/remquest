@@ -72,3 +72,14 @@ export function createWorld(): World {
   };
   return world;
 }
+
+/** Ripassa `cards` card di fila, tutte sapute, a cinque secondi l'una */
+export async function playSession(world: World, cards: number, prefix: string): Promise<void> {
+  for (let i = 0; i < cards; i++) {
+    world.remaining = cards - i;
+    await world.fire('QueueLoadCard', {});
+    clock.now += 5_000;
+    await world.fire('QueueCompleteCard', { cardId: `${prefix}-${i}`, score: 1 });
+  }
+  await world.fire('QueueExit');
+}

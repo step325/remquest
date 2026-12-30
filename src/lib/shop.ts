@@ -11,6 +11,7 @@
 import { MAX_STREAK_TOKENS } from './gamification';
 import type { StringKey } from './i18n/index';
 import { DECOR, GEAR, GEAR_KINDS, type GearKind, PETS, type Slot, type Spot } from './goods/index';
+import { type NextUnlock, nextGoal } from './next_unlock';
 import { type Rarity, THEME_RARITY } from './theme_catalog';
 import { themeClassById } from './themes';
 import { type Wallet, freshWallet } from './wallet';
@@ -48,15 +49,15 @@ export const itemDescKey = (id: string) => `item.${id}.desc` as StringKey;
 /**
  * Quanto costa ogni rarita': l'unico posto dove si decidono i prezzi.
  *
- * Il regolare mette insieme circa ventisei monete per giorno di studio, quindi
- * si va da una decina di giorni a poco meno di tre settimane. Un prezzo pubblicato puo' solo
- * scendere: c'e' chi sta mettendo da parte le monete.
+ * Il regolare mette insieme circa ventisette monete per giorno di studio, quindi
+ * si va da sei giorni a due settimane. Un prezzo pubblicato puo' solo scendere:
+ * c'e' chi sta mettendo da parte le monete.
  */
 export const PRICE_BY_RARITY: Record<Rarity, number> = {
-  common: 250,
-  rare: 300,
-  epic: 350,
-  legendary: 500,
+  common: 150,
+  rare: 200,
+  epic: 250,
+  legendary: 350,
 };
 
 /** I compagni stanno accanto a te nell'HUD e non fanno nient'altro */
@@ -79,10 +80,11 @@ const COMPANION_RARITY: Record<string, Rarity> = {
 const TOKEN_PRICE = 350;
 
 /**
- * Le cose piccole costano meno: sono quelle che si comprano la prima settimana.
- * Un tema cambia tutto quello che si vede, un cappello no.
+ * Le cose piccole costano meno di qualunque tema: un tema cambia tutto quello
+ * che si vede, un cappello no. Pero' nemmeno la piu' economica si compra il
+ * primo giorno: una giornata perfetta paga trentacinque monete.
  */
-const SMALL_PRICE: Record<Rarity, number> = { common: 40, rare: 70, epic: 110, legendary: 150 };
+export const SMALL_PRICE: Record<Rarity, number> = { common: 50, rare: 70, epic: 100, legendary: 140 };
 const FULL_PRICE: ReadonlySet<ItemKind> = new Set<ItemKind>(['theme', 'companion']);
 
 const priceOf = (kind: ItemKind, rarity: Rarity): number =>
@@ -172,37 +174,8 @@ export function wornIn(wallet: Wallet, slot: Slot): string {
   return wallet.worn[slot] ?? '';
 }
 
-export interface NextUnlock {
-  item: Item;
-  /** Monete che mancano; zero se ci si puo' gia' permettere l'articolo */
-  missing: number;
-  /** Quanto si e' vicini, da 0 a 100 */
-  percent: number;
-}
-
-/**
- * Il prossimo sblocco: l'articolo comprabile piu' vicino al saldo.
- *
- * Senza, il negozio dice quanto hai ma mai quanto ti manca, e le monete
- * restano un numero che sale invece di un obiettivo. Si sceglie il piu'
- * economico fra quelli non ancora presi: e' quello che si raggiunge prima, e
- * un traguardo vicino tira piu' di uno lontano.
- */
-export function nextUnlock(wallet: Wallet): NextUnlock | null {
-  const disponibili = CATALOG.filter(
-    (i) => i.kind === 'token' || !wallet.owned.includes(i.id)
-  ).sort((a, b) => a.price - b.price);
-
-  const item = disponibili.find((i) => i.price > wallet.coins) ?? disponibili[0];
-  if (!item) return null; // comprato tutto: non c'e' piu' niente da inseguire
-
-  const missing = Math.max(0, item.price - wallet.coins);
-  return {
-    item,
-    missing,
-    percent: Math.min(100, Math.round((wallet.coins / item.price) * 100)),
-  };
-}
+/** Il prossimo sblocco: come si sceglie sta scritto in next_unlock.ts */
+export const nextUnlock = (wallet: Wallet): NextUnlock | null => nextGoal(CATALOG, wallet);
 
 /**
  * La classe del tema indossato, da mettere accanto a `px`.
@@ -216,4 +189,4 @@ export function themeClass(wallet: Wallet): string {
 }
 
 
-export { freshWallet };
+export { type NextUnlock, freshWallet };

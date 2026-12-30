@@ -18,22 +18,28 @@ in eleven, and one in five when the pile is brutal.
 ⚔️ **Battle HUD in the queue.** HP and XP bars, damage numbers rising off the
 monster, combo counter, day streak. Optional chiptune sounds.
 
-🐣 **Companions.** Eight of them, three poses each. Yours stands in front of the
-monster and lunges at every card you complete.
+🐣 **Companions.** Sixteen of them, three poses each, and sixteen accessories to
+dress them in. Yours stands in front of the monster and lunges at every card you
+complete.
 
 🎯 **Daily quests.** Three drawn every day from a deck of eighteen, so the goals
 change instead of becoming wallpaper. Their targets follow your usual day: ten
 cards or two hundred, they ask for a normal effort.
 
 🏆 **Deeds and bestiary.** Permanent milestones, and a 46-monster collection:
-dark silhouette until you meet it, full colour once you take it down.
+dark silhouette until you meet it, full colour once you take it down, and a story
+that opens page by page as you beat it again. A golden version turns up about one
+day in forty, and six seasonal bosses come back every year.
+
+🏠 **Refuge.** A room of your own: the companion lives in it, trophies go up on
+the wall, the light follows the clock. It never asks for anything.
 
 📅 **Exam countdown.** Decks with an exam date show the days left.
 
-🎨 **Shop.** Coins buy 24 screen themes in four rarities, companions and
-streak tokens. Never stat boosts. It is slow on
-purpose: a full day pays 35 coins and the cheapest item costs 250, so the first
-one arrives after a week of studying rather than on the second evening.
+🎨 **Shop.** 118 things to collect in four rarities: screen themes, companions,
+battlefields, attack styles, chests, crest frames, sound sets, accessories and
+furniture. Plus streak tokens, never stat boosts. A perfect day pays 35 coins;
+small things cost 50 to 140, themes and companions 150 to 350.
 
 🌍 **Italian and English**, following RemNote's language unless you pick one.
 
@@ -66,7 +72,8 @@ puts it in the corner if it ever ends up somewhere you cannot reach.
   ahead, three daily quests
 - **Chronicle**: the last thirty days as a strip, plus permanent deeds
 - **Bestiary**: all 46 monsters, met and defeated
-- **Shop**: coins, next unlock, themes and companions
+- **Refuge**: your companion's room, furniture and trophies
+- **Shop**: coins, next unlock, four departments with a live preview
 - **Settings**: language, when the day starts, and wiping your progress
 
 ## Three things it deliberately doesn't do

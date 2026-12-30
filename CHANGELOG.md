@@ -12,6 +12,21 @@
 - **20 new monsters**, 46 in all, and **20 new themes**, 24 in all, sorted by
   rarity in the shop.
 
+### Much more to collect
+
+- **The shop goes from 13 things to 119**, in four departments, each with a real
+  preview before you pay. New shelves: 12 battlefields, 8 attack styles, 6 boss
+  chests, 8 crest frames, 4 sound sets, 16 accessories for your companion and 24
+  pieces of furniture. Companions go from 8 to 16.
+- **The Refuge**, a new tab: the room your companion lives in. Furnish it and
+  hang your trophies; the light follows the hour. Nothing in it decays.
+- **Golden monsters**: about one day in forty the boss is golden and pays 20
+  extra coins.
+- **Six seasonal bosses**, each in its own weeks, back every year.
+- **Every monster has a story**, opened a page at a time as you beat it again.
+- The four original themes are redrawn with their own patterns and ornaments.
+- Announcements wear the theme you bought, like everything else.
+
 ### XP and prices, rebalanced
 
 - **Heavy days pay less XP than before.** The first-win bonus was a flat 15 per
@@ -20,7 +35,8 @@
   the day pays 60. At around ten cards a day you earn more than before, at
   thirty somewhat less, at eighty or more clearly less.
 - Nobody loses anything: levels, coins, items and deeds stay as they are, and
-  no price went up. Six items got cheaper.
+  no price went up. Themes and companions all got cheaper, from 250-400 coins to
+  150-350; the small new things start at 50.
 - Quest targets follow your own usual day instead of being the same for all.
 - **Four quests never paid**: clearing the queue and the three combo ones. They
   do now, along with the bonus for finishing all three.

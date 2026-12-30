@@ -3,7 +3,7 @@
  * src/widgets/queue_hud.tsx. Separata, si puo' guardare fuori da RemNote.
  */
 
-import type { Monster } from '../lib/bestiary';
+import { type Foe, isGolden, isSeasonal } from '../lib/bestiary';
 import type { FxEvent } from '../lib/fx';
 import type { Translate } from '../lib/i18n/index';
 import { type Mood, moodLabel } from '../lib/mood';
@@ -21,7 +21,7 @@ const WOUNDED_BELOW = 50;
 export interface HudViewProps {
   t: Translate;
   themeClass: string;
-  monster: Monster;
+  monster: Foe;
   /** null finche' il boss non e' stato misurato */
   remaining: number | null;
   maxHp: number;
@@ -106,6 +106,7 @@ export function HudView(props: HudViewProps) {
   const { t, remaining, maxHp, level, live } = props;
   const defeated = remaining === 0 && maxHp > 0;
   const percent = remaining === null || maxHp === 0 ? 0 : (remaining / maxHp) * 100;
+  const rare = isSeasonal(props.monster) ? ' is-season' : isGolden(props.monster) ? ' is-golden' : '';
   const has = (kind: FxEvent['kind']) => live.some((e) => e.kind === kind);
 
   return (
@@ -131,7 +132,7 @@ export function HudView(props: HudViewProps) {
 
         <Arena {...props} defeated={defeated} percent={percent} />
 
-        <div className={`rq-plate rq-plate-boss${has('halfway') ? ' is-halfway' : ''}`}>
+        <div className={`rq-plate rq-plate-boss${remaining === null ? '' : rare}${has('halfway') ? ' is-halfway' : ''}`}>
           {remaining === null ? (
             <Meter label={t('hud.bossUnknown')} value="—" percent={0} tone="hp" />
           ) : (

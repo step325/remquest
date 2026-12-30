@@ -7,7 +7,8 @@
 
 import type { Mood } from '../lib/mood';
 import { ArtSprite } from './art/art_sprite';
-import { CHEER_ART, ZZZ_ART, companionArt } from './art/companions';
+import { CHEER_ART, ZZZ_ART } from './art/companions';
+import { HAT_PARTS, dressedArt } from './art/hats_worn';
 import type { StrikeKind } from './hud_effects';
 import { petFloats } from './hud_motion';
 
@@ -31,7 +32,7 @@ export function Companion({
   atChest = false,
   scale = 2,
   strike = 'hit',
-  hat: _hat = '',
+  hat = '',
 }: {
   id: string;
   hitSeq: number;
@@ -52,10 +53,10 @@ export function Companion({
   /** L'accessorio che porta; vuoto, nessuno */
   hat?: string;
 }) {
-  const figure = companionArt(id, mood);
+  const figure = dressedArt(id, mood, hat);
   if (!figure) return null;
   const size = scale * 16;
-  const state = `is-${mood}${atChest ? ' is-at-chest' : ''}${petFloats(id) ? ' is-floating' : ''}`;
+  const state = `is-${mood}${atChest ? ' is-at-chest' : ''}${petFloats(id) ? ' is-floating' : ''}${Object.hasOwn(HAT_PARTS, hat) ? ' has-hat' : ''}`;
 
   return (
     <span className={`rq-pet-wrap ${state}`} title={title}>

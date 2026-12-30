@@ -1,0 +1,141 @@
+/*
+ * I mostri d'oro e le stagioni: scintille, cornici, targhe.
+ *
+ * Le scintille non si accendono e spengono mai: respirano di scala, piano. Un
+ * luccichio a intermittenza si legge come uno sfarfallio.
+ */
+
+.rq-glints {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rq-glint {
+  position: absolute;
+  top: 8%;
+  left: 2%;
+  display: block;
+  width: 17%;
+  height: 17%;
+  animation: rq-glint 6s ease-in-out infinite;
+}
+
+.rq-glint:nth-child(2) {
+  top: 34%;
+  left: 82%;
+  width: 14%;
+  height: 14%;
+  animation-delay: -2s;
+}
+
+.rq-glint:nth-child(3) {
+  top: 74%;
+  left: 6%;
+  width: 12%;
+  height: 12%;
+  animation-delay: -4s;
+}
+
+.rq-glint > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes rq-glint {
+  0%,
+  100% {
+    transform: scale(0.7);
+  }
+  50% {
+    transform: scale(1.1) rotate(20deg);
+  }
+}
+
+.is-season {
+  --rq-rare: var(--px-leaf);
+}
+
+/* --- Striscia e boss del giorno --- */
+
+.rq-plate-boss.is-golden .rq-gauge,
+.rq-boss-card.is-golden {
+  border-color: var(--px-gold);
+}
+
+.rq-plate-boss.is-season .rq-gauge,
+.rq-boss-card.is-season {
+  border-color: var(--px-leaf);
+}
+
+.rq-scene-idle {
+  position: relative;
+}
+
+/* --- Bestiario --- */
+
+.rq-beast.is-golden {
+  border-color: var(--px-gold);
+  box-shadow:
+    0 0 0 var(--px-unit) var(--px-void),
+    inset 0 0 0 var(--px-unit) var(--px-gold-dark);
+}
+
+.rq-beast-figure {
+  position: relative;
+  display: flex;
+}
+
+/* Doppio filo d'oro: la cornice piena da sola e' gia' quella dei boss */
+.rq-tier-block .rq-cell.is-golden {
+  border-color: var(--px-gold);
+  background: var(--px-void);
+  box-shadow:
+    inset 0 0 0 1px var(--px-void),
+    inset 0 0 0 3px var(--px-gold-dark);
+}
+
+.rq-cell-gold {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  display: flex;
+}
+
+.rq-cell-times {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  min-width: 12px;
+  padding: 2px 1px 1px 3px;
+  background: var(--px-void);
+  font-family: var(--px-title);
+  font-size: 8px;
+  line-height: 1;
+  color: var(--px-ink);
+}
+
+.rq-gold-toggle {
+  align-self: flex-start;
+  padding: calc(var(--px-unit) * 1) calc(var(--px-unit) * 3);
+  border: var(--px-unit) solid var(--px-line);
+  border-radius: 0;
+  background: var(--px-void);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--px-soft);
+  cursor: pointer;
+}
+
+.rq-gold-toggle[aria-pressed='true'] {
+  border-color: var(--px-gold);
+  color: var(--px-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rq-glint {
+    animation: none;
+  }
+}

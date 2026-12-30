@@ -9,6 +9,7 @@ import {
   itemNameKey,
   nextUnlock,
   PRICE_BY_RARITY,
+  SMALL_PRICE,
   themeClass,
   wear,
 } from '../../src/lib/shop';
@@ -53,8 +54,11 @@ test('CATALOG', async (t) => {
   });
 
   await t.test('piu\' e\' raro, piu\' costa', () => {
-    const prezzi = RARITIES.map((r) => PRICE_BY_RARITY[r]);
-    assert.deepEqual(prezzi, [...new Set(prezzi)].sort((a, b) => a - b));
+    for (const listino of [PRICE_BY_RARITY, SMALL_PRICE]) {
+      const prezzi = RARITIES.map((r) => listino[r]);
+      assert.deepEqual(prezzi, [...new Set(prezzi)].sort((a, b) => a - b));
+    }
+    assert.ok(SMALL_PRICE.legendary < PRICE_BY_RARITY.common, 'un cappello non costa quanto un tema');
   });
 
   await t.test('niente di gia\' in vendita e\' rincarato', () => {
@@ -72,9 +76,12 @@ test('CATALOG', async (t) => {
     // Il negozio non deve poter toccare XP, danno o probabilita' di critico:
     // gonfiare i numeri toglierebbe peso a ogni card invece di aggiungerne.
     const kinds = new Set(CATALOG.map((i) => i.kind));
+    const aspetto = [
+      'theme', 'companion', 'scene', 'strike', 'chest', 'frame', 'sound', 'hat', 'decor',
+    ];
     for (const kind of kinds) {
       assert.ok(
-        ['theme', 'companion', 'token'].includes(kind),
+        [...aspetto, 'token'].includes(kind),
         `${kind} non e' una categoria ammessa: si vende aspetto e comodita', non numeri`
       );
     }
@@ -284,7 +291,7 @@ test('nextUnlock', async (t) => {
 
 test('il ritmo del negozio', async (t) => {
   /** Quanto incassa in media il profilo regolare, e quanti giorni studia al mese */
-  const MONETE_REGOLARE = 30;
+  const MONETE_REGOLARE = 27;
   const GIORNI_AL_MESE = 28.3;
   // Una giornata perfetta: le tre missioni, il premio del gruppo, la meta' del
   // boss e il boss abbattuto. Le imprese non contano: si prendono una volta
@@ -299,23 +306,23 @@ test('il ritmo del negozio', async (t) => {
     assert.equal(giornataPiena, 35);
   });
 
-  await t.test('il primo acquisto costa piu' + ' di una settimana', () => {
-    // Poter comprare il secondo giorno svuoterebbe il negozio prima che il
-    // ripasso diventi un'abitudine, ed e' l'abitudine il punto.
-    const piuEconomico = Math.min(...CATALOG.map((i) => i.price));
-    assert.ok(
-      piuEconomico / giornataPiena >= 7,
-      `il pezzo piu' economico costa ${(piuEconomico / giornataPiena).toFixed(1)} giornate piene`
-    );
+  await t.test('il primo acquisto arriva dopo il primo giorno, ma entro tre', () => {
+    // Il primo giorno svuoterebbe il gesto; dopo una settimana c'e' chi ha gia'
+    // smesso di guardare la vetrina.
+    const giorni = Math.min(...CATALOG.map((i) => i.price)) / giornataPiena;
+    assert.ok(giorni > 1 && giorni <= 3, `il pezzo piu' economico costa ${giorni.toFixed(1)} giornate piene`);
   });
 
-  await t.test('il catalogo intero dura circa un anno di ripasso', () => {
-    // Il regolare mette insieme sulle trenta monete per giorno di studio
-    // (scripts/balance_sim.ts). Sotto i nove mesi i pezzi rari arrivano
-    // comunque, sopra i quattordici nessuno vede il fondo dello scaffale.
+  await t.test('un tema chiede almeno quattro giornate perfette', () => {
+    assert.ok(PRICE_BY_RARITY.common / giornataPiena >= 4);
+  });
+
+  await t.test('c\'e\' roba per piu\' di un anno, non per due', () => {
+    // Nessuno deve comprare tutto, ma a chi studia ogni giorno lo scaffale non
+    // deve finire prima dell'anno ne' sembrare senza fondo.
     const tutto = CATALOG.filter((i) => i.kind !== 'token').reduce((n, i) => n + i.price, 0);
     const mesi = tutto / MONETE_REGOLARE / GIORNI_AL_MESE;
-    assert.ok(mesi >= 9 && mesi <= 14, `tutto il catalogo costa ${mesi.toFixed(1)} mesi`);
+    assert.ok(mesi >= 12 && mesi <= 20, `tutto il catalogo costa ${mesi.toFixed(1)} mesi`);
   });
 
   await t.test('abbattere il boss non vale meno di una missione', () => {

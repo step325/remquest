@@ -1,3 +1,28 @@
-/** Le frasi inglesi del reparto «frames». */
+/** Le frasi inglesi del reparto «frames», e dei suoni che gli stanno accanto. */
 
-export const EN_FRAMES = {} as const;
+export const EN_FRAMES = {
+  'item.frame:vines': 'Climbing vine',
+  'item.frame:vines.desc': 'Grows by itself. The snail set out at level one',
+  'item.frame:bones': 'Ossuary',
+  'item.frame:bones.desc': 'Those who left it for tomorrow, in order of arrival',
+  'item.frame:gears': 'Clockwork',
+  'item.frame:gears.desc': 'Everything turns perfectly. What it is for is another matter',
+  'item.frame:roses': 'Roses and thorns',
+  'item.frame:roses.desc': 'One of them is white: it never read the instructions',
+  'item.frame:ice': 'Ice',
+  'item.frame:ice.desc': 'The fish is fine. It is waiting for spring',
+  'item.frame:flames': 'Flames',
+  'item.frame:flames.desc': 'The salamander sleeps there and finds it a bit chilly',
+  'item.frame:dragons': 'Twin dragons',
+  'item.frame:dragons.desc': 'They fight over the pearl. Neither recalls what it does',
+  'item.frame:stars': 'Firmament',
+  'item.frame:stars.desc': 'The constellations are wrong, but very sure of themselves',
+  'item.sound:bells': 'Bells',
+  'item.sound:bells.desc': 'They ring for joy. Sometimes for a funeral: depends on the card',
+  'item.sound:flute': 'Woodland flute',
+  'item.sound:flute.desc': 'You never see who is playing. Just as well, it is a faun',
+  'item.sound:synth': 'Eighties synth',
+  'item.sound:synth.desc': 'Shoulder pads not included. The training montage is',
+  'item.sound:typewriter': 'Typewriter',
+  'item.sound:typewriter.desc': 'Every card is a line of the novel. Still no ending',
+} as const;

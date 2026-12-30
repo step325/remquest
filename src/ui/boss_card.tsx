@@ -1,27 +1,30 @@
 /** Il boss del giorno, in scena: portone chiuso, duello, scrigno. */
 
+import { isGolden } from '../lib/bestiary';
 import { bossDamagePercent } from '../lib/gamification';
 import type { Lang, Translate } from '../lib/i18n/index';
 import type { BossState } from '../lib/storage';
+import { COINS_PER_GOLDEN } from '../lib/wallet';
 import { ArtSprite } from './art/art_sprite';
 import { CHEER_ART } from './art/companions';
+import { chestArt } from './art/goods_chests';
 import { monsterArt } from './art/monsters';
-import { CHEST_OPEN_ART } from './art/props';
 import { HEART_ART } from './art/ui_arms';
 import { GATE_ART, TORCH_ART } from './art/ui_scene';
 import { Bar } from './components';
+import { GoldenGlints } from './golden_glints';
 import { monsterName, tierName } from './monster_name';
 
 /** Lato della figura in scena */
 const FIGURE = 96;
 
-function Figure({ boss }: { boss: BossState }) {
+function Figure({ boss, chest }: { boss: BossState; chest: string }) {
   if (boss.remaining === null) return <ArtSprite art={GATE_ART} size={FIGURE} />;
   if (boss.remaining === 0) {
     return (
       <>
         <ArtSprite className="rq-scene-star is-left" art={CHEER_ART} size={32} />
-        <ArtSprite art={CHEST_OPEN_ART} size={FIGURE} />
+        <ArtSprite art={chestArt(chest).open} size={FIGURE} />
         <ArtSprite className="rq-scene-star is-right" art={CHEER_ART} size={32} />
       </>
     );
@@ -29,6 +32,7 @@ function Figure({ boss }: { boss: BossState }) {
   return (
     <span className="rq-scene-idle">
       <ArtSprite art={monsterArt(boss.monster)} size={FIGURE} />
+      {isGolden(boss.monster) && <GoldenGlints />}
     </span>
   );
 }
@@ -59,22 +63,31 @@ function Duel({ boss, remaining, lang, t }: {
         <span>{t('boss.damageDone', { p: damage })}</span>
         {boss.cardsPlanned > 0 && <span>{t('boss.cards', { n: boss.cardsPlanned })}</span>}
       </div>
+      {isGolden(boss.monster) && <p className="rq-boss-say">{t('boss.goldenNote')}</p>}
     </div>
   );
 }
 
-export function BossCard({ boss, lang, t }: { boss: BossState; lang: Lang; t: Translate }) {
+export function BossCard({ boss, chest, lang, t }: {
+  boss: BossState;
+  /** Lo scrigno comprato; vuoto, quello di sempre */
+  chest: string;
+  lang: Lang;
+  t: Translate;
+}) {
   const { remaining } = boss;
   const state = remaining === null ? 'is-waiting' : remaining === 0 ? 'is-won' : 'is-fighting';
+  // Come il grado: prima della misura non si sa ancora chi si affronta
+  const golden = remaining !== null && isGolden(boss.monster);
 
   return (
-    <div className={`rq-boss-card ${state} is-${boss.monster.tier}`}>
+    <div className={`rq-boss-card ${state} is-${boss.monster.tier}${golden ? ' is-golden' : ''}`}>
       <div className="rq-scene">
         {/* Il grado si dice solo a boss misurato: prima puo' ancora cambiare */}
         {remaining !== null && <span className="rq-tier">{tierName(t, boss.monster.tier)}</span>}
         <ArtSprite className="rq-torch" art={TORCH_ART} size={40} />
         <span className="rq-scene-figure">
-          <Figure boss={boss} />
+          <Figure boss={boss} chest={chest} />
         </span>
         <ArtSprite className="rq-torch" art={TORCH_ART} size={40} />
       </div>
@@ -88,6 +101,7 @@ export function BossCard({ boss, lang, t }: { boss: BossState; lang: Lang; t: Tr
         <div className="rq-boss-info">
           <span className="rq-boss-name">{monsterName(t, boss.monster)}</span>
           <p className="rq-boss-say">{t('boss.defeated')}</p>
+          {golden && <p className="rq-boss-say">{t('boss.goldenWon', { n: COINS_PER_GOLDEN })}</p>}
         </div>
       )}
       {remaining !== null && remaining > 0 && (

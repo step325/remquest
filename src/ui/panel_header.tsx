@@ -5,30 +5,10 @@ import type { Lang, Translate } from '../lib/i18n/index';
 import type { LevelProgress } from '../lib/levels';
 import { companionMood, moodLabel } from '../lib/mood';
 import { type Prestige, prestigeLabel } from '../lib/prestige';
-import { ArtSprite } from './art/art_sprite';
-import { CREST_ART } from './art/ui_crest';
 import { Bar } from './components';
+import { Crest } from './crest';
 import type { Gear } from './gear';
 import { Companion } from './hud';
-
-/** Lo scudo col numero sopra. I fregi intorno raccontano il prestigio */
-function Crest({ level, prestige, frame: _frame, t }: {
-  level: number;
-  prestige: Prestige;
-  /** La cornice comprata; vuota, nessuna */
-  frame: string;
-  t: Translate;
-}) {
-  return (
-    <div className="rq-crest">
-      <ArtSprite art={CREST_ART[prestige.rank]} size={92} />
-      <span className={`rq-crest-number${level > 99 ? ' is-long' : ''}`} aria-hidden="true">
-        {level}
-      </span>
-      <span className="rq-sr">{t('panel.level', { n: level })}</span>
-    </div>
-  );
-}
 
 export function PanelHeader({
   level,

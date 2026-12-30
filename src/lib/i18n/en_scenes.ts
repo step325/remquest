@@ -1,3 +1,28 @@
 /** Le frasi inglesi del reparto «scenes». */
 
-export const EN_SCENES = {} as const;
+export const EN_SCENES = {
+  'item.scene:forest': 'Night Forest',
+  'item.scene:forest.desc': 'The owl is staring: it knows the answer',
+  'item.scene:graveyard': 'Graveyard',
+  'item.scene:graveyard.desc': 'Here lie all the "I\'ll start early tomorrow"',
+  'item.scene:desert': 'Desert Ruins',
+  'item.scene:desert.desc': 'The colossus lost count of the centuries. You, of the reviews',
+  'item.scene:harbor': 'Harbour at Dusk',
+  'item.scene:harbor.desc': 'Ships leave every evening. You still have cards',
+  'item.scene:library': 'Endless Library',
+  'item.scene:library.desc': 'The ghost has wanted one book since 1684. It is on loan',
+  'item.scene:seabed': 'Seabed',
+  'item.scene:seabed.desc': 'The octopus has eight arms and no wish to review',
+  'item.scene:snowpeak': 'Snowy Peak',
+  'item.scene:snowpeak.desc': 'No signal up here. Deadlines, sadly, still get through',
+  'item.scene:garden': 'Eastern Garden',
+  'item.scene:garden.desc': 'The crane has meditated for hours. You just stare at the card',
+  'item.scene:volcano': 'Heart of the Volcano',
+  'item.scene:volcano.desc': 'The dragon never finished its reviews. The bones show it',
+  'item.scene:clocktower': 'Clock Tower',
+  'item.scene:clocktower.desc': 'Behind the dial the time runs backwards. You are late anyway',
+  'item.scene:throne': 'Ruined Throne',
+  'item.scene:throne.desc': 'The king stepped out four centuries ago. The crown stayed',
+  'item.scene:space': 'Star Outpost',
+  'item.scene:space.desc': 'In space no one can hear you get it wrong',
+} as const;

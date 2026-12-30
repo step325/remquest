@@ -143,6 +143,10 @@ finding it again would cost the same.
 - **RemNote can be tested without an account.** Opened logged out, the web app
   gives a local guest knowledge base, and *Plugins → Build → Develop from
   localhost* works there. Chrome asks once to let the site reach local services.
+- **`openFloatingWidget` closes on the next click by default.** Its fourth
+  argument, `closeWhenClickOutside`, defaults to true: a toast opened without it
+  disappears as soon as the user answers the next card. Pass `false`
+  (`src/lib/notifier.ts`).
 
 ## Support
 

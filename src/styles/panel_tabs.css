@@ -1,5 +1,5 @@
 /*
- * Le schede: cinque icone in una riga, col nome di quella aperta.
+ * Le schede: sei icone in una riga, col nome di quella aperta.
  *
  * Restano in vista mentre il contenuto scorre: sono la bussola del pannello, e
  * doverle andare a ripescare in cima ogni volta le renderebbe inutili.
@@ -20,12 +20,12 @@
 }
 
 .rq-tab {
-  flex: 1 1 40px;
+  flex: 1 1 34px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: calc(var(--px-unit) * 3);
-  min-width: 40px;
+  gap: calc(var(--px-unit) * 2);
+  min-width: 34px;
   height: 40px;
   padding: 0;
   border: var(--px-unit) solid var(--px-line);
@@ -59,7 +59,7 @@
   flex: 0 0 auto;
   height: 42px;
   margin-bottom: calc(var(--px-unit) * -1);
-  padding: 0 calc(var(--px-unit) * 4) 0 calc(var(--px-unit) * 3);
+  padding: 0 calc(var(--px-unit) * 3) 0 calc(var(--px-unit) * 2);
   border-color: var(--px-line);
   border-top: calc(var(--px-unit) * 2) solid var(--px-gold);
   background: var(--px-void);
@@ -80,14 +80,20 @@
 
 /* Anche a 320 px la riga resta una */
 @media (max-width: 359px) {
+  /* Le schede si prendono anche il margine: con «Impostazioni» aperta alle
+     altre cinque restano trenta pixel, il minimo per un dito */
+  .rq-tabs {
+    padding-inline: calc(var(--px-unit) * 2);
+  }
+
   .rq-tab {
-    flex-basis: 30px;
-    min-width: 30px;
+    flex-basis: 28px;
+    min-width: 28px;
   }
 
   .rq-tab.is-active {
-    gap: calc(var(--px-unit) * 2);
-    padding: 0 calc(var(--px-unit) * 2);
+    gap: var(--px-unit);
+    padding: 0 calc(var(--px-unit) * 1);
   }
 
   .rq-tab svg {

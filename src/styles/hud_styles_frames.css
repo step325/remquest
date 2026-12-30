@@ -1,0 +1,124 @@
+/*
+ * I fotogrammi degli stili di colpo: solo spostamenti. Chi li usa, e per quanto
+ * tempo, sta in hud_styles.css.
+ */
+
+/* --- Fotogrammi: schegge --- */
+
+@keyframes rq-shard-drip {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+  35% { transform: translate(var(--dx), var(--dy)) scale(1.1, 0.9); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 56px)) scale(0.7, 1.5); opacity: 0; }
+}
+
+@keyframes rq-shard-sway {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+  30% { transform: translate(calc(var(--dx) * 0.9), var(--dy)) rotate(calc(var(--spin) * 0.3)); opacity: 1; }
+  60% { transform: translate(calc(var(--dx) * 1.3 + 9px), calc(var(--dy) + 14px)) rotate(calc(var(--spin) * 0.5)); }
+  85% { transform: translate(calc(var(--dx) * 1.3 - 5px), calc(var(--dy) + 28px)) rotate(calc(var(--spin) * 0.3)); opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.3 + 4px), calc(var(--dy) + 36px)) rotate(calc(var(--spin) * 0.5)); opacity: 0; }
+}
+
+@keyframes rq-shard-blocks {
+  0% { transform: translate(0, 0); opacity: 1; }
+  30% { transform: translate(var(--dx), 0); opacity: 1; }
+  60% { transform: translate(var(--dx), var(--dy)); }
+  85% { opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 24px)); opacity: 0; }
+}
+
+@keyframes rq-shard-rise {
+  0% { transform: translate(0, 8px) scale(0.7); opacity: 1; }
+  40% { transform: translate(var(--dx), calc(var(--dy) * 0.4)) scale(1.1); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 0.8), calc(var(--dy) - 22px)) scale(0.4); opacity: 0; }
+}
+
+@keyframes rq-shard-shatter {
+  0% { transform: translate(0, 0) scale(0.8); opacity: 1; }
+  25% { transform: translate(calc(var(--dx) * 1.1), calc(var(--dy) * 0.9)) rotate(calc(var(--spin) * 0.4)); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.3), calc(var(--dy) + 52px)) rotate(var(--spin)) scale(0.8); opacity: 0; }
+}
+
+@keyframes rq-shard-zigzag {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 1; }
+  30% { transform: translate(var(--dx), calc(var(--dy) * 0.3)); opacity: 1; }
+  60% { transform: translate(calc(var(--dx) * 0.5), var(--dy)); }
+  85% { transform: translate(calc(var(--dx) * 1.4), calc(var(--dy) * 1.1)); opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.4), calc(var(--dy) * 1.1)) scale(0.4); opacity: 0; }
+}
+
+@keyframes rq-shard-sink {
+  0% { transform: translate(var(--dx), calc(var(--dy) * 0.6)) scale(0.6); opacity: 1; }
+  40% { transform: translate(calc(var(--dx) * 1.1), var(--dy)) scale(1.1); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 0.6), calc(var(--dy) + 44px)) scale(1.2, 0.3); opacity: 0; }
+}
+
+/* Non cadono: girano attorno al colpo e si rimpiccioliscono */
+@keyframes rq-shard-orbit {
+  0% { transform: rotate(0deg) translate(calc(var(--dx) * 0.4), calc(var(--dy) * 0.4)) scale(0.6); opacity: 1; }
+  40% { transform: rotate(25deg) translate(var(--dx), var(--dy)) rotate(-25deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: rotate(70deg) translate(calc(var(--dx) * 1.2), calc(var(--dy) * 1.2)) rotate(-70deg) scale(0.3); opacity: 0; }
+}
+
+/* --- Fotogrammi: dettagli --- */
+
+@keyframes rq-aftermath-drip {
+  0% { transform: scaleY(0.2); opacity: 1; }
+  70% { transform: scaleY(1); opacity: 1; }
+  100% { transform: translateY(6%) scaleY(1.1); opacity: 0; }
+}
+
+@keyframes rq-aftermath-fall {
+  0% { transform: translate(0, 0); opacity: 1; }
+  40% { transform: translate(7%, 16%) rotate(5deg); opacity: 1; }
+  80% { transform: translate(-4%, 34%) rotate(-4deg); opacity: 1; }
+  100% { transform: translate(2%, 42%); opacity: 0; }
+}
+
+@keyframes rq-aftermath-fall-back {
+  0% { transform: translate(0, 0); opacity: 1; }
+  40% { transform: translate(-7%, 12%) rotate(-6deg); opacity: 1; }
+  80% { transform: translate(5%, 26%) rotate(5deg); opacity: 1; }
+  100% { transform: translate(0, 34%); opacity: 0; }
+}
+
+@keyframes rq-aftermath-score {
+  0% { transform: translateY(12%); opacity: 1; }
+  80% { transform: translateY(-14%); opacity: 1; }
+  100% { transform: translateY(-14%); opacity: 0; }
+}
+
+@keyframes rq-aftermath-burn {
+  0% { transform: scale(0.9, 0.3); opacity: 1; }
+  50% { transform: scale(1, 1.15); opacity: 1; }
+  80% { transform: scale(1, 0.8); opacity: 1; }
+  100% { transform: scale(0.9, 0.3); opacity: 0; }
+}
+
+@keyframes rq-aftermath-crack-left {
+  0%, 15% { transform: translate(0, 0); opacity: 1; }
+  80% { transform: translate(-16%, 8%) rotate(-14deg); opacity: 1; }
+  100% { transform: translate(-22%, 22%) rotate(-24deg); opacity: 0; }
+}
+
+@keyframes rq-aftermath-crack-right {
+  0%, 15% { transform: translate(0, 0); opacity: 1; }
+  80% { transform: translate(16%, 8%) rotate(14deg); opacity: 1; }
+  100% { transform: translate(22%, 22%) rotate(24deg); opacity: 0; }
+}
+
+@keyframes rq-aftermath-jump {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes rq-aftermath-sink {
+  0%, 25% { transform: translate(0, 0); opacity: 1; }
+  80% { transform: translate(0, 9%) scaleX(0.94); opacity: 1; }
+  100% { transform: translate(0, 18%) scaleX(0.88); opacity: 0; }
+}

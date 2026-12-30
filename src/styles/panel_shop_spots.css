@@ -1,0 +1,102 @@
+/* Gli arredi in vendita: un gruppo per punto della stanza. */
+
+/* L'elenco si scioglie nella griglia del gruppo: l'arredo di partenza sta in
+   fila con gli altri, e il dettaglio prende la riga intera. */
+.rq-spot {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  grid-auto-flow: row dense;
+  gap: var(--px-unit);
+  margin-top: var(--px-unit);
+}
+
+.rq-spot > .rq-shelf-wares {
+  display: contents;
+}
+
+.rq-spot-head {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  font-weight: 400;
+}
+
+.rq-spot-bare {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border: var(--px-unit) solid var(--px-line);
+  border-radius: 0;
+  background: var(--px-panel-up);
+  color: var(--px-soft);
+  font-family: var(--px-body);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rq-spot-bare:hover {
+  border-color: var(--px-dim);
+}
+
+.rq-spot-label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--px-unit);
+  min-height: 32px;
+}
+
+.rq-spot-name {
+  color: var(--px-ink);
+}
+
+.rq-spot-say::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border: 1px solid var(--px-dim);
+}
+
+.rq-spot-bare[aria-pressed='true'] {
+  cursor: default;
+}
+
+.rq-spot-bare[aria-pressed='true'] .rq-spot-say::before {
+  border-color: var(--px-ink);
+  background: var(--px-ink);
+}
+
+/* Tre colonne: il capofila si corica, e sotto restano i suoi tre arredi */
+@media (max-width: 359px) {
+  .rq-spot-head {
+    grid-column: 1 / -1;
+  }
+
+  .rq-spot-bare {
+    flex-direction: row;
+  }
+
+  .rq-spot-bare .rq-tile-niche {
+    width: 60px;
+    height: 32px;
+  }
+
+  .rq-spot-bare svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .rq-spot-label {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0 calc(var(--px-unit) * 4);
+  }
+}

@@ -4,7 +4,8 @@ import type { FxEvent } from '../lib/fx';
 import type { Translate } from '../lib/i18n/index';
 import type { Art } from './art/art';
 import { ArtSprite } from './art/art_sprite';
-import { CROSS_FRAMES, GUARD_ART, HIT_ART, SHARD_ARTS, SLASH_FRAMES } from './art/fx';
+import { GUARD_ART } from './art/fx';
+import { strikeArt } from './art/strikes';
 import { HIT_SHARDS, SHARD_FLIGHTS, flight } from './hud_motion';
 
 /** Le sorti possibili di una card, per chi deve reagire */
@@ -22,7 +23,7 @@ export function Frames({ arts, className }: { arts: readonly Art[]; className: s
 }
 
 /** Il colpo che arriva sul mostro. `style` e' lo stile comprato, vuoto quello di sempre */
-export function StrikeEffects({ kind, style: _style = '' }: { kind: StrikeKind; style?: string }) {
+export function StrikeEffects({ kind, style = '' }: { kind: StrikeKind; style?: string }) {
   if (kind === 'miss') {
     return (
       <span className="rq-guard rq-over" aria-hidden="true">
@@ -31,13 +32,16 @@ export function StrikeEffects({ kind, style: _style = '' }: { kind: StrikeKind; 
     );
   }
   const crit = kind === 'crit';
+  const { slash, cross, contact, shards, detail } = strikeArt(style);
+  const classes = ['rq-strike', 'rq-over', crit ? 'is-crit' : '', style.replace('strike:', 'rq-st-')];
   return (
-    <span className={`rq-strike rq-over${crit ? ' is-crit' : ''}`} aria-hidden="true">
-      {!crit && <ArtSprite art={HIT_ART} className="rq-contact" />}
-      <Frames arts={crit ? CROSS_FRAMES : SLASH_FRAMES} className="rq-slash" />
+    <span className={classes.filter(Boolean).join(' ')} aria-hidden="true">
+      {!crit && <ArtSprite art={contact} className="rq-contact" />}
+      {detail.length > 0 && <Frames arts={detail} className="rq-aftermath" />}
+      <Frames arts={crit ? cross : slash} className="rq-slash" />
       {SHARD_FLIGHTS.slice(0, crit ? undefined : HIT_SHARDS).map((path, i) => (
         <span key={i} className="rq-shard" style={flight(path)}>
-          <ArtSprite art={SHARD_ARTS[i % SHARD_ARTS.length]} size={crit ? 16 : 12} />
+          <ArtSprite art={shards[i % shards.length]} size={crit ? 16 : 12} />
         </span>
       ))}
     </span>

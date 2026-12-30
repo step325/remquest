@@ -9,7 +9,7 @@ const LID = 'M4 36V25Q4 9 19 9H45Q60 9 60 25V36Z';
 type Point = readonly [x: number, y: number];
 
 /** Punti tondi: un tratto quasi nullo a estremi tondi pesa un quinto di un cerchio */
-const dots = (points: readonly Point[], color: ColorName, width: number): Shape =>
+export const dots = (points: readonly Point[], color: ColorName, width: number): Shape =>
   line(points.map(([x, y]) => `M${x} ${y}h0.1`).join(''), color, width);
 
 const body: readonly Shape[] = [
@@ -69,7 +69,7 @@ const CROWN = 'M15.5 30L12 15L19 20L23 11L28 18.5L34.5 13L34 28.5Z';
 const DIAMOND = 'M39 17H49L53.5 22L45 33L35.5 22Z';
 
 /** Uno strato di monete in tre soli tracciati */
-const coins = (points: readonly Point[]): readonly Shape[] => [
+export const coins = (points: readonly Point[]): readonly Shape[] => [
   dots(points, 'goldDark', 8.6),
   dots(points, 'gold', 6.6),
   line(points.map(([x, y]) => `M${x - 2} ${y}q0 -2 2 -2`).join(''), 'goldLight', 1.1),

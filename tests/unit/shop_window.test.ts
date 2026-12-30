@@ -9,9 +9,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MAX_STREAK_TOKENS } from '../../src/lib/gamification';
 import { CATALOG, type Item, itemById, itemRarity, wear } from '../../src/lib/shop';
-import { RARITIES } from '../../src/lib/theme_catalog';
+import { nextGoal } from '../../src/lib/next_unlock';
 import { type Wallet, freshWallet } from '../../src/lib/wallet';
-import { SHELVES, bareItem, neighbour, press, standing } from '../../src/ui/shop_rules';
+import { DEPARTMENTS, departmentOf, reachable, shelvesOf, validDepartment } from '../../src/ui/shop_departments';
+import { bareItem, neighbour, press, standing } from '../../src/ui/shop_rules';
 
 const wallet = (over: Partial<Wallet>): Wallet => ({ ...freshWallet(), ...over });
 const cat = itemById('pet:cat')!;
@@ -81,20 +82,91 @@ test('press', async (t) => {
   });
 });
 
-test('gli scaffali', async (t) => {
-  await t.test('espongono tutto il catalogo, una volta sola', () => {
-    const shown = SHELVES.flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => i.id)));
-    assert.deepEqual([...shown].sort(), CATALOG.map((i) => i.id).sort());
+/** Un catalogo in piccolo: la merce vera arriva reparto per reparto */
+const SMALL: Item[] = [
+  { id: 'hat:a', kind: 'hat', price: 40 },
+  { id: 'decor:a', kind: 'decor', spot: 'rug', price: 40 },
+  { id: 'decor:b', kind: 'decor', spot: 'wall', price: 70 },
+  { id: 'decor:c', kind: 'decor', spot: 'rug', price: 110 },
+  { id: 'scene:a', kind: 'scene', price: 40 },
+  { id: 'strike:a', kind: 'strike', price: 40 },
+  { id: 'strike:b', kind: 'strike', price: 70 },
+  { id: 'theme:a', kind: 'theme', price: 250 },
+  { id: 'theme:b', kind: 'theme', price: 500 },
+  { id: 'pet:a', kind: 'companion', price: 250 },
+  { id: 'token', kind: 'token', price: 350 },
+];
+
+test('i reparti', async (t) => {
+  await t.test('insieme al gettone espongono tutto il catalogo, una volta sola', () => {
+    for (const catalog of [CATALOG, SMALL]) {
+      const shown = DEPARTMENTS.flatMap((d) =>
+        shelvesOf(d.id, catalog).flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => i.id)))
+      );
+      assert.deepEqual([...shown, 'token'].sort(), catalog.map((i) => i.id).sort());
+    }
   });
 
-  await t.test('i temi sono divisi per rarita\', dalla piu\' comune', () => {
-    const { groups } = SHELVES.find((s) => s.kind === 'theme')!;
-    assert.deepEqual(groups.map((g) => g.rarity), [...RARITIES]);
-    for (const g of groups) for (const i of g.items) assert.equal(itemRarity(i.id), g.rarity, i.id);
+  await t.test('gli arredi stanno divisi per punto della stanza, e i punti vuoti non si vedono', () => {
+    const [{ groups }] = shelvesOf('rifugio', SMALL);
+    assert.deepEqual(groups.map((g) => [g.spot, g.items.length]), [['wall', 1], ['rug', 2]]);
+  });
+
+  await t.test('uno scaffale senza merce non si mostra', () => {
+    assert.deepEqual(shelvesOf('battaglia', SMALL).map((s) => s.kind), ['scene', 'strike']);
+  });
+
+  await t.test('di ogni articolo si sa il reparto, e il gettone non ne ha', () => {
+    assert.equal(departmentOf('hat'), 'compagno');
+    assert.equal(departmentOf('decor'), 'rifugio');
+    assert.equal(departmentOf('token'), null);
+  });
+
+  await t.test('un reparto ricordato che non esiste piu\' riporta al primo', () => {
+    assert.equal(validDepartment('aspetto'), 'aspetto');
+    assert.equal(validDepartment('cantina'), 'compagno');
+    assert.equal(validDepartment(undefined), 'compagno');
+  });
+
+  await t.test('il filtro tiene cio\' che si puo\' prendere, piu\' quello appena toccato', () => {
+    const w = wallet({ coins: 45, owned: ['scene:a'] });
+    const ids = (kept: string[]) => reachable(SMALL, w, kept).map((i) => i.id);
+    assert.deepEqual(ids([]), ['hat:a', 'decor:a', 'strike:a']);
+    assert.ok(ids(['scene:a']).includes('scene:a'), 'comprato adesso, non sparisce sotto il fuoco');
   });
 
   await t.test('il gettone non ha rarita\', tutto il resto si\'', () => {
     for (const i of CATALOG) assert.equal(itemRarity(i.id) === null, i.kind === 'token', i.id);
+  });
+});
+
+test('il prossimo traguardo', async (t) => {
+  const goal = (coins: number, owned: string[] = []) => nextGoal(SMALL, wallet({ coins, owned }))?.item.id;
+
+  await t.test('senza un compagno non propone di vestirlo', () => {
+    assert.equal(goal(0), 'scene:a');
+    assert.equal(goal(0, ['scene:a', 'strike:a', 'decor:a', 'theme:a']), 'strike:b');
+  });
+
+  await t.test('gira fra i reparti: prima quello di cui si ha meno', () => {
+    assert.equal(goal(0, ['scene:a']), 'strike:a');
+    assert.equal(goal(0, ['scene:a', 'strike:a']), 'decor:a');
+    assert.equal(goal(0, ['pet:a', 'scene:a', 'strike:a', 'decor:a']), 'hat:a');
+  });
+
+  await t.test('dopo tre cose piccole punta a una grande', () => {
+    assert.equal(goal(0, ['scene:a', 'strike:a', 'decor:a']), 'pet:a');
+    assert.equal(goal(200, ['scene:a', 'strike:a', 'decor:a']), 'pet:a', 'e non cambia idea risparmiando');
+  });
+
+  await t.test('con monete per tutto mostra il pezzo piu\' prezioso, non il meno caro', () => {
+    assert.equal(goal(9999), 'theme:b');
+  });
+
+  await t.test('il gettone solo quando il resto e\' finito', () => {
+    assert.equal(goal(260), 'theme:b');
+    assert.equal(goal(0, SMALL.map((i) => i.id)), 'token');
+    assert.equal(nextGoal([], wallet({})), null);
   });
 });
 

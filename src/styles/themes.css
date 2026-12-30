@@ -4,7 +4,8 @@
  * Un tema e' solo un altro blocco delle stesse sedici variabili definite in
  * pixel.css: nessuna regola di layout viene toccata, quindi cambiare pelle non
  * puo' rompere niente. La classe la mette il widget leggendo il portafoglio, e
- * vale sia nel pannello sia nell'HUD della coda.
+ * vale sia nel pannello sia nell'HUD della coda. I disegni di questi quattro
+ * (muri, cornici, fregi) stanno nei file themes_c_*.css.
  *
  * Le tinte restano sedici anche qui: un tema con la sua tavolozza allargata
  * sfalserebbe gli sprite, che pescano dalla stessa lista di indici.
@@ -69,32 +70,6 @@
    * sono disegnati: appiattirli sarebbe una perdita e basta.
    */
   --px-sprite-ramp: #0f380f #306230 #8bac0f #9bbc0f;
-}
-
-/*
- * La trama dello schermo.
- *
- * Un LCD a matrice ha la griglia fra i pixel: una riga chiara ogni due unita'
- * la riporta senza toccare nessuna misura, e a questa scala e' la differenza
- * fra "verde" e "Game Boy". Vale solo qui, ed e' l'unica regola di questo
- * foglio che non sia una variabile.
- */
-.px.theme-gameboy.rq,
-.px.theme-gameboy .rq-hud-host {
-  background-image: repeating-linear-gradient(
-      0deg,
-      rgba(15, 56, 15, 0.09) 0,
-      rgba(15, 56, 15, 0.09) 1px,
-      transparent 1px,
-      transparent var(--px-unit)
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(15, 56, 15, 0.09) 0,
-      rgba(15, 56, 15, 0.09) 1px,
-      transparent 1px,
-      transparent var(--px-unit)
-    );
 }
 
 /*

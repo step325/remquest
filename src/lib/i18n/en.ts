@@ -9,6 +9,7 @@
  * checks that they do.
  */
 
+import { EN_BESTIARY } from './en_bestiary';
 import { EN_CHESTS } from './en_chests';
 import { EN_DECOR } from './en_decor';
 import { EN_FRAMES } from './en_frames';
@@ -198,6 +199,7 @@ export const EN: Record<keyof typeof IT, string> = {
 
   ...EN_PANEL,
   ...EN_MONSTERS,
+  ...EN_BESTIARY,
   ...EN_CHESTS,
   ...EN_DECOR,
   ...EN_FRAMES,

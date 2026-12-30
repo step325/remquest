@@ -20,7 +20,9 @@ const MODULES = [
 
 const root = resolve(process.argv[2] ?? 'src/lib');
 const parts = await Promise.all(MODULES.map((name) => import(pathToFileURL(`${root}/${name}.ts`).href)));
-const lib: Lib = Object.assign({}, ...parts);
+// Arrivati dopo la 0.3.1: una cartella piu' vecchia si misura senza
+const later = await import(pathToFileURL(`${root}/trophies.ts`).href).catch(() => ({}));
+const lib: Lib = Object.assign({}, ...parts, later);
 const wares = lib.CATALOG.filter((i) => i.kind !== 'token');
 
 const row = (cells: (string | number)[]) => console.log(`| ${cells.join(' | ')} |`);
@@ -50,6 +52,14 @@ table('Medie per giorno di studio, su un anno', ['profilo', 'XP', 'XP per fonte'
 for (const [name, life] of lives) {
   const s = life.snapshots[life.snapshots.length - 1];
   row([name, Math.round(s.xp / s.active), share(s.xpBy, s.active), (s.coins / s.active).toFixed(1), share(s.coinsBy, s.active)]);
+}
+
+table('Trofei: segni nel bestiario, storie complete, boss di stagione', ['profilo', 'giorno', 'giorni attivi',
+  'dorati abbattuti', 'segni d\'oro', 'storie complete', 'stagionali visti/abbattuti']);
+for (const [name, life] of lives) {
+  for (const s of life.snapshots.filter((x) => x.day >= 90)) {
+    row([name, s.day, s.active, s.goldenDown, `${s.goldenMarks}/46`, `${s.loreDone}/46`, `${s.seasonsMet}/${s.seasonsDown} su 6`]);
+  }
 }
 
 const prices = [...new Set(wares.map((i) => i.price))].sort((a, b) => a - b);

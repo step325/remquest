@@ -1,0 +1,80 @@
+/*
+ * I campi di battaglia che si muovono: bosco, cimitero, deserto, porto,
+ * biblioteca e fondale. Un gruppo intero alla volta, lentissimo, e mai
+ * l'opacita': chi studia non deve vedere niente accendersi.
+ */
+
+.rq-drift {
+  will-change: transform;
+}
+
+/* Va e torna: lucciole, nebbia, polvere, onde, gabbiani */
+.rq-drift-fireflies-a {
+  animation: rq-drift-wander 17s ease-in-out infinite alternate;
+}
+.rq-drift-fireflies-b {
+  animation: rq-drift-wander 23s ease-in-out -9s infinite alternate-reverse;
+}
+.rq-drift-fog-a {
+  animation: rq-drift-side 38s ease-in-out infinite alternate;
+}
+.rq-drift-fog-b {
+  animation: rq-drift-side 52s ease-in-out -20s infinite alternate-reverse;
+}
+.rq-drift-tide {
+  animation: rq-drift-tide 9s ease-in-out infinite alternate;
+}
+.rq-drift-gulls {
+  animation: rq-drift-wander 31s ease-in-out infinite alternate;
+}
+.rq-drift-dust {
+  animation: rq-drift-wander 29s ease-in-out infinite alternate;
+}
+.rq-drift-books {
+  animation: rq-drift-bob 7s ease-in-out infinite alternate;
+}
+
+/* Gira in tondo: il disegno si ripete ogni 400, e il salto non si vede */
+.rq-drift-sand {
+  animation: rq-drift-wind 26s linear infinite;
+}
+/* Le bolle nascono e finiscono fuori dal quadro */
+.rq-drift-bubbles-a {
+  animation: rq-drift-rise 19s linear infinite;
+}
+.rq-drift-bubbles-b {
+  animation: rq-drift-rise 27s linear -12s infinite;
+}
+
+@keyframes rq-drift-wander {
+  0% { transform: translate(-7px, 5px); }
+  35% { transform: translate(3px, -6px); }
+  70% { transform: translate(9px, 2px); }
+  100% { transform: translate(14px, -8px); }
+}
+@keyframes rq-drift-side {
+  from { transform: translateX(-36px); }
+  to { transform: translateX(36px); }
+}
+@keyframes rq-drift-tide {
+  from { transform: translateX(-5px); }
+  to { transform: translateX(5px); }
+}
+@keyframes rq-drift-bob {
+  from { transform: translateY(-1px); }
+  to { transform: translateY(2px); }
+}
+@keyframes rq-drift-wind {
+  to { transform: translateX(-400px); }
+}
+@keyframes rq-drift-rise {
+  from { transform: translateY(0); }
+  to { transform: translateY(-200px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rq-hud-host .rq-drift {
+    animation: none !important;
+    will-change: auto;
+  }
+}

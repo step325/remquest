@@ -1,0 +1,107 @@
+/* L'elenco sotto la stanza: per ogni punto, le cose fra cui scegliere. */
+
+.rq-nook {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--px-unit) * 3);
+  margin-bottom: calc(var(--px-unit) * 2);
+  padding: calc(var(--px-unit) * 2);
+  padding-left: calc(var(--px-unit) * 4);
+  border: var(--px-unit) solid var(--px-line);
+  background: var(--px-panel);
+}
+
+.rq-nook-say {
+  flex: 1;
+  min-width: 0;
+}
+
+.rq-nook-name {
+  display: block;
+  font-family: var(--px-title);
+  font-size: 9px;
+  line-height: 1.5;
+  color: var(--px-ink);
+}
+
+.rq-nook-now {
+  display: block;
+  margin-top: calc(var(--px-unit) * 1);
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--px-soft);
+  overflow-wrap: anywhere;
+}
+
+.rq-nook-choices {
+  flex: none;
+  display: flex;
+  gap: calc(var(--px-unit) * 2);
+}
+
+.rq-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--px-unit);
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: var(--px-unit) solid var(--px-line);
+  border-radius: 0;
+  background: var(--px-void);
+  color: var(--px-ink);
+  cursor: pointer;
+}
+
+.rq-choice:hover {
+  border-color: var(--px-gold);
+}
+
+/* In uso: cornice d'oro e tacca piena, che si vede anche senza il colore */
+.rq-choice[aria-pressed='true'] {
+  border-color: var(--px-gold);
+  cursor: default;
+}
+
+.rq-choice[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--px-gold);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.rq-choice.is-more {
+  border-style: dashed;
+  background: transparent;
+  font-family: var(--px-title);
+  font-size: 9px;
+  line-height: 1;
+}
+
+@media (max-width: 359px) {
+  .rq-nook {
+    gap: calc(var(--px-unit) * 2);
+    padding-left: calc(var(--px-unit) * 2);
+  }
+
+  .rq-nook-choices {
+    gap: var(--px-unit);
+  }
+
+  .rq-choice {
+    width: 44px;
+    height: 44px;
+  }
+
+  .rq-nook-name {
+    font-size: 8px;
+  }
+}
