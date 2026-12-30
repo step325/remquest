@@ -41,6 +41,7 @@
   no entry in the chronicle.
 - "Boss down" is no longer covered by the deed it unlocks: announcements from
   the same card are shown together.
+- Announcements no longer vanish the moment you answer the next card.
 - Two announcements landing on the same card (a level up and a quest, say) could
   leave a toast on screen for good. Only one is ever open now.
 - A boss already at zero the first time the queue was measured fell without

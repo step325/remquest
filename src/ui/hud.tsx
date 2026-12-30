@@ -31,6 +31,7 @@ export function Companion({
   atChest = false,
   scale = 2,
   strike = 'hit',
+  hat: _hat = '',
 }: {
   id: string;
   hitSeq: number;
@@ -48,6 +49,8 @@ export function Companion({
   scale?: number;
   /** Com'e' andata l'ultima card */
   strike?: StrikeKind;
+  /** L'accessorio che porta; vuoto, nessuno */
+  hat?: string;
 }) {
   const figure = companionArt(id, mood);
   if (!figure) return null;

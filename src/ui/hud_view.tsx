@@ -10,6 +10,7 @@ import { type Mood, moodLabel } from '../lib/mood';
 import { ArtSprite } from './art/art_sprite';
 import { SPEAKER_OFF_ART, SPEAKER_ON_ART } from './art/props';
 import { BossFigure, ComboBadge, Companion, DamageNumber, Meter, StreakBadge } from './hud';
+import type { Gear } from './gear';
 import { HudBackdrop } from './hud_backdrop';
 import type { StrikeKind } from './hud_effects';
 import { monsterName } from './monster_name';
@@ -30,6 +31,8 @@ export interface HudViewProps {
   bossesToday: number;
   combo: number;
   companion: string;
+  /** Quello che si ha addosso, oltre al tema e al compagno */
+  gear: Gear;
   mood: Mood;
   /** L'ultima card giocata, se e' recente */
   strike?: { seq: number; kind: StrikeKind };
@@ -72,6 +75,7 @@ function Arena(p: HudViewProps & { defeated: boolean; percent: number }) {
           mood={p.mood}
           title={moodLabel(t, p.mood, p.streakDays, p.bossesToday)}
           atChest={defeated}
+          hat={p.gear.hat}
         />
       )}
       <BossFigure
@@ -81,6 +85,8 @@ function Arena(p: HudViewProps & { defeated: boolean; percent: number }) {
         falling={falling}
         monster={p.monster}
         scale={6}
+        chest={p.gear.chest}
+        strikeStyle={p.gear.strike}
         wounded={p.remaining !== null && p.percent <= WOUNDED_BELOW}
         enraged={live.some((e) => e.kind === 'halfway')}
       />
@@ -104,7 +110,7 @@ export function HudView(props: HudViewProps) {
 
   return (
     <div className={`px rq-hud-host ${props.themeClass}`.trim()}>
-      <HudBackdrop />
+      <HudBackdrop scene={props.gear.scene} />
       <div className="rq-hud">
         <div className={`rq-plate rq-plate-you${has('levelup') ? ' is-levelup' : ''}`}>
           <Meter

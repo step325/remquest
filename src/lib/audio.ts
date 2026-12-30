@@ -86,8 +86,11 @@ export function unlockAudio(): void {
   if (ctx && ctx.state === 'suspended') void ctx.resume();
 }
 
-/** Suona la melodia di un evento; senza melodia non fa niente */
-export function playSound(kind: string): void {
+/**
+ * Suona la melodia di un evento; senza melodia non fa niente.
+ * `pack` e' il pacchetto comprato, vuoto quello di sempre.
+ */
+export function playSound(kind: string, _pack = ''): void {
   const notes = SOUNDS[kind];
   const ctx = audioContext();
   if (!notes || !ctx || ctx.state !== 'running') return;

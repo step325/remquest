@@ -8,10 +8,17 @@ import { type Prestige, prestigeLabel } from '../lib/prestige';
 import { ArtSprite } from './art/art_sprite';
 import { CREST_ART } from './art/ui_crest';
 import { Bar } from './components';
+import type { Gear } from './gear';
 import { Companion } from './hud';
 
 /** Lo scudo col numero sopra. I fregi intorno raccontano il prestigio */
-function Crest({ level, prestige, t }: { level: number; prestige: Prestige; t: Translate }) {
+function Crest({ level, prestige, frame: _frame, t }: {
+  level: number;
+  prestige: Prestige;
+  /** La cornice comprata; vuota, nessuna */
+  frame: string;
+  t: Translate;
+}) {
   return (
     <div className="rq-crest">
       <ArtSprite art={CREST_ART[prestige.rank]} size={92} />
@@ -29,6 +36,7 @@ export function PanelHeader({
   day,
   streak,
   companion,
+  gear,
   lang,
   t,
 }: {
@@ -37,6 +45,7 @@ export function PanelHeader({
   day: DayState;
   streak: StreakState;
   companion: string;
+  gear: Gear;
   lang: Lang;
   t: Translate;
 }) {
@@ -51,7 +60,7 @@ export function PanelHeader({
   return (
     <header className="rq-head">
       <div className="rq-hero">
-        <Crest level={level.level} prestige={prestige} t={t} />
+        <Crest level={level.level} prestige={prestige} frame={gear.frame} t={t} />
         <div className="rq-hero-body">
           <div className="rq-title">{level.title}</div>
           <div className="rq-lifetime">
@@ -67,6 +76,7 @@ export function PanelHeader({
           <div className="rq-head-pet">
             <Companion
               id={companion}
+              hat={gear.hat}
               hitSeq={0}
               mood={mood}
               title={moodLabel(t, mood, streak.currentStreak, day.queueCleared)}

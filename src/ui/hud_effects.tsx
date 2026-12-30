@@ -21,8 +21,8 @@ export function Frames({ arts, className }: { arts: readonly Art[]; className: s
   );
 }
 
-/** Il colpo che arriva sul mostro */
-export function StrikeEffects({ kind }: { kind: StrikeKind }) {
+/** Il colpo che arriva sul mostro. `style` e' lo stile comprato, vuoto quello di sempre */
+export function StrikeEffects({ kind, style: _style = '' }: { kind: StrikeKind; style?: string }) {
   if (kind === 'miss') {
     return (
       <span className="rq-guard rq-over" aria-hidden="true">

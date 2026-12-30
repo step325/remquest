@@ -6,6 +6,10 @@
  * centrato, cosi' a ogni misura si vede la stessa scena con piu' o meno bordi.
  */
 
+import { COLORS, type ColorName, type Shape, colorVar } from './art/art';
+import type { Scene } from './art/scene_kit';
+import { sceneArt } from './art/scenes';
+
 const TILE = 400;
 const SIDES = [-2, -1, 0, 1] as const;
 
@@ -26,7 +30,48 @@ const JOINTS =
 const PEBBLES = 'M58 138V134H66V138ZM214 138V135H220V138ZM222 138V133H230V138ZM380 138V134H386V138Z';
 const GRASS = 'M98 138L95 130M101 138V128M104 138L108 131M322 138L319 132M325 138L327 130';
 
-export function HudBackdrop() {
+/** Una campata si' e una no e' specchiata, e la ripetizione non si nota */
+const flip = (side: number) =>
+  `translate(${side * TILE + (side % 2 ? TILE : 0)} 0) scale(${side % 2 ? -1 : 1} 1)`;
+
+function Shapes({ shapes }: { shapes: readonly Shape[] }) {
+  const paint = (name?: ColorName) =>
+    name ? `var(${colorVar(name)}, ${COLORS[name]})` : 'none';
+  return (
+    <>
+      {shapes.map((s, i) => (
+        <path
+          key={i}
+          d={s.d}
+          opacity={s.opacity}
+          strokeWidth={s.stroke ? (s.width ?? 2) : undefined}
+          strokeLinejoin="round"
+          style={{ fill: paint(s.fill), stroke: paint(s.stroke) }}
+        />
+      ))}
+    </>
+  );
+}
+
+/** Un campo di battaglia comprato: colori suoi, uguali in ogni tema */
+function PaintedScene({ scene }: { scene: Scene }) {
+  return (
+    <svg className="rq-backdrop is-painted" viewBox="-800 0 1600 160" width="1600" height="160" aria-hidden="true">
+      {SIDES.map((side) => (
+        <g key={side} transform={flip(side)}>
+          <Shapes shapes={scene.tile} />
+        </g>
+      ))}
+      {scene.center && <Shapes shapes={scene.center} />}
+      {scene.live?.()}
+    </svg>
+  );
+}
+
+/** `scene` e' il campo di battaglia scelto; vuoto, le rovine di sempre */
+export function HudBackdrop({ scene = '' }: { scene?: string }) {
+  const painted = sceneArt(scene);
+  if (painted) return <PaintedScene scene={painted} />;
   return (
     <svg className="rq-backdrop" viewBox="-800 0 1600 160" width="1600" height="160" aria-hidden="true">
       {/* La luce a gradini dell'emporio: qui dice dove si combatte */}
@@ -35,11 +80,7 @@ export function HudBackdrop() {
         d="M-70 0H70V34H112V68H154V102H196V138H-196V102H-154V68H-112V34H-70Z"
       />
       {SIDES.map((side) => (
-        // Una campata si' e una no e' specchiata, e la ripetizione non si nota
-        <g
-          key={side}
-          transform={`translate(${side * TILE + (side % 2 ? TILE : 0)} 0) scale(${side % 2 ? -1 : 1} 1)`}
-        >
+        <g key={side} transform={flip(side)}>
           <path className="rq-back-far" d={FAR} />
           <path className="rq-back-light" d={LIGHTS} />
           <path className="rq-back-near" d={NEAR} />

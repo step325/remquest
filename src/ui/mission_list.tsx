@@ -5,7 +5,7 @@ import type { Translate } from '../lib/i18n/index';
 import { ALL_MISSIONS_BONUS, MISSION_REWARD, type Mission } from '../lib/missions';
 import { COINS_ALL_MISSIONS, COINS_PER_MISSION } from '../lib/wallet';
 import { ArtSprite } from './art/art_sprite';
-import { COIN_ART } from './art/items';
+import { COIN_ART } from './art/coin';
 import { CHEST_CLOSED_ART, CHEST_OPEN_ART } from './art/props';
 import { Bar } from './components';
 import { goalArt } from './goal_icons';

@@ -134,13 +134,13 @@ test('buy', async (t) => {
 test('wear', async (t) => {
   await t.test('non si indossa quello che non si possiede', () => {
     const w = ricco(0);
-    assert.equal(wear(w, 'theme', 'theme:gameboy'), w);
+    assert.equal(wear(w, { kind: 'theme', id: 'theme:gameboy' }), w);
   });
 
   await t.test('si torna al normale con l\'identificativo vuoto', () => {
     const comprato = buy(ricco(1000), 'theme:gameboy', 0);
     assert.ok('wallet' in comprato);
-    assert.equal(wear(comprato.wallet, 'theme', '').theme, '');
+    assert.equal(wear(comprato.wallet, { kind: 'theme', id: '' }).theme, '');
   });
 });
 

@@ -1,0 +1,5 @@
+/** Le figure in vetrina per gli accessori, per identificativo d'articolo. */
+
+import type { Art } from './art';
+
+export const HAT_ITEM_ART: Readonly<Record<string, Art>> = {};

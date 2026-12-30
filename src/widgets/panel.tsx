@@ -6,6 +6,7 @@ import { levelProgress } from '../lib/levels';
 import { prestigeFor } from '../lib/prestige';
 import { themeClass } from '../lib/shop';
 import { Section } from '../ui/components';
+import { gearOf } from '../ui/gear';
 import { CloseButton } from '../ui/panel_buttons';
 import { PanelGrip } from '../ui/panel_grip';
 import { PanelHeader } from '../ui/panel_header';
@@ -56,6 +57,7 @@ function Panel() {
           day={day}
           streak={streak}
           companion={wallet.companion}
+          gear={gearOf(wallet)}
           lang={lang}
           t={t}
         />

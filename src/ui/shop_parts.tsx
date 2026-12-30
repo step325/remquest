@@ -5,7 +5,8 @@ import type { Item } from '../lib/shop';
 import { RARITIES, type Rarity } from '../lib/theme_catalog';
 import type { Wallet } from '../lib/wallet';
 import { ArtSprite } from './art/art_sprite';
-import { COIN_ART, ITEM_ART } from './art/items';
+import { COIN_ART } from './art/coin';
+import { ITEM_ART } from './art/items';
 import { Companion } from './hud';
 
 export interface ShopProps {

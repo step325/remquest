@@ -3,7 +3,8 @@
  * si dividono gli scaffali. Niente disegno, cosi' si prova senza browser.
  */
 
-import { CATALOG, type Item, type ItemKind, itemRarity } from '../lib/shop';
+import { CATALOG, type Item, type ItemKind, itemRarity, slotOf, wornIn } from '../lib/shop';
+import { GEAR_KINDS } from '../lib/goods/index';
 import { RARITIES, type Rarity } from '../lib/theme_catalog';
 import type { Wallet } from '../lib/wallet';
 
@@ -20,7 +21,8 @@ export function standing(item: Item, wallet: Wallet, tokens: number, maxTokens: 
   if (item.kind === 'token') {
     if (tokens >= maxTokens) return { status: 'full', missing: 0 };
   } else if (wallet.owned.includes(item.id)) {
-    const worn = wallet[item.kind] === item.id;
+    const slot = slotOf(item);
+    const worn = slot !== null && wornIn(wallet, slot) === item.id;
     return { status: worn ? 'worn' : 'owned', missing: 0 };
   }
   const missing = Math.max(0, item.price - wallet.coins);
@@ -28,7 +30,7 @@ export function standing(item: Item, wallet: Wallet, tokens: number, maxTokens: 
 }
 
 /** L'articolo vuoto: indossarlo vuol dire togliersi quello che si ha */
-export const bareItem = (kind: ItemKind): Item => ({ id: '', kind, price: 0 });
+export const bareItem = ({ kind, spot }: Pick<Item, 'kind' | 'spot'>): Item => ({ id: '', kind, spot, price: 0 });
 
 export type Gesture = { kind: 'buy'; id: string } | { kind: 'wear'; item: Item };
 
@@ -36,7 +38,7 @@ export type Gesture = { kind: 'buy'; id: string } | { kind: 'wear'; item: Item }
 export function press(item: Item, { status }: Standing): Gesture | null {
   if (status === 'buy') return { kind: 'buy', id: item.id };
   if (status === 'owned') return { kind: 'wear', item };
-  if (status === 'worn') return { kind: 'wear', item: bareItem(item.kind) };
+  if (status === 'worn') return { kind: 'wear', item: bareItem(item) };
   return null;
 }
 
@@ -54,9 +56,13 @@ export interface Shelf {
 const ofKind = (kind: ItemKind) => CATALOG.filter((i) => i.kind === kind);
 
 /** Nell'ordine in cui si incontrano: i temi in fondo, che sono i tre quarti della merce */
-export const SHELVES: readonly Shelf[] = [
+const ALL: readonly Shelf[] = [
   { kind: 'token', groups: [{ rarity: null, items: ofKind('token') }] },
   { kind: 'companion', groups: [{ rarity: null, items: ofKind('companion') }] },
+  ...[...GEAR_KINDS, 'decor' as const].map((kind) => ({
+    kind,
+    groups: [{ rarity: null, items: ofKind(kind) }],
+  })),
   {
     kind: 'theme',
     groups: RARITIES.map((rarity) => ({
@@ -65,6 +71,9 @@ export const SHELVES: readonly Shelf[] = [
     })),
   },
 ];
+
+/** Uno scaffale vuoto non si mostra */
+export const SHELVES = ALL.filter((s) => s.groups.some((g) => g.items.length > 0));
 
 /**
  * La casella accanto, nella direzione della freccia.

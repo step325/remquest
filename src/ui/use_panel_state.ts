@@ -114,7 +114,7 @@ export function usePanelState() {
     chosenLang: rawLang,
     setLang,
     onBuy,
-    onWear: (item: Item) => setWallet(wear(wallet, item.kind, item.id)),
+    onWear: (item: Item) => setWallet(wear(wallet, item)),
     onReset,
   };
 }

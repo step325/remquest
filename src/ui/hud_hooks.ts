@@ -92,10 +92,10 @@ export function useBossFall(remaining: number | null, live: readonly FxEvent[]):
 }
 
 /** Suona gli effetti nuovi, se l'audio e' acceso */
-export function useSounds(fx: FxState, enabled: boolean) {
+export function useSounds(fx: FxState, enabled: boolean, pack = '') {
   useFreshFx(fx, (fresh) => {
     // Solo l'ultimo: in una raffica di card, sette note sovrapposte sono
     // rumore, non musica.
-    if (enabled) playSound(fresh[fresh.length - 1].kind);
+    if (enabled) playSound(fresh[fresh.length - 1].kind, pack);
   });
 }

@@ -70,7 +70,8 @@ export class Notifier {
     // a schermo, il secondo prende il suo posto invece di accavallarcisi.
     await this.closeOpen();
     try {
-      this.open = await this.plugin.window.openFloatingWidget('toast', POSITION);
+      // `false`: non si chiude al clic fuori, che nella coda e' la risposta dopo
+      this.open = await this.plugin.window.openFloatingWidget('toast', POSITION, undefined, false);
     } catch {
       // Se il widget fluttuante non si apre, l'evento resta comunque scritto
       // nel Remquest: meglio nessun avviso che un errore in faccia.

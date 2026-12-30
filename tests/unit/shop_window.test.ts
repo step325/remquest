@@ -21,7 +21,7 @@ const token = itemById('token')!;
 /** Il portafoglio dopo il clic, come lo calcola use_panel_state */
 function click(item: Item, w: Wallet): Wallet {
   const gesture = press(item, standing(item, w, 0, MAX_STREAK_TOKENS));
-  return gesture?.kind === 'wear' ? wear(w, gesture.item.kind, gesture.item.id) : w;
+  return gesture?.kind === 'wear' ? wear(w, gesture.item) : w;
 }
 
 test('togliersi le cose', async (t) => {
@@ -45,9 +45,8 @@ test('togliersi le cose', async (t) => {
   });
 
   await t.test('la voce «di serie» dello scaffale fa lo stesso', () => {
-    const { kind, id } = bareItem('theme');
-    assert.equal(wear(dressed, kind, id).theme, '');
-    assert.equal(wear(dressed, 'companion', bareItem('companion').id).companion, '');
+    assert.equal(wear(dressed, bareItem({ kind: 'theme' })).theme, '');
+    assert.equal(wear(dressed, bareItem({ kind: 'companion' })).companion, '');
   });
 });
 

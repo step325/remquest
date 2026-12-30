@@ -55,6 +55,13 @@ export interface Wallet {
   theme: string;
   /** Compagno che accompagna nell'HUD, vuoto per nessuno */
   companion: string;
+  /**
+   * Il resto di quello che si indossa: posto -> identificativo.
+   *
+   * Un posto assente vuol dire «di serie». Una versione vecchia del plugin non
+   * lo conosce e lo perde riscrivendo: si tolgono i vestiti, non gli acquisti.
+   */
+  worn: Readonly<Record<string, string>>;
 }
 
 export const freshWallet = (): Wallet => ({
@@ -63,6 +70,7 @@ export const freshWallet = (): Wallet => ({
   owned: [],
   theme: '',
   companion: '',
+  worn: {},
 });
 
 /** Aggiunge monete, tenendo aggiornato anche il totale di sempre */
@@ -89,6 +97,14 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+/** Solo cose possedute: uno storage rovinato non deve vestire nessuno a sbafo */
+function outfit(value: unknown, owned: readonly string[]): Record<string, string> {
+  if (!value || typeof value !== 'object') return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(([, id]) => typeof id === 'string' && owned.includes(id))
+  );
+}
+
 export function normalizeWallet(value: unknown): Wallet {
   if (!value || typeof value !== 'object') return freshWallet();
   const p = value as Record<string, unknown>;
@@ -105,5 +121,6 @@ export function normalizeWallet(value: unknown): Wallet {
     owned,
     theme: text(p.theme),
     companion: text(p.companion),
+    worn: outfit(p.worn, owned),
   };
 }

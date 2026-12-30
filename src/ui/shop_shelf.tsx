@@ -1,6 +1,8 @@
 /** Uno scaffale: titolo, voce «di serie», caselle divise per rarita'. */
 
 import { Fragment } from 'react';
+import type { GearKind } from '../lib/goods/index';
+import { wornIn } from '../lib/shop';
 import { ShopDetail } from './shop_detail';
 import { RarityMark, type ShopProps } from './shop_parts';
 import { type Shelf, type ShelfGroup, bareItem } from './shop_rules';
@@ -12,8 +14,8 @@ import { ShopTile } from './shop_tile';
  * Sta nel titolo e c'e' sempre: chi vuole tornare com'era non deve prima
  * ricordarsi cosa indossa e andarlo a cercare fra ventiquattro caselle.
  */
-function ResetButton({ kind, shop }: { kind: 'theme' | 'companion'; shop: ShopProps }) {
-  const bare = shop.wallet[kind] === '';
+function ResetButton({ kind, shop }: { kind: 'theme' | 'companion' | GearKind; shop: ShopProps }) {
+  const bare = wornIn(shop.wallet, kind) === '';
   return (
     <button
       type="button"
@@ -21,7 +23,7 @@ function ResetButton({ kind, shop }: { kind: 'theme' | 'companion'; shop: ShopPr
       aria-pressed={bare}
       aria-label={shop.t(`shop.reset.${kind}Aria`)}
       onClick={() => {
-        if (!bare) shop.onWear(bareItem(kind));
+        if (!bare) shop.onWear(bareItem({ kind }));
       }}
     >
       {shop.t(`shop.reset.${kind}`)}
@@ -60,7 +62,7 @@ export function ShopShelf({
           {/* Il gettone si consuma: contarlo fra le cose possedute non ha senso */}
           {kind !== 'token' && <Count items={groups.flatMap((g) => g.items)} shop={shop} />}
         </h3>
-        {kind !== 'token' && <ResetButton kind={kind} shop={shop} />}
+        {kind !== 'token' && kind !== 'decor' && <ResetButton kind={kind} shop={shop} />}
       </div>
       {groups.map(({ rarity, items }) => (
         <Fragment key={rarity ?? kind}>

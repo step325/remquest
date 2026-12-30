@@ -9,6 +9,14 @@
  * deve avere gli stessi, e un test lo verifica.
  */
 
+import { IT_CHESTS } from './it_chests';
+import { IT_DECOR } from './it_decor';
+import { IT_FRAMES } from './it_frames';
+import { IT_HATS } from './it_hats';
+import { IT_LORE } from './it_lore';
+import { IT_PETS } from './it_pets';
+import { IT_SCENES } from './it_scenes';
+import { IT_STRIKES } from './it_strikes';
 import { IT_MONSTERS } from './it_monsters';
 import { IT_PANEL } from './it_panel';
 import { IT_SHOP } from './it_shop';
@@ -189,5 +197,13 @@ export const IT = {
 
   ...IT_PANEL,
   ...IT_MONSTERS,
+  ...IT_CHESTS,
+  ...IT_DECOR,
+  ...IT_FRAMES,
+  ...IT_HATS,
+  ...IT_LORE,
+  ...IT_PETS,
+  ...IT_SCENES,
+  ...IT_STRIKES,
   ...IT_THEMES,
 } as const;

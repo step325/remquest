@@ -9,6 +9,14 @@
  * checks that they do.
  */
 
+import { EN_CHESTS } from './en_chests';
+import { EN_DECOR } from './en_decor';
+import { EN_FRAMES } from './en_frames';
+import { EN_HATS } from './en_hats';
+import { EN_LORE } from './en_lore';
+import { EN_PETS } from './en_pets';
+import { EN_SCENES } from './en_scenes';
+import { EN_STRIKES } from './en_strikes';
 import { EN_MONSTERS } from './en_monsters';
 import { EN_PANEL } from './en_panel';
 import { EN_SHOP } from './en_shop';
@@ -190,5 +198,13 @@ export const EN: Record<keyof typeof IT, string> = {
 
   ...EN_PANEL,
   ...EN_MONSTERS,
+  ...EN_CHESTS,
+  ...EN_DECOR,
+  ...EN_FRAMES,
+  ...EN_HATS,
+  ...EN_LORE,
+  ...EN_PETS,
+  ...EN_SCENES,
+  ...EN_STRIKES,
   ...EN_THEMES,
 };

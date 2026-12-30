@@ -1,6 +1,13 @@
 /** Le illustrazioni dell'Emporio, per identificativo d'articolo. */
 
 import { type Art, art } from './art';
+import { SCENE_ITEM_ART } from './goods_scenes';
+import { STRIKE_ITEM_ART } from './goods_strikes';
+import { CHEST_ITEM_ART } from './goods_chests';
+import { FRAME_ITEM_ART } from './goods_frames';
+import { SOUND_ITEM_ART } from './goods_sounds';
+import { HAT_ITEM_ART } from './goods_hats';
+import { DECOR_ITEM_ART } from './goods_decor';
 import { ART_FORGE, ART_PARCHMENT } from './items_craft';
 import { ART_CRYPT, ART_GAMEBOY } from './items_themes';
 import { THEME_ART_B } from './items_themes_b';
@@ -32,19 +39,6 @@ export const ART_TOKEN: Art = art([
   // Borchie
   { d: 'M16.5 27.5L19 30L16.5 32.5L14 30ZM47.5 27.5L50 30L47.5 32.5L45 30ZM19 49L21.5 51.5L19 54L16.5 51.5ZM45 49L47.5 51.5L45 54L42.5 51.5Z', fill: 'bloodMid' },
   { d: 'M16.5 27.5L19 30H14ZM47.5 27.5L50 30H45ZM19 49L21.5 51.5H16.5ZM45 49L47.5 51.5H42.5Z', fill: 'bloodLight' },
-]);
-
-/**
- * La moneta vive a 14 pixel: tre masse e una tacca, niente incisioni.
- * I particolari a quella misura diventano sporco.
- */
-export const COIN_ART: Art = art([
-  { d: 'M22 2H42L56 13L62 25V39L56 51L42 62H22L8 51L2 39V25L8 13Z', fill: 'void' },
-  { d: 'M24 7H40L52 16L57 27V38L52 48L40 57H24L12 48L7 38V27L12 16Z', fill: 'goldMid' },
-  { d: 'M24 7H40L48 13L16 50L12 48L7 38V27L12 16Z', fill: 'goldLight' },
-  { d: 'M26 13H38L47 20L51 28V37L47 44L38 51H26L17 44L13 37V28L17 20Z', fill: 'gold' },
-  { d: 'M26 19H39V46H26Z', fill: 'goldDark' },
-  { d: 'M31 24H39V46H31Z', fill: 'goldLight' },
 ]);
 
 /** Il borsellino dell'insegna: gonfio, col laccio che non chiude piu' bene */
@@ -81,5 +75,12 @@ export const ITEM_ART: Readonly<Record<string, Art>> = {
   'theme:parchment': ART_PARCHMENT,
   ...THEME_ART_A,
   ...THEME_ART_B,
+  ...SCENE_ITEM_ART,
+  ...STRIKE_ITEM_ART,
+  ...CHEST_ITEM_ART,
+  ...FRAME_ITEM_ART,
+  ...SOUND_ITEM_ART,
+  ...HAT_ITEM_ART,
+  ...DECOR_ITEM_ART,
   token: ART_TOKEN,
 };

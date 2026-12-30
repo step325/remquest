@@ -37,6 +37,7 @@ import { freshWallet, normalizeWallet } from '../lib/wallet';
 import { companionMood } from '../lib/mood';
 import { themeClass } from '../lib/shop';
 import { AUTO_LANG, appLocale, resolveLang, translator } from '../lib/i18n/index';
+import { gearOf } from '../ui/gear';
 import { FALL_MS, useBossFall, useScene, useSounds } from '../ui/hud_hooks';
 import { HudView } from '../ui/hud_view';
 
@@ -64,7 +65,8 @@ function QueueHud() {
   const { live, strike } = useScene(fx);
   // Con maxHp a zero il boss non e' ancora stato misurato: non e' caduto
   const fallAt = useBossFall(boss.maxHp > 0 ? boss.remaining : null, live);
-  useSounds(fx, sound);
+  const gear = gearOf(wallet);
+  useSounds(fx, sound, gear.sound);
 
   return (
     <HudView
@@ -81,6 +83,7 @@ function QueueHud() {
       bossesToday={day.queueCleared}
       combo={fx.combo}
       companion={wallet.companion}
+      gear={gear}
       mood={companionMood(day)}
       strike={strike}
       // Il colpo dopo la caduta riporta la scena allo stato normale; quello che

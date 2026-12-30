@@ -6,11 +6,13 @@ import { Notifier } from '../../src/lib/notifier';
 /** Finestra finta: aprire un riquadro richiede un giro, come nell'app vera */
 function fintaFinestra() {
   const aperti = new Set<string>();
+  const chiamate: unknown[][] = [];
   let n = 0;
   const giro = () => new Promise((r) => setTimeout(r, 5));
   const plugin = {
     window: {
-      openFloatingWidget: async () => {
+      openFloatingWidget: async (...args: unknown[]) => {
+        chiamate.push(args);
         await giro();
         const id = `w${++n}`;
         aperti.add(id);
@@ -22,12 +24,23 @@ function fintaFinestra() {
       },
     },
   } as unknown as RNPlugin;
-  return { plugin, aperti, quanti: () => n };
+  return { plugin, aperti, chiamate, quanti: () => n };
 }
 
 const attesa = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 test('Notifier', async (t) => {
+  await t.test('rispondere alla card dopo non chiude l\'avviso', async () => {
+    // Senza l'ultimo argomento RemNote lo chiude al primo clic fuori, e nella
+    // coda il clic fuori e' la risposta: durava meno di mezzo secondo.
+    const f = fintaFinestra();
+    const notifier = new Notifier(f.plugin);
+    notifier.now();
+    await attesa(20);
+    assert.equal(f.chiamate[0][3], false);
+    await notifier.close();
+  });
+
   await t.test('due annunci ravvicinati lasciano un solo riquadro', async () => {
     // Livello e missione sulla stessa card: il primo riquadro perdeva il suo
     // identificativo e restava a schermo per sempre.

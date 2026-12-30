@@ -10,21 +10,31 @@
 
 import { MAX_STREAK_TOKENS } from './gamification';
 import type { StringKey } from './i18n/index';
+import { DECOR, GEAR, GEAR_KINDS, type GearKind, PETS, type Slot, type Spot } from './goods/index';
 import { type Rarity, THEME_RARITY } from './theme_catalog';
 import { themeClassById } from './themes';
 import { type Wallet, freshWallet } from './wallet';
 
 /**
  * Cosa fa un articolo quando lo compri.
- * `theme` e `companion` si possiedono e poi si indossano; `token` si consuma
- * subito e si puo' ricomprare.
+ * `token` si consuma subito e si puo' ricomprare; tutto il resto si possiede e
+ * poi si indossa, o si mette nel Rifugio (`decor`).
  */
-export type ItemKind = 'theme' | 'companion' | 'token';
+export type ItemKind = 'theme' | 'companion' | 'token' | 'decor' | GearKind;
 
 export interface Item {
   id: string;
   kind: ItemKind;
   price: number;
+  /** Solo per gli arredi: in che punto della stanza va */
+  spot?: Spot;
+}
+
+/** Il posto che l'articolo occupa; niente per quello che si consuma */
+export function slotOf({ kind, spot }: Pick<Item, 'kind' | 'spot'>): Slot | null {
+  if (kind === 'token') return null;
+  if (kind === 'decor') return spot ? `decor:${spot}` : null;
+  return kind;
 }
 
 /**
@@ -59,6 +69,7 @@ const COMPANION_RARITY: Record<string, Rarity> = {
   'pet:golem': 'rare',
   'pet:fire': 'rare',
   'pet:dragonling': 'epic',
+  ...PETS,
 };
 
 /**
@@ -67,22 +78,42 @@ const COMPANION_RARITY: Record<string, Rarity> = {
  */
 const TOKEN_PRICE = 350;
 
+/**
+ * Le cose piccole costano meno: sono quelle che si comprano la prima settimana.
+ * Un tema cambia tutto quello che si vede, un cappello no.
+ */
+const SMALL_PRICE: Record<Rarity, number> = { common: 40, rare: 70, epic: 110, legendary: 150 };
+const FULL_PRICE: ReadonlySet<ItemKind> = new Set<ItemKind>(['theme', 'companion']);
+
+const priceOf = (kind: ItemKind, rarity: Rarity): number =>
+  (FULL_PRICE.has(kind) ? PRICE_BY_RARITY : SMALL_PRICE)[rarity];
+
 /** Gli articoli di uno scaffale, dal piu' comune al piu' raro */
 function shelf(kind: ItemKind, rarities: Record<string, Rarity>): Item[] {
   return Object.entries(rarities)
-    .map(([id, rarity]) => ({ id, kind, price: PRICE_BY_RARITY[rarity] }))
+    .map(([id, rarity]) => ({ id, kind, price: priceOf(kind, rarity) }))
     .sort((a, b) => a.price - b.price);
 }
 
 export const CATALOG: readonly Item[] = [
   ...shelf('theme', THEME_RARITY),
   ...shelf('companion', COMPANION_RARITY),
+  ...GEAR_KINDS.flatMap((kind) => shelf(kind, GEAR[kind])),
+  ...Object.entries(DECOR)
+    .map(([id, { rarity, spot }]): Item => ({ id, kind: 'decor', spot, price: priceOf('decor', rarity) }))
+    .sort((a, b) => a.price - b.price),
   { id: 'token', kind: 'token', price: TOKEN_PRICE },
 ];
 
 /** Quanto e' raro un articolo; niente per il gettone, che si consuma e basta */
-export const itemRarity = (id: string): Rarity | null =>
-  ({ ...THEME_RARITY, ...COMPANION_RARITY } as Record<string, Rarity>)[id] ?? null;
+const RARITY_OF: Readonly<Record<string, Rarity>> = {
+  ...THEME_RARITY,
+  ...COMPANION_RARITY,
+  ...Object.assign({}, ...Object.values(GEAR)),
+  ...Object.fromEntries(Object.entries(DECOR).map(([id, { rarity }]) => [id, rarity])),
+};
+
+export const itemRarity = (id: string): Rarity | null => RARITY_OF[id] ?? null;
 
 export const itemById = (id: string): Item | undefined => CATALOG.find((i) => i.id === id);
 
@@ -123,17 +154,22 @@ export function buy(
   // Comprato e gia' indossato: costringere a un secondo clic per metterselo
   // sarebbe un passaggio in piu' senza nessuna decisione dentro.
   const owned = [...speso.owned, item.id];
-  const worn = item.kind === 'theme' ? { theme: item.id } : { companion: item.id };
-
-  return { wallet: { ...speso, owned, ...worn }, tokens: 0 };
+  return { wallet: wear({ ...speso, owned }, item), tokens: 0 };
 }
 
 /** Indossa qualcosa che si possiede gia'; l'identificativo vuoto torna al normale */
-export function wear(wallet: Wallet, kind: ItemKind, id: string): Wallet {
-  if (id !== '' && !wallet.owned.includes(id)) return wallet;
-  if (kind === 'theme') return { ...wallet, theme: id };
-  if (kind === 'companion') return { ...wallet, companion: id };
-  return wallet;
+export function wear(wallet: Wallet, item: Pick<Item, 'id' | 'kind' | 'spot'>): Wallet {
+  const slot = slotOf(item);
+  if (slot === null || (item.id !== '' && !wallet.owned.includes(item.id))) return wallet;
+  if (slot === 'theme' || slot === 'companion') return { ...wallet, [slot]: item.id };
+  const { [slot]: _tolto, ...altri } = wallet.worn;
+  return { ...wallet, worn: item.id === '' ? altri : { ...altri, [slot]: item.id } };
+}
+
+/** Cosa si indossa in quel posto; vuoto vuol dire com'era di serie */
+export function wornIn(wallet: Wallet, slot: Slot): string {
+  if (slot === 'theme' || slot === 'companion') return wallet[slot];
+  return wallet.worn[slot] ?? '';
 }
 
 export interface NextUnlock {
