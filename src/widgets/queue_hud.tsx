@@ -8,6 +8,7 @@
 
 import {
   renderWidget,
+  usePlugin,
   useLocalStorageState,
   useSyncedStorageState,
 } from '@remnote/plugin-sdk';
@@ -33,6 +34,7 @@ import {
   normalizeBossState,
 } from '../lib/storage';
 import { unlockAudio } from '../lib/audio';
+import { MUSIC_TOGGLE, say } from '../lib/panel_link';
 import { freshWallet, normalizeWallet } from '../lib/wallet';
 import { companionMood } from '../lib/mood';
 import { themeClass } from '../lib/shop';
@@ -45,6 +47,7 @@ import { HudView } from '../ui/hud_view';
 const KEY_SOUND = 'rq_sound';
 
 function QueueHud() {
+  const plugin = usePlugin();
   const [rawDay] = useSyncedStorageState<DayState>(KEY_DAY, freshDayState(''));
   const [rawDayStart] = useSyncedStorageState<number>(KEY_DAY_START, 0);
   const [rawStreak] = useSyncedStorageState<StreakState>(KEY_STREAK, freshStreakState());
@@ -97,6 +100,11 @@ function QueueHud() {
         unlockAudio();
         setSound(!sound);
       }}
+      onMusic={
+        wallet.owned.some((id) => id.startsWith('music:'))
+          ? () => void plugin.messaging.broadcast(say(MUSIC_TOGGLE, 'music'))
+          : undefined
+      }
     />
   );
 }

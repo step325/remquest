@@ -1,4 +1,4 @@
-import { declareIndexPlugin, type ReactRNPlugin, WidgetLocation } from '@remnote/plugin-sdk';
+import { AppEvents, declareIndexPlugin, type ReactRNPlugin, WidgetLocation } from '@remnote/plugin-sdk';
 import { type Engine, startEngine } from '../lib/engine';
 import { treeWithoutWidgetPanes } from '../lib/panes';
 import { refreshExams } from '../lib/read_exams';
@@ -6,7 +6,8 @@ import { runDiagnostics } from '../lib/diagnostics';
 import { playFxDemo } from '../lib/fx_demo';
 import { applyQueueFullscreen, registerFullscreenSetting } from '../lib/queue_fullscreen';
 import { KEY_BOSS, freshBossState } from '../lib/storage';
-import { type FloatingPanel, PANEL_SIZE, floatingPanel } from '../lib/floating_panel';
+import { type FloatingPanel, MUSIC_SIZE, PANEL_SIZE, floatingPanel } from '../lib/floating_panel';
+import { MUSIC_OPEN, MUSIC_TOGGLE, heard } from '../lib/panel_link';
 import { sidebarIconCss } from '../lib/sidebar_icon';
 import { artDataUrl } from '../ui/art/art';
 import { SIDEBAR_ART } from '../ui/art/icon';
@@ -23,6 +24,7 @@ const PLUGIN_NAME = 'Remquest';
 const WIDGET = 'panel';
 const HUD = 'queue_hud';
 const TOAST = 'toast';
+const MUSIC = 'music';
 
 /**
  * Altezza della striscia di gioco nella coda.
@@ -40,6 +42,7 @@ const HUD_HEIGHT = 148;
 
 let engine: Engine | undefined;
 let panel: FloatingPanel | undefined;
+let music: FloatingPanel | undefined;
 
 async function onActivate(plugin: ReactRNPlugin) {
   // Il conteggio degli XP vive qui, non nel widget: entrando nella coda a
@@ -71,6 +74,23 @@ async function onActivate(plugin: ReactRNPlugin) {
   // apre il motore al posto della notifica di sistema, che non e' stilabile.
   await plugin.app.registerWidget(TOAST, WidgetLocation.FloatingWidget, {
     dimensions: { height: 'auto', width: 300 },
+  });
+
+  // Il lettore e' un riquadro suo perche' deve sopravvivere al pannello: il
+  // suono muore con l'iframe che lo produce.
+  const lettore = floatingPanel(plugin, MUSIC);
+  music = lettore;
+  await plugin.app.registerWidget(MUSIC, WidgetLocation.FloatingWidget, { dimensions: MUSIC_SIZE });
+  plugin.event.addListener(AppEvents.MessageBroadcast, undefined, (payload: unknown) => {
+    const kind = heard(payload);
+    if (kind === MUSIC_OPEN) void lettore.open();
+    if (kind === MUSIC_TOGGLE) void lettore.toggle();
+  });
+  await plugin.app.registerCommand({
+    id: 'remquest-music',
+    name: `${PLUGIN_NAME}: music player`,
+    description: 'Opens or closes the music player',
+    action: () => void lettore.toggle(),
   });
 
   // Lo stesso bottone apre e chiude: un pannello che si apre e basta obbliga a
@@ -186,6 +206,8 @@ async function onDeactivate() {
   engine = undefined;
   panel?.stop();
   panel = undefined;
+  music?.stop();
+  music = undefined;
 }
 
 declareIndexPlugin(onActivate, onDeactivate);

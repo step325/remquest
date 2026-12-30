@@ -14,12 +14,15 @@
 
 ### Much more to collect
 
-- **The shop goes from 13 things to 119**, in four departments, each with a real
+- **The shop goes from 13 things to 143**, in five departments, each with a real
   preview before you pay. New shelves: 12 battlefields, 8 attack styles, 6 boss
   chests, 8 crest frames, 4 sound sets, 16 accessories for your companion and 24
   pieces of furniture. Companions go from 8 to 16.
 - **The Refuge**, a new tab: the room your companion lives in. Furnish it and
   hang your trophies; the light follows the hour. Nothing in it decays.
+- **Study music**: 24 looping tracks (lo-fi, medieval lo-fi, flutes, nature) and
+  a small player that stays open while you review. Composed and played by the
+  plugin itself, so nothing is downloaded.
 - **Golden monsters**: about one day in forty the boss is golden and pays 20
   extra coins.
 - **Six seasonal bosses**, each in its own weeks, back every year.

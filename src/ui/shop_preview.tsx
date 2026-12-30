@@ -9,6 +9,7 @@ import { themeClassById } from '../lib/themes';
 import { ArtSprite } from './art/art_sprite';
 import { chestArt } from './art/goods_chests';
 import { Companion } from './hud';
+import { MusicPreview } from './shop_listen';
 import { ItemArt, type ShopProps, ThemeWindow } from './shop_parts';
 import type { Preview } from './shop_preview_kind';
 import { CrestPreview, SoundPreview } from './shop_preview_parts';
@@ -55,6 +56,9 @@ export function ItemPreview({ item, worn, shop }: Preview) {
       return <CrestPreview id={item.id} t={shop.t} />;
     case 'sound':
       return <SoundPreview item={item} t={shop.t} />;
+    case 'music':
+      // Una chiave per brano: passando a un altro, quello di prima si ferma
+      return <MusicPreview key={item.id} item={item} t={shop.t} />;
     case 'decor':
       return <RoomPreview item={item} shop={shop} />;
     case 'theme':

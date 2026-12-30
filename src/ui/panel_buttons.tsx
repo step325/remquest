@@ -1,5 +1,5 @@
 import { usePlugin } from '@remnote/plugin-sdk';
-import { PANEL_CLOSE, say } from '../lib/panel_link';
+import { type Box, PANEL_CLOSE, say } from '../lib/panel_link';
 import type { Translate } from '../lib/i18n/index';
 
 /**
@@ -17,15 +17,16 @@ import type { Translate } from '../lib/i18n/index';
  * fluttuante ce l'ha chi lo ha aperto, cioe' il motore. Da qui parte solo la
  * richiesta.
  */
-export function CloseButton({ t }: { t: Translate }) {
+export function CloseButton({ t, box = 'panel' }: { t: Translate; box?: Box }) {
   const plugin = usePlugin();
+  const label = t(box === 'music' ? 'music.close' : 'panel.close');
   return (
     <button
       className="rq-close"
       type="button"
-      title={t('panel.close')}
-      aria-label={t('panel.close')}
-      onClick={() => void plugin.messaging.broadcast(say(PANEL_CLOSE))}
+      title={label}
+      aria-label={label}
+      onClick={() => void plugin.messaging.broadcast(say(PANEL_CLOSE, box))}
     >
       {/* Disegnata e non scritta: la × del font a pixel sta fuori centro */}
       <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false">

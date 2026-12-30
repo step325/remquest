@@ -42,6 +42,8 @@ export interface HudViewProps {
   live: readonly FxEvent[];
   sound: boolean;
   onToggleSound: () => void;
+  /** Apre il lettore; assente finche' non si ha un brano da metterci */
+  onMusic?: () => void;
 }
 
 function SoundButton({ t, sound, onToggleSound }: Pick<HudViewProps, 't' | 'sound' | 'onToggleSound'>) {
@@ -55,6 +57,23 @@ function SoundButton({ t, sound, onToggleSound }: Pick<HudViewProps, 't' | 'soun
       onClick={onToggleSound}
     >
       <ArtSprite art={sound ? SPEAKER_ON_ART : SPEAKER_OFF_ART} size={18} />
+    </button>
+  );
+}
+
+function MusicButton({ t, onMusic }: Pick<HudViewProps, 't' | 'onMusic'>) {
+  if (!onMusic) return null;
+  return (
+    <button
+      className="rq-hud-sound rq-hud-music"
+      type="button"
+      title={t('music.open')}
+      aria-label={t('music.open')}
+      onClick={onMusic}
+    >
+      <svg viewBox="0 0 12 12" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M4 1h7v8H8V7h1V4H6v6H3V8h1z" />
+      </svg>
     </button>
   );
 }
@@ -147,6 +166,7 @@ export function HudView(props: HudViewProps) {
           )}
         </div>
       </div>
+      <MusicButton t={t} onMusic={props.onMusic} />
       <SoundButton t={t} sound={props.sound} onToggleSound={props.onToggleSound} />
     </div>
   );

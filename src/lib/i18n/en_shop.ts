@@ -64,10 +64,10 @@ export const EN_SHOP: Record<keyof typeof IT_SHOP, string> = {
 
   // Departments, filter and previews
   'shop.dept.aria': 'Shop departments',
-  'shop.dept.compagno': 'Companion',
-  'shop.dept.battaglia': 'Battle',
-  'shop.dept.aspetto': 'Looks',
-  'shop.dept.rifugio': 'Refuge',
+  'shop.dept.compagno': 'Pets',
+  'shop.dept.battaglia': 'Fight',
+  'shop.dept.aspetto': 'Style',
+  'shop.dept.rifugio': 'Room',
   'shop.dept.compagnoNote': 'Who walks with you, and what they wear.',
   'shop.dept.battagliaNote': 'Where you fight, and how.',
   'shop.dept.aspettoNote': 'Colours, frames and sounds.',

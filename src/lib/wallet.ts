@@ -16,13 +16,9 @@
  * Il ritmo del negozio.
  *
  * Una giornata perfetta paga trentacinque monete: tre missioni, il premio del
- * gruppo, la meta' del boss e il boss abbattuto. Il pezzo piu' economico ne
- * costa 250, quindi il primo acquisto arriva dopo una settimana buona e il
- * catalogo intero dopo circa un anno.
- *
- * E' lento di proposito. Poter comprare il secondo giorno svuoterebbe il
- * negozio prima che il ripasso diventi un'abitudine, e l'abitudine e' il
- * punto: un premio raggiunto in due sere non fa tornare nessuno la terza.
+ * gruppo, la meta' del boss e il boss abbattuto. Le cose piccole partono da 50,
+ * temi e compagni da 150: qualcosa arriva gia' il secondo o terzo giorno, i
+ * pezzi grandi chiedono da una a due settimane, tutto il catalogo piu' di un anno.
  *
  * I prezzi stanno in src/lib/shop.ts, per rarita'. I numeri stanno in scala fra
  * loro e un test li tiene fermi: alzarne uno accorcia tutto il gioco, e va fatto

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   PANEL_CLOSE,
   PANEL_MOVE,
+  boxOf,
   heard,
   moveOf,
   say,
@@ -13,7 +14,7 @@ test('say', async (t) => {
   await t.test('impacchetta il messaggio sotto una chiave nostra', () => {
     // Il canale e' condiviso da tutto il plugin: senza un contenitore
     // riconoscibile non si distinguerebbe un nostro messaggio da un altro.
-    assert.deepEqual(say(PANEL_CLOSE), { rq: PANEL_CLOSE });
+    assert.deepEqual(say(PANEL_CLOSE), { rq: PANEL_CLOSE, box: 'panel' });
   });
 });
 
@@ -36,6 +37,13 @@ test('heard', async (t) => {
       assert.equal(heard(roba), null);
     }
   });
+});
+
+test('boxOf', () => {
+  // Chiudere il lettore non deve chiudere anche il pannello
+  assert.equal(boxOf(say(PANEL_CLOSE, 'music')), 'music');
+  assert.equal(boxOf({ message: sayMove(1, 2, 'music') }), 'music');
+  assert.equal(boxOf(say(PANEL_CLOSE)), 'panel');
 });
 
 test('moveOf', async (t) => {

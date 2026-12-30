@@ -11,12 +11,21 @@
 export const PANEL_CLOSE = 'rq.panel-close';
 /** Il pannello e' stato trascinato di tanto: solo lo spostamento, non la posizione */
 export const PANEL_MOVE = 'rq.panel-move';
-export type LinkMessage = typeof PANEL_CLOSE | typeof PANEL_MOVE;
+/** Apre il lettore, o lo lascia aperto se c'e' gia' */
+export const MUSIC_OPEN = 'rq.music-open';
+/** Lo apre o lo chiude: e' il pulsante nella striscia della coda */
+export const MUSIC_TOGGLE = 'rq.music-toggle';
+/** «Adesso suono io»: chi lo sente dall'altro riquadro si ferma */
+export const MUSIC_HUSH = 'rq.music-hush';
 
-const KINDS: readonly LinkMessage[] = [PANEL_CLOSE, PANEL_MOVE];
+const KINDS = [PANEL_CLOSE, PANEL_MOVE, MUSIC_OPEN, MUSIC_TOGGLE, MUSIC_HUSH] as const;
+export type LinkMessage = (typeof KINDS)[number];
+
+/** Quale dei due riquadri sta parlando */
+export type Box = 'panel' | 'music';
 
 /** Il messaggio pronto da spedire */
-export const say = (kind: LinkMessage) => ({ rq: kind });
+export const say = (kind: LinkMessage, box: Box = 'panel') => ({ rq: kind, box });
 
 /**
  * Il trascinamento, come spostamento e non come posizione.
@@ -25,7 +34,7 @@ export const say = (kind: LinkMessage) => ({ rq: kind });
  * trova — dentro il suo iframe le coordinate ripartono da zero — e sa soltanto
  * di quanto si e' mosso il mouse.
  */
-export const sayMove = (dx: number, dy: number) => ({ rq: PANEL_MOVE, dx, dy });
+export const sayMove = (dx: number, dy: number, box: Box = 'panel') => ({ rq: PANEL_MOVE, box, dx, dy });
 
 /**
  * Il corpo del messaggio, se e' uno dei nostri.
@@ -53,6 +62,9 @@ function withKind(value: unknown): Record<string, unknown> | null {
 export function heard(payload: unknown): LinkMessage | null {
   return (bodyOf(payload)?.rq as LinkMessage | undefined) ?? null;
 }
+
+/** Di quale riquadro si parla; chi non lo dice e' il pannello */
+export const boxOf = (payload: unknown): Box => (bodyOf(payload)?.box === 'music' ? 'music' : 'panel');
 
 /**
  * Lo spostamento dentro un messaggio di trascinamento.

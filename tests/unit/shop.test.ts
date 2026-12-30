@@ -77,7 +77,7 @@ test('CATALOG', async (t) => {
     // gonfiare i numeri toglierebbe peso a ogni card invece di aggiungerne.
     const kinds = new Set(CATALOG.map((i) => i.kind));
     const aspetto = [
-      'theme', 'companion', 'scene', 'strike', 'chest', 'frame', 'sound', 'hat', 'decor',
+      'theme', 'companion', 'scene', 'strike', 'chest', 'frame', 'sound', 'hat', 'decor', 'music',
     ];
     for (const kind of kinds) {
       assert.ok(
@@ -322,7 +322,7 @@ test('il ritmo del negozio', async (t) => {
     // deve finire prima dell'anno ne' sembrare senza fondo.
     const tutto = CATALOG.filter((i) => i.kind !== 'token').reduce((n, i) => n + i.price, 0);
     const mesi = tutto / MONETE_REGOLARE / GIORNI_AL_MESE;
-    assert.ok(mesi >= 12 && mesi <= 20, `tutto il catalogo costa ${mesi.toFixed(1)} mesi`);
+    assert.ok(mesi >= 12 && mesi <= 24, `tutto il catalogo costa ${mesi.toFixed(1)} mesi`);
   });
 
   await t.test('abbattere il boss non vale meno di una missione', () => {

@@ -95,6 +95,14 @@
   border-left: 7px solid var(--px-ink);
 }
 
+/* Sta suonando: il quadrato di «ferma» */
+.rq-try.is-on::before {
+  width: 7px;
+  height: 7px;
+  border: none;
+  background: var(--px-ink);
+}
+
 .rq-try:active {
   transform: translateY(var(--px-unit));
 }

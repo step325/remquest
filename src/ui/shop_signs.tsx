@@ -4,9 +4,10 @@ import type { Translate } from '../lib/i18n/index';
 import { ArtSprite } from './art/art_sprite';
 import { SIGNS_A } from './art/shop_signs_a';
 import { SIGNS_B } from './art/shop_signs_b';
+import { SIGNS_C } from './art/shop_signs_c';
 import { DEPARTMENTS, type DepartmentId, shelvesOf } from './shop_departments';
 
-const SIGN_ART = { ...SIGNS_A, ...SIGNS_B };
+const SIGN_ART = { ...SIGNS_A, ...SIGNS_B, ...SIGNS_C };
 
 /** Un reparto senza merce non ha insegna: aprirlo su niente sembra un guasto */
 const OPEN = DEPARTMENTS.filter((d) => shelvesOf(d.id).length > 0);

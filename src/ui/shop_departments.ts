@@ -1,7 +1,7 @@
 /**
  * I reparti dell'Emporio: quali scaffali si vedono insieme.
  *
- * Centoquindici articoli in una pagina sola sarebbero tremila pixel da scorrere.
+ * Centoquaranta articoli in una pagina sola sarebbero tremila pixel da scorrere.
  * Divisi per «a cosa serve», ogni reparto sta in un paio di schermate.
  */
 
@@ -14,6 +14,7 @@ export const DEPARTMENTS = [
   { id: 'battaglia', kinds: ['scene', 'strike', 'chest'] },
   { id: 'aspetto', kinds: ['theme', 'frame', 'sound'] },
   { id: 'rifugio', kinds: ['decor'] },
+  { id: 'musica', kinds: ['music'] },
 ] as const satisfies readonly { id: string; kinds: readonly ItemKind[] }[];
 
 export type DepartmentId = (typeof DEPARTMENTS)[number]['id'];

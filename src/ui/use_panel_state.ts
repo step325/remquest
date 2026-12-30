@@ -1,6 +1,6 @@
 /** Tutto quello che il pannello legge e scrive: le schede ricevono solo dati. */
 
-import { useLocalStorageState, useSyncedStorageState } from '@remnote/plugin-sdk';
+import { useLocalStorageState, usePlugin, useSyncedStorageState } from '@remnote/plugin-sdk';
 import { collectionProgress, freshCollection, normalizeCollection } from '../lib/collection';
 import { normalizeDayStart } from '../lib/dates';
 import { freshTotals, normalizeTotals } from '../lib/feats';
@@ -15,6 +15,7 @@ import {
 import { freshHistory, normalizeHistory } from '../lib/history';
 import { AUTO_LANG, appLocale, resolveLang } from '../lib/i18n/index';
 import { type Item, buy, wear } from '../lib/shop';
+import { MUSIC_OPEN, say } from '../lib/panel_link';
 import { liveDay, normalizeStreakState } from '../lib/state';
 import {
   KEY_BOSS,
@@ -40,6 +41,7 @@ import { freshTrophies, normalizeTrophies } from '../lib/trophies';
 import { type TabId, validTab } from './tabs';
 
 export function usePanelState() {
+  const plugin = usePlugin();
   const [rawDay, setDay] = useSyncedStorageState<DayState>(KEY_DAY, freshDayState(''));
   const [rawDayStart, setDayStart] = useSyncedStorageState<number>(KEY_DAY_START, 0);
   const [rawStreak, setStreak] = useSyncedStorageState<StreakState>(KEY_STREAK, freshStreakState());
@@ -63,11 +65,17 @@ export function usePanelState() {
   const collection = normalizeCollection(rawCollection);
   const wallet = normalizeWallet(rawWallet);
 
+  /** Un brano scelto senza lettore non suona: il riquadro si apre da solo */
+  const openPlayer = (id: string) => {
+    if (id.startsWith('music:')) void plugin.messaging.broadcast(say(MUSIC_OPEN, 'music'));
+  };
+
   /** Compra e, se l'articolo e' un gettone, lo consegna alla serie */
   const onBuy = (id: string) => {
     const esito = buy(wallet, id, streak.tokens);
     if ('refused' in esito) return; // il pulsante e' gia' disabilitato
     setWallet(esito.wallet);
+    openPlayer(id);
     if (esito.tokens > 0) {
       setStreak({
         ...streak,
@@ -120,7 +128,10 @@ export function usePanelState() {
     chosenLang: rawLang,
     setLang,
     onBuy,
-    onWear: (item: Item) => setWallet(wear(wallet, item)),
+    onWear: (item: Item) => {
+      setWallet(wear(wallet, item));
+      openPlayer(item.id);
+    },
     onReset,
   };
 }

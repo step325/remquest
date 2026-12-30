@@ -62,10 +62,10 @@ export const IT_SHOP = {
 
   // Reparti, filtro e anteprime
   'shop.dept.aria': 'Reparti dell\'Emporio',
-  'shop.dept.compagno': 'Compagno',
-  'shop.dept.battaglia': 'Battaglia',
-  'shop.dept.aspetto': 'Aspetto',
-  'shop.dept.rifugio': 'Rifugio',
+  'shop.dept.compagno': 'Amici',
+  'shop.dept.battaglia': 'Lotta',
+  'shop.dept.aspetto': 'Stile',
+  'shop.dept.rifugio': 'Casa',
   'shop.dept.compagnoNote': 'Chi ti accompagna, e cosa si mette.',
   'shop.dept.battagliaNote': 'Dove si combatte, e come.',
   'shop.dept.aspettoNote': 'Colori, cornici e suoni.',

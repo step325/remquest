@@ -1,6 +1,6 @@
 import { type PointerEvent as ReactPointerEvent, useRef } from 'react';
 import { usePlugin } from '@remnote/plugin-sdk';
-import { sayMove } from '../lib/panel_link';
+import { type Box, sayMove } from '../lib/panel_link';
 import type { Translate } from '../lib/i18n/index';
 
 /**
@@ -19,7 +19,7 @@ import type { Translate } from '../lib/i18n/index';
  * funziona da dentro un iframe: il puntatore resta sopra questa striscia per
  * tutto il tempo, quindi gli eventi continuano ad arrivare qui.
  */
-export function PanelGrip({ t }: { t: Translate }) {
+export function PanelGrip({ t, box = 'panel' }: { t: Translate; box?: Box }) {
   const plugin = usePlugin();
   /** Ultima posizione nota del mouse, o null se non si sta trascinando */
   const last = useRef<{ x: number; y: number } | null>(null);
@@ -38,7 +38,7 @@ export function PanelGrip({ t }: { t: Translate }) {
     frame.current = null;
     const { dx, dy } = pending.current;
     pending.current = { dx: 0, dy: 0 };
-    if (dx !== 0 || dy !== 0) void plugin.messaging.broadcast(sayMove(dx, dy));
+    if (dx !== 0 || dy !== 0) void plugin.messaging.broadcast(sayMove(dx, dy, box));
   };
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -72,7 +72,7 @@ export function PanelGrip({ t }: { t: Translate }) {
   return (
     <div
       className="rq-grip"
-      title={t('panel.drag')}
+      title={t(box === 'music' ? 'music.drag' : 'panel.drag')}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -81,7 +81,7 @@ export function PanelGrip({ t }: { t: Translate }) {
       // chiuso qui, altrimenti resterebbe attaccato al mouse.
       onLostPointerCapture={onPointerUp}
     >
-      <span className="rq-grip-name">Remquest</span>
+      <span className="rq-grip-name">{box === 'music' ? t('music.name') : 'Remquest'}</span>
     </div>
   );
 }

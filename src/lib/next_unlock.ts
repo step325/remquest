@@ -18,7 +18,7 @@ export interface NextUnlock {
 
 /** A pari diritto, prima quello che si vede di piu' mentre si studia */
 const BY_IMPACT: readonly ItemKind[] = [
-  'companion', 'theme', 'scene', 'strike', 'frame', 'chest', 'decor', 'hat', 'sound',
+  'companion', 'theme', 'scene', 'strike', 'frame', 'chest', 'decor', 'music', 'hat', 'sound',
 ];
 
 /** Cambiano tutto quello che si vede, e costano di conseguenza */

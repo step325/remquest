@@ -19,6 +19,7 @@ import { EN_PETS } from './en_pets';
 import { EN_SCENES } from './en_scenes';
 import { EN_STRIKES } from './en_strikes';
 import { EN_MONSTERS } from './en_monsters';
+import { EN_MUSIC } from './en_music';
 import { EN_PANEL } from './en_panel';
 import { EN_SHOP } from './en_shop';
 import { EN_THEMES } from './en_themes';
@@ -205,6 +206,7 @@ export const EN: Record<keyof typeof IT, string> = {
   ...EN_FRAMES,
   ...EN_HATS,
   ...EN_LORE,
+  ...EN_MUSIC,
   ...EN_PETS,
   ...EN_SCENES,
   ...EN_STRIKES,

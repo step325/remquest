@@ -36,10 +36,15 @@ the wall, the light follows the clock. It never asks for anything.
 
 📅 **Exam countdown.** Decks with an exam date show the days left.
 
-🎨 **Shop.** 118 things to collect in four rarities: screen themes, companions,
-battlefields, attack styles, chests, crest frames, sound sets, accessories and
-furniture. Plus streak tokens, never stat boosts. A perfect day pays 35 coins;
+🎨 **Shop.** 142 things to collect in four rarities: screen themes, companions,
+battlefields, attack styles, chests, crest frames, sound sets, accessories,
+furniture and music. Plus streak tokens, never stat boosts. A perfect day pays 35 coins;
 small things cost 50 to 140, themes and companions 150 to 350.
+
+🎵 **Study music.** 24 tracks that loop without a seam: lo-fi, medieval lo-fi,
+flutes and nature. No lyrics, no files to download: the plugin plays them itself.
+Listen before you buy, then keep the small player open while you study.
+[What the research does and does not say](docs/music.md).
 
 🌍 **Italian and English**, following RemNote's language unless you pick one.
 

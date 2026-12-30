@@ -5,6 +5,10 @@ import { SCENE_ITEM_ART } from './goods_scenes';
 import { STRIKE_ITEM_ART } from './goods_strikes';
 import { CHEST_ITEM_ART } from './goods_chests';
 import { FRAME_ITEM_ART } from './goods_frames';
+import { MUSIC_FLUTE_ART } from './goods_music_flute';
+import { MUSIC_LOFI_ART } from './goods_music_lofi';
+import { MUSIC_MEDIEVAL_ART } from './goods_music_medieval';
+import { MUSIC_NATURE_ART } from './goods_music_nature';
 import { SOUND_ITEM_ART } from './goods_sounds';
 import { HAT_ITEM_ART } from './goods_hats';
 import { DECOR_ITEM_ART } from './goods_decor';
@@ -80,6 +84,10 @@ export const ITEM_ART: Readonly<Record<string, Art>> = {
   ...CHEST_ITEM_ART,
   ...FRAME_ITEM_ART,
   ...SOUND_ITEM_ART,
+  ...MUSIC_LOFI_ART,
+  ...MUSIC_MEDIEVAL_ART,
+  ...MUSIC_FLUTE_ART,
+  ...MUSIC_NATURE_ART,
   ...HAT_ITEM_ART,
   ...DECOR_ITEM_ART,
   token: ART_TOKEN,

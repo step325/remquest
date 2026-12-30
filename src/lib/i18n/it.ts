@@ -19,6 +19,7 @@ import { IT_PETS } from './it_pets';
 import { IT_SCENES } from './it_scenes';
 import { IT_STRIKES } from './it_strikes';
 import { IT_MONSTERS } from './it_monsters';
+import { IT_MUSIC } from './it_music';
 import { IT_PANEL } from './it_panel';
 import { IT_SHOP } from './it_shop';
 import { IT_THEMES } from './it_themes';
@@ -204,6 +205,7 @@ export const IT = {
   ...IT_FRAMES,
   ...IT_HATS,
   ...IT_LORE,
+  ...IT_MUSIC,
   ...IT_PETS,
   ...IT_SCENES,
   ...IT_STRIKES,

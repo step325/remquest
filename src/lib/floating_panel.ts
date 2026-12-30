@@ -17,7 +17,7 @@
  */
 
 import { AppEvents, type RNPlugin } from '@remnote/plugin-sdk';
-import { PANEL_CLOSE, PANEL_MOVE, heard, moveOf } from './panel_link';
+import { type Box, PANEL_CLOSE, PANEL_MOVE, boxOf, heard, moveOf } from './panel_link';
 import {
   type Position,
   type Size,
@@ -25,7 +25,7 @@ import {
   movedBy,
   normalizePosition,
 } from './panel_position';
-import { KEY_PANEL_POS } from './storage';
+import { KEY_MUSIC_POS, KEY_PANEL_POS } from './storage';
 
 /**
  * Misura del riquadro.
@@ -43,8 +43,22 @@ import { KEY_PANEL_POS } from './storage';
  */
 export const PANEL_SIZE: Size = { width: 380, height: 600 };
 
-/** Dove si apre la prima volta: sotto la barra in alto, appoggiato a destra */
-const HOME: Position = { top: 64, right: 20 };
+/** Il lettore: una targhetta che sta aperta mentre si studia */
+export const MUSIC_SIZE: Size = { width: 300, height: 104 };
+
+interface Spec {
+  size: Size;
+  /** Dove si apre la prima volta */
+  home: Position;
+  /** Dove si ricorda la posizione */
+  key: string;
+}
+
+/** Il pannello in alto a destra; il lettore piu' in basso, fuori dalla carta e dalla striscia */
+const SPECS: Readonly<Record<Box, Spec>> = {
+  panel: { size: PANEL_SIZE, home: { top: 64, right: 20 }, key: KEY_PANEL_POS },
+  music: { size: MUSIC_SIZE, home: { top: 560, right: 20 }, key: KEY_MUSIC_POS },
+};
 
 /**
  * Quanto si aspetta la fine del trascinamento prima di salvare.
@@ -74,6 +88,8 @@ function screenArea(): Size {
 }
 
 export interface FloatingPanel {
+  /** Lo apre, se non lo e' gia' */
+  open: () => Promise<void>;
   /** Lo apre se e' chiuso, lo chiude se e' aperto */
   toggle: () => Promise<void>;
   /** Lo rimette dove si apre di suo, e dimentica dove era stato trascinato */
@@ -82,11 +98,13 @@ export interface FloatingPanel {
   stop: () => void;
 }
 
-export function floatingPanel(plugin: RNPlugin, widget: string): FloatingPanel {
+/** `box` e' anche il nome del widget registrato */
+export function floatingPanel(plugin: RNPlugin, box: Box): FloatingPanel {
+  const { size, home: start, key } = SPECS[box];
   /** Identificativo del riquadro aperto, l'unica cosa che serve per governarlo */
   let openId: string | null = null;
   /** Dove sta adesso: la tiene qui perche' il pannello non sa dove si trova */
-  let position: Position = HOME;
+  let position: Position = start;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
   const close = async () => {
@@ -112,11 +130,10 @@ export function floatingPanel(plugin: RNPlugin, widget: string): FloatingPanel {
     }
   };
 
-  const toggle = async () => {
-    if (await isOpen()) {
-      await close();
-      return;
-    }
+  const toggle = async () => ((await isOpen()) ? close() : open());
+
+  const open = async () => {
+    if (await isOpen()) return;
     openId = null;
     // Si riapre dove l'utente l'aveva lasciato: averlo spostato una volta e
     // ritrovarlo nell'angolo al riavvio sarebbe come non averlo spostato.
@@ -124,14 +141,14 @@ export function floatingPanel(plugin: RNPlugin, widget: string): FloatingPanel {
     // posizione salvata da una versione con regole piu' larghe, non deve
     // riportare il pannello fuori dai bordi.
     position = clampPosition(
-      normalizePosition(await plugin.storage.getLocal(KEY_PANEL_POS)) ?? HOME,
+      normalizePosition(await plugin.storage.getLocal(key)) ?? start,
       screenArea(),
-      PANEL_SIZE
+      size
     );
     try {
       // `closeWhenClickOutside` a false: e' un pannello da tenere aperto mentre
       // si lavora, e uno che sparisce al primo clic sugli appunti non lo e'.
-      openId = await plugin.window.openFloatingWidget(widget, position, undefined, false);
+      openId = await plugin.window.openFloatingWidget(box, position, undefined, false);
     } catch {
       // Il riquadro non si e' aperto: si riprova al prossimo clic, non c'e'
       // niente da riparare e niente da annunciare.
@@ -147,7 +164,7 @@ export function floatingPanel(plugin: RNPlugin, widget: string): FloatingPanel {
    */
   const moveBy = (delta: { dx: unknown; dy: unknown }) => {
     if (openId === null) return;
-    const next = movedBy(position, delta.dx, delta.dy, screenArea(), PANEL_SIZE);
+    const next = movedBy(position, delta.dx, delta.dy, screenArea(), size);
     if (next.top === position.top && next.right === position.right) return;
     void moveTo(next);
   };
@@ -161,7 +178,7 @@ export function floatingPanel(plugin: RNPlugin, widget: string): FloatingPanel {
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       saveTimer = undefined;
-      void plugin.storage.setLocal(KEY_PANEL_POS, position);
+      void plugin.storage.setLocal(key, position);
     }, SAVE_AFTER_MS);
   };
 
@@ -174,7 +191,7 @@ export function floatingPanel(plugin: RNPlugin, widget: string): FloatingPanel {
    * l'unico modo di riaverlo.
    */
   const home = async () => {
-    await moveTo(clampPosition(HOME, screenArea(), PANEL_SIZE));
+    await moveTo(clampPosition(start, screenArea(), size));
   };
 
   /**
@@ -182,6 +199,7 @@ export function floatingPanel(plugin: RNPlugin, widget: string): FloatingPanel {
    * l'identificativo del riquadro ce l'ha soltanto chi lo ha aperto.
    */
   const onMessage = (payload: unknown) => {
+    if (boxOf(payload) !== box) return;
     const kind = heard(payload);
     if (kind === PANEL_CLOSE) return void close();
     if (kind !== PANEL_MOVE) return;
@@ -192,6 +210,7 @@ export function floatingPanel(plugin: RNPlugin, widget: string): FloatingPanel {
   plugin.event.addListener(AppEvents.MessageBroadcast, undefined, onMessage);
 
   return {
+    open,
     toggle,
     home,
     stop: () => {

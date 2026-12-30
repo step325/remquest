@@ -1,0 +1,109 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { MUSIC } from '../../src/lib/goods/music';
+import { AIRS } from '../../src/lib/music/air';
+import { RATE, filter, loudness, room, run } from '../../src/lib/music/dsp';
+import { TRACKS } from '../../src/lib/music/index';
+import { clashes } from '../../src/lib/music/melody';
+import { TARGET_LUFS, render } from '../../src/lib/music/render';
+import { BARS, chordsOf, score, stepsOf } from '../../src/lib/music/score';
+import { dice, hertz, parseChord, scaleOf, voicing } from '../../src/lib/music/theory';
+import type { AirId } from '../../src/lib/music/types';
+import { VOICES } from '../../src/lib/music/voices';
+
+const brani = Object.entries(TRACKS);
+
+test('gli accordi e le voci', async (t) => {
+  await t.test('un accordo sconosciuto si vede subito, non suona sbagliato', () => {
+    assert.throws(() => parseChord('Cboh'));
+    assert.throws(() => scaleOf('Hm'));
+  });
+
+  await t.test('fra due accordi la mano si muove poco', () => {
+    const prima = voicing(parseChord('Dm9'));
+    const dopo = voicing(parseChord('G13'), prima);
+    for (const nota of dopo) assert.ok(Math.min(...prima.map((p) => Math.abs(p - nota))) <= 4);
+  });
+
+  await t.test('il la e\' dove deve stare, anche a 432', () => {
+    assert.equal(hertz(69), 440);
+    assert.equal(hertz(69, 432), 432);
+  });
+});
+
+test('i brani', async (t) => {
+  await t.test('sono almeno venti, e ognuno e\' in vendita', () => {
+    assert.ok(brani.length >= 20);
+    assert.deepEqual(Object.keys(TRACKS).sort(), Object.keys(MUSIC).sort());
+  });
+
+  await t.test('durano fra ottanta secondi e due minuti e mezzo', () => {
+    // Piu' corti si riconosce il giro, piu' lunghi pesano troppo in memoria
+    for (const [id, track] of brani) {
+      const secondi = (BARS * stepsOf(track) * 60) / track.bpm / 4;
+      assert.ok(secondi >= 80 && secondi <= 150, `${id}: ${secondi}`);
+    }
+  });
+
+  await t.test('la melodia non stride mai con l\'accordo che ha sotto', () => {
+    for (const [id, track] of brani) {
+      const accordi = chordsOf(track);
+      for (const hit of score(id, track).filter((h) => h.part === 'lead')) {
+        const battuta = Math.floor(Math.round(hit.at - 0.3) / stepsOf(track)) % BARS;
+        assert.ok(!clashes(hit.midi, accordi[Math.max(0, battuta)]), `${id}: nota ${hit.midi} alla battuta ${battuta}`);
+      }
+    }
+  });
+
+  await t.test('lo spartito e\' sempre lo stesso', () => {
+    const [id, track] = brani[0];
+    assert.deepEqual(score(id, track), score(id, track));
+  });
+});
+
+/** Quanto salta il segnale nel punto in cui il giro ricomincia, rispetto al solito */
+function salto(data: Float32Array): number {
+  let solito = 0;
+  for (let i = 1; i < data.length; i++) solito = Math.max(solito, Math.abs(data[i] - data[i - 1]));
+  return Math.abs(data[0] - data[data.length - 1]) / solito;
+}
+
+test('l\'anello', async (t) => {
+  const lento = Float32Array.from({ length: RATE * 3 }, (_, i) => Math.sin((2 * Math.PI * 7 * i) / (RATE * 3)));
+
+  await t.test('un filtro non lascia lo stacco dove il giro ricomincia', () => {
+    assert.ok(salto(run(Float32Array.from(lento), filter('low', 300))) <= 1.01);
+  });
+
+  await t.test('l\'eco della fine rientra dall\'inizio', () => {
+    const colpo = new Float32Array(RATE * 3);
+    colpo[colpo.length - 100] = 1;
+    const [sinistra] = room(colpo, 1.5);
+    assert.ok(sinistra.slice(0, RATE / 2).some((x) => Math.abs(x) > 0.01));
+  });
+
+  await t.test('nessun rumore d\'ambiente ha uno scalino', () => {
+    for (const id of Object.keys(AIRS) as AirId[]) {
+      const [sinistra] = AIRS[id](RATE * 40, dice(id));
+      assert.ok(sinistra.some((x) => x !== 0), `${id} muto`);
+      assert.ok(salto(sinistra) <= 1, `${id}: ${salto(sinistra)}`);
+    }
+  });
+});
+
+test('gli strumenti sono vivi e finiti', () => {
+  for (const [id, voce] of Object.entries(VOICES)) {
+    for (const midi of [48, 84]) {
+      const nota = voce(hertz(midi));
+      assert.ok(nota.every(Number.isFinite), id);
+      assert.ok(nota.some((x) => Math.abs(x) > 0.05), `${id} muto a ${midi}`);
+    }
+  }
+});
+
+test('un brano finito ha il volume giusto e non distorce', async () => {
+  const [id, track] = brani[0];
+  const anello = await render(id, track);
+  assert.ok(Math.abs(loudness(anello) - TARGET_LUFS) < 1);
+  for (const lato of anello) assert.ok(lato.every((x) => Math.abs(x) < 0.95));
+});

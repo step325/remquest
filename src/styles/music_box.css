@@ -1,0 +1,135 @@
+/* Il lettore: una targhetta di 300 per 104, barra del titolo compresa. */
+
+.rq-juke {
+  flex: 1;
+  display: grid;
+  grid-template: auto 1fr / 56px minmax(0, 1fr);
+  column-gap: calc(var(--px-unit) * 4);
+  align-content: center;
+  padding: calc(var(--px-unit) * 2) calc(var(--px-unit) * 4);
+}
+
+.rq-juke-cover {
+  grid-row: 1 / 3;
+  align-self: center;
+  display: flex;
+}
+
+.rq-juke-cover.is-loading {
+  opacity: 0.5;
+}
+
+/* A tempo lento, sotto la soglia dell'attenzione: dice solo che sta suonando */
+.rq-juke-cover.is-playing {
+  animation: rq-juke-sway 3s steps(2, end) infinite;
+}
+
+.rq-juke-text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px-unit) * 1);
+  min-width: 0;
+}
+
+.rq-juke-text strong,
+.rq-juke-text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rq-juke-text strong {
+  font-family: var(--px-title);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--px-ink);
+}
+
+.rq-juke-text span {
+  font-family: var(--px-body);
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--px-soft);
+}
+
+.rq-juke-keys {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px-unit) * 2);
+}
+
+.rq-juke-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: var(--px-unit) solid var(--px-line);
+  border-radius: 0;
+  background: var(--px-panel);
+  color: var(--px-ink);
+  cursor: pointer;
+}
+
+.rq-juke-key svg {
+  fill: currentColor;
+}
+
+.rq-juke-key.is-main {
+  width: 40px;
+  border-color: var(--px-gold);
+}
+
+.rq-juke-key:hover {
+  background: var(--px-panel-up);
+}
+
+.rq-juke-key[aria-disabled='true'] {
+  color: var(--px-dim);
+  cursor: default;
+}
+
+.rq-juke-volume {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.rq-juke-volume i {
+  width: 4px;
+  height: 6px;
+  background: var(--px-line);
+}
+
+.rq-juke-volume i:nth-child(2) { height: 8px; }
+.rq-juke-volume i:nth-child(3) { height: 10px; }
+.rq-juke-volume i:nth-child(4) { height: 12px; }
+.rq-juke-volume i:nth-child(5) { height: 14px; }
+
+.rq-juke-volume i.is-on {
+  background: var(--px-gold);
+}
+
+/* Nella striscia della coda: la nota sta a sinistra dell'altoparlante */
+.rq-hud-sound.rq-hud-music {
+  right: calc(var(--px-unit) * 16);
+  color: var(--px-ink);
+}
+
+.rq-hud-music svg {
+  fill: currentColor;
+}
+
+@keyframes rq-juke-sway {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rq-juke-cover.is-playing {
+    animation: none;
+  }
+}

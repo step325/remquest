@@ -64,6 +64,9 @@ export const KEY_TAB = 'rq_tab';
  * angolo comodo sul monitor grande finisce fuori dal portatile.
  */
 export const KEY_PANEL_POS = 'rq_panel_pos';
+/** Dove sta il lettore, e a che volume: anche questi sono cose del dispositivo */
+export const KEY_MUSIC_POS = 'rq_music_pos';
+export const KEY_MUSIC_VOLUME = 'rq_music_volume';
 /**
  * Lingua delle scritte (sincronizzata).
  *
