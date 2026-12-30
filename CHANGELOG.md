@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1
+
+- **Security: the page that opens the widgets only loads the plugin's own
+  scripts.** It took the widget name from its address without checking it, so a
+  crafted link could make it load a script from another site.
+- 12 of the 14 known vulnerabilities in the dependencies are gone, all in the
+  build tools. The last two are one flaw in zod, compiled into RemNote's SDK.
+
 ## 0.4.0
 
 ### Everything is redrawn
