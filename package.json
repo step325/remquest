@@ -30,7 +30,6 @@
     "css-loader": "^7.1.5",
     "esbuild-loader": "^4.5.0",
     "glob": "^15.0.20",
-    "html-webpack-plugin": "^5.6.8",
     "mini-css-extract-plugin": "^2.10.2",
     "postcss": "^8.5.35",
     "postcss-loader": "^8.2.2",
@@ -50,5 +49,10 @@
   "bugs": {
     "url": "https://github.com/step325/remquest/issues"
   },
-  "author": "step325"
+  "author": "step325",
+  "overrides": {
+    "archiver": {
+      "readdir-glob": "^4.0.1"
+    }
+  }
 }

@@ -1,7 +1,6 @@
 const { resolve, relative } = require('path');
 const { globSync } = require('glob');
 
-const HtmlWebpackPlugin = require('html-webpack-plugin');
 const { EsbuildPlugin } = require('esbuild-loader');
 const { ProvidePlugin, BannerPlugin } = require('webpack');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
@@ -106,24 +105,6 @@ const config = {
   plugins: [
     new MiniCssExtractPlugin({ filename: '[name].css' }),
     new DropCssOnlyEntryScripts(['App']),
-    new HtmlWebpackPlugin({
-      templateContent: `
-      <body></body>
-      <script type="text/javascript">
-      const urlSearchParams = new URLSearchParams(window.location.search);
-      const queryParams = Object.fromEntries(urlSearchParams.entries());
-      const widgetName = queryParams["widgetName"];
-      if (widgetName == undefined) {document.body.innerHTML+="Widget ID not specified."}
-
-      const s = document.createElement('script');
-      s.type = "module";
-      s.src = widgetName+"${SANDBOX_SUFFIX}.js";
-      document.body.appendChild(s);
-      </script>
-    `,
-      filename: 'index.html',
-      inject: false,
-    }),
     new ProvidePlugin({
       React: 'react',
       reactDOM: 'react-dom',
@@ -139,6 +120,7 @@ const config = {
     }),
     new CopyPlugin({
       patterns: [
+        // Comprende index.html, che carica il widget chiesto da RemNote.
         { from: 'public', to: '' },
         { from: 'README.md', to: '' },
       ],
