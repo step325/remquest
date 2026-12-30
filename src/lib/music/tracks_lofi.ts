@@ -8,7 +8,7 @@ export const LOFI_TRACKS: Readonly<Record<string, Track>> = {
   'music:rooftop': {
     ...LOFI, bpm: 74, tonic: 'Am', hand: 'rhodes', comp: 'lazy', lead: 'piano', drums: 'lazy',
     verse: 'Dm9 G13 Cmaj9 Am9', bridge: 'Fmaj9 Em7 Dm9 E7b9',
-    air: { roof: 0.57 }, mix: { hand: 0.62, lead: 0.7, pad: 0.8, bass: 0.8 },
+    air: { roof: 0.49 }, mix: { hand: 0.62, lead: 0.7, pad: 0.8, bass: 0.8 },
   },
   'music:library': {
     ...LOFI, bpm: 68, tonic: 'Gm', hand: 'piano', comp: 'half', lead: 'rhodes', drums: 'hush', bass: 'walk',
