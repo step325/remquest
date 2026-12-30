@@ -19,14 +19,27 @@ test('FEATS', async (t) => {
     assert.deepEqual(earnedFeats(freshTotals()), []);
   });
 
-  await t.test('il bestiario completo chiede tutti i mostri che esistono', () => {
-    const completo = FEATS.find((f) => f.id === 'bestiary_all');
-    assert.ok(completo);
-    assert.equal(
-      completo.target,
-      TOTAL_MONSTERS,
-      'il traguardo deve seguire la misura vera del bestiario'
-    );
+  await t.test('l\'ultimo volume chiede tutti i mostri che esistono', () => {
+    const volumi = FEATS.filter((f) => f.id.startsWith('bestiary_')).map((f) => f.target);
+    assert.equal(Math.max(...volumi), TOTAL_MONSTERS, 'nuovi mostri vogliono un volume nuovo');
+  });
+
+  await t.test('chi aveva completato i ventisei tiene la sua impresa', () => {
+    // Prima seguiva la misura del bestiario: passando a 46 sarebbe sparita a
+    // chi l'aveva gia' presa. I traguardi pubblicati non si spostano piu'.
+    const ids = earnedFeats({ ...freshTotals(), monstersDefeated: 26 }).map((f) => f.id);
+    assert.ok(ids.includes('bestiary_all'));
+    assert.ok(!ids.includes('bestiary_46'));
+  });
+
+  await t.test('i traguardi gia\' pubblicati non si spostano', () => {
+    const pubblicati = {
+      cards_100: 100, cards_1000: 1000, cards_5000: 5000, streak_7: 7, streak_30: 30, streak_100: 100,
+      combo_50: 50, combo_100: 100, boss_1: 1, boss_10: 10, boss_50: 50, bestiary_10: 10, bestiary_all: 26,
+    };
+    for (const [id, target] of Object.entries(pubblicati)) {
+      assert.equal(FEATS.find((f) => f.id === id)?.target, target, id);
+    }
   });
 });
 
@@ -55,6 +68,12 @@ test('newlyEarned', async (t) => {
     );
   });
 
+  await t.test('chi aggiorna non incassa in blocco le imprese nuove', () => {
+    // Compaiono gia' meritate, ma il passaggio non e' avvenuto adesso.
+    const veterano = { ...freshTotals(), cards: 3000, bosses: 120, days: 160 };
+    assert.deepEqual(newlyEarned(veterano, { ...veterano, cards: 3001 }), []);
+  });
+
   await t.test('senza passi avanti non scatta niente', () => {
     const totals = { ...freshTotals(), cards: 500 };
     assert.deepEqual(newlyEarned(totals, totals), []);
@@ -78,6 +97,14 @@ test('normalizeTotals', async (t) => {
     assert.equal(t2.cards, 0);
     assert.equal(t2.bosses, 0);
     assert.equal(t2.bestCombo, 0);
+  });
+
+  await t.test('i giorni di ripasso si ricostruiscono da quello che si sa', () => {
+    // Chi aggiorna non ha il conteggio: un boss abbattuto vale un giorno, e la
+    // serie migliore pure. E' il minimo certo, mai un numero inventato.
+    assert.equal(normalizeTotals({ bosses: 40, bestStreak: 12 }).days, 40);
+    assert.equal(normalizeTotals({ bosses: 3, bestStreak: 12 }).days, 12);
+    assert.equal(normalizeTotals({ bosses: 3, bestStreak: 12, days: 50 }).days, 50);
   });
 
   await t.test('i decimali si troncano: mezza card non esiste', () => {

@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+### Everything is redrawn
+
+- Every picture is a new vector drawing: icon, monsters, companions, shop,
+  chest, badges. The panel and the battle strip are laid out again around them.
+- The fight has real moves: a wind-up and a slash, a heavier critical, a shield
+  when you forget a card, a roar at half health, and a chest dropping out of the
+  smoke when the boss falls. With reduced motion on, figures stay still.
+- **20 new monsters**, 46 in all, and **20 new themes**, 24 in all, sorted by
+  rarity in the shop.
+
+### XP and prices, rebalanced
+
+- **Heavy days pay less XP than before.** The first-win bonus was a flat 15 per
+  card and outweighed the answers themselves. It is now 10 for the first ten
+  cards of the day, 5 up to thirty, 2 up to sixty. In exchange the first card of
+  the day pays 60. At around ten cards a day you earn more than before, at
+  thirty somewhat less, at eighty or more clearly less.
+- Nobody loses anything: levels, coins, items and deeds stay as they are, and
+  no price went up. Six items got cheaper.
+- Quest targets follow your own usual day instead of being the same for all.
+- **Four quests never paid**: clearing the queue and the three combo ones. They
+  do now, along with the bonus for finishing all three.
+- 14 new deeds and 8 new titles, up to level 65. New deeds you had already
+  passed pay their 25 coins each, once, on your first card after the update.
+- A fourth prestige rank at level 50, with a crystal crest. The 26-monster deed is now
+  called the first volume of the bestiary; the complete one asks for all 46.
+
+### Also new, and fixed
+
 - **The day can start later than midnight.** Settings has an hour to pick, from
   0:00 to 6:00, so reviews done at one in the morning still count for the evening
   before. Set it to the same hour you use in RemNote; plugins cannot read it.

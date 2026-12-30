@@ -1,0 +1,134 @@
+/*
+ * Temi al chiuso: biblioteca, taverna, osservatorio.
+ *
+ * Tre stanze con del legno e dell'ottone: a distinguerle e' la parete, quindi
+ * il colore del pannello e' la prima scelta e il resto la segue. `--rq-weave`
+ * e' la trama di fondo, sempre fra --px-void e --px-panel.
+ */
+
+/*
+ * Biblioteca: boiserie verde bottiglia, cornici d'ottone.
+ *
+ * Il verde e' freddo e scuro, da legno laccato: quello del bosco e' giallo e
+ * ha intorno la corteccia. L'ottone sui bordi e' la lampada accesa.
+ */
+.px.theme-library {
+  --px-void: #061510;
+  --px-panel: #0e3027;
+  --px-panel-up: #164438;
+  --px-line: #9c7a35; /* ottone */
+  --px-dim: #a3a88a;
+  --px-soft: #d0cfb0;
+  --px-ink: #f8f0d8; /* carta vecchia */
+  --px-light: #fffdf2;
+  --px-gold: #ecc25a; /* taglio dorato */
+  --px-gold-dark: #93702a;
+  --px-blood: #f07468; /* marocchino rosso */
+  --px-blood-dark: #7a2424;
+  --px-leaf: #62cc84; /* paralume */
+  --px-leaf-dark: #2b7a4a;
+  --px-sky: #7fb6e0;
+  --px-flame: #f29a50;
+  --px-mana: #d6a2d8; /* inchiostro da correzioni */
+  --px-mana-dark: #80508a;
+  --px-notch: rgba(6, 21, 16, 0.55);
+  --rq-weave: #091f18;
+}
+
+/* Scaffali: un ripiano ogni tanto e i dorsi dei libri, di spessori diversi */
+.px.theme-library.rq {
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0 62px, #0c2a22 62px 66px, #061510 66px 72px),
+    repeating-linear-gradient(
+      90deg,
+      var(--rq-weave) 0 10px,
+      transparent 10px 12px,
+      #081a14 12px 26px,
+      transparent 26px 28px,
+      var(--rq-weave) 28px 34px,
+      transparent 34px 36px,
+      #0a221b 36px 46px,
+      transparent 46px 56px
+    );
+}
+
+/*
+ * Taverna: legno rosso di fumo, luce di candela.
+ *
+ * La Fucina e' ferro grigio con la brace sopra; qui e' il legno a essere
+ * caldo, e il pannello e' piu' chiaro perche' le candele sono accese.
+ */
+.px.theme-tavern {
+  --px-void: #24100a;
+  --px-panel: #42210f;
+  --px-panel-up: #562e16;
+  --px-line: #a5652a; /* spigolo consumato dai gomiti */
+  --px-dim: #c69a6c;
+  --px-soft: #e8c89c;
+  --px-ink: #fff0d2;
+  --px-light: #fffaf0;
+  --px-gold: #ffcb4d; /* birra */
+  --px-gold-dark: #a9701a;
+  --px-blood: #ff7259; /* salsiccia */
+  --px-blood-dark: #8a2415;
+  --px-leaf: #a5cc4e; /* luppolo */
+  --px-leaf-dark: #5d7d20;
+  --px-sky: #86bcc4; /* peltro */
+  --px-flame: #ff9b3d;
+  --px-mana: #f09ab4; /* vino della casa */
+  --px-mana-dark: #a04264;
+  --px-notch: rgba(36, 16, 10, 0.55);
+  --rq-weave: #33190d;
+}
+
+/* Assi del pavimento: fughe orizzontali e giunti sfalsati a file alterne */
+.px.theme-tavern.rq {
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0 30px, var(--rq-weave) 30px 32px),
+    linear-gradient(90deg, var(--rq-weave) 2px, transparent 2px),
+    linear-gradient(90deg, var(--rq-weave) 2px, transparent 2px),
+    repeating-linear-gradient(180deg, #2a130c 0 32px, transparent 32px 96px);
+  background-size: auto, 148px 32px, 148px 32px, auto;
+  background-position: 0 0, 40px 0, 112px 32px, 0 0;
+  background-repeat: repeat, repeat-x, repeat-x, repeat;
+}
+
+/*
+ * Osservatorio: cupola blu notte, strumenti d'ottone.
+ *
+ * Il tema di serie e' blu ardesia con i bordi blu; questo e' indaco e ha
+ * tutte le cornici d'ottone, come il quadrante di uno strumento.
+ */
+.px.theme-observatory {
+  --px-void: #07071c;
+  --px-panel: #12143a;
+  --px-panel-up: #1e2152;
+  --px-line: #a37a34; /* ottone graduato */
+  --px-dim: #908fbe;
+  --px-soft: #c1c1e2;
+  --px-ink: #fbf3dc; /* luce di stella vecchia */
+  --px-light: #ffffff;
+  --px-gold: #f3c964;
+  --px-gold-dark: #9a7228;
+  --px-blood: #f0627a; /* gigante rossa */
+  --px-blood-dark: #7c2446;
+  --px-leaf: #6cd0a4; /* nebulosa */
+  --px-leaf-dark: #2d7c62;
+  --px-sky: #6fb4ff;
+  --px-flame: #f79a5c;
+  --px-mana: #ab93ff; /* polvere di galassia */
+  --px-mana-dark: #6048bc;
+  --px-notch: rgba(7, 7, 28, 0.55);
+  --rq-weave: #101233;
+}
+
+/* Cielo: cerchi graduati al centro, e stelle su maglie che non coincidono */
+.px.theme-observatory.rq {
+  background-image:
+    conic-gradient(from 0deg at 2px 2px, transparent 0 75%, #6c6a9c 75%),
+    conic-gradient(from 0deg at 2px 2px, transparent 0 75%, #45447a 75%),
+    conic-gradient(from 0deg at 2px 2px, transparent 0 75%, #7d6334 75%),
+    repeating-radial-gradient(circle at 50% 190px, transparent 0 58px, var(--rq-weave) 58px 60px);
+  background-size: 134px 158px, 78px 98px, 190px 126px, auto;
+  background-position: 22px 34px, 50px 12px, 96px 80px, 0 0;
+}

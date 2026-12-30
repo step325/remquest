@@ -1,0 +1,193 @@
+/* Il Bestiario: vetrina in alto, tre teche sotto. */
+
+.rq-bestiary-count {
+  margin: 0 0 calc(var(--px-unit) * 4);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--px-soft);
+}
+
+/* --- Vetrina --- */
+
+/* Agganciata sotto le schede: cliccando un boss in fondo alla griglia, la sua
+   figura deve comparire dove si sta guardando. */
+.rq-stage {
+  position: sticky;
+  top: 36px;
+  z-index: 2;
+  display: flex;
+  background: var(--px-panel);
+  border: var(--px-unit) solid var(--rq-rare);
+  box-shadow: 0 0 0 var(--px-unit) var(--px-void);
+}
+
+.rq-stage-art {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 108px;
+  height: 104px;
+  background:
+    linear-gradient(var(--px-line) 0 0) 0 100% / 100% 6px no-repeat,
+    var(--px-void);
+}
+
+.rq-stage-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--px-unit) * 3);
+  padding: calc(var(--px-unit) * 3) calc(var(--px-unit) * 5);
+}
+
+.rq-stage-name {
+  font-family: var(--px-title);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--px-ink);
+}
+
+.rq-stage-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--px-unit) * 2) calc(var(--px-unit) * 4);
+}
+
+.rq-stage-state {
+  font-size: 12px;
+  color: var(--px-ink);
+}
+
+.rq-stage-hint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--px-soft);
+}
+
+/* --- Teche --- */
+
+.rq-tier-block {
+  margin-top: calc(var(--px-unit) * 7);
+}
+
+.rq-tier-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding: calc(var(--px-unit) * 3) calc(var(--px-unit) * 4);
+  background: var(--px-panel-up);
+  border-left: calc(var(--px-unit) * 3) solid var(--rq-rare);
+  font-family: var(--px-title);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--px-ink);
+}
+
+.rq-cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: calc(var(--px-unit) * 2);
+  margin: calc(var(--px-unit) * 2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rq-tier-block.is-boss .rq-cells {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rq-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 52px;
+  padding: 0;
+  border: var(--px-unit) solid var(--px-line);
+  border-radius: 0;
+  background: var(--px-void);
+  cursor: pointer;
+}
+
+.rq-tier-block.is-boss .rq-cell {
+  height: 92px;
+}
+
+/* Incontrato ma ancora in piedi: la cornice e' solo tratteggiata */
+.rq-cell.is-seen {
+  border-style: dashed;
+  border-color: var(--rq-rare);
+}
+
+/* Abbattuto: cornice piena, fondo acceso e la spada nell'angolo */
+.rq-cell.is-defeated {
+  border-color: var(--rq-rare);
+  background: var(--px-panel-up);
+}
+
+/* Piu' e' raro e piu' la cornice e' lavorata: borchie agli angoli, poi doppio filo */
+.rq-tier-block.is-uncommon .rq-cell.is-defeated::before,
+.rq-tier-block.is-boss .rq-cell.is-defeated::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--px-unit) * -1);
+  background:
+    linear-gradient(var(--rq-rare) 0 0) 0 0,
+    linear-gradient(var(--rq-rare) 0 0) 100% 0,
+    linear-gradient(var(--rq-rare) 0 0) 0 100%,
+    linear-gradient(var(--rq-rare) 0 0) 100% 100%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+.rq-tier-block.is-boss .rq-cell.is-defeated::before {
+  background-size: 10px 10px;
+}
+
+.rq-tier-block.is-boss .rq-cell.is-defeated {
+  box-shadow:
+    inset 0 0 0 var(--px-unit) var(--px-panel),
+    inset 0 0 0 calc(var(--px-unit) * 2) var(--px-gold-dark);
+}
+
+.rq-cell > svg {
+  position: relative;
+}
+
+.rq-cell:hover {
+  background: var(--px-panel);
+}
+
+.rq-cell[aria-pressed='true'] {
+  outline: var(--px-unit) solid var(--px-ink);
+}
+
+.rq-cell-won {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: flex;
+  padding: 1px;
+  background: var(--px-void);
+}
+
+.rq-cell-ask {
+  position: absolute;
+  font-family: var(--px-title);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--px-ink);
+  /* Il contorno lo stacca dalla sagoma, che in qualche tema e' scura quanto lui */
+  text-shadow:
+    2px 0 0 var(--px-void),
+    -2px 0 0 var(--px-void),
+    0 2px 0 var(--px-void),
+    0 -2px 0 var(--px-void);
+}

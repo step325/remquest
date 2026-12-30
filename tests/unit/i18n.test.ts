@@ -11,6 +11,14 @@ test('i due dizionari', async (t2) => {
     assert.deepEqual(Object.keys(IT).sort(), Object.keys(EN).sort());
   });
 
+  await t2.test("l'italiano usa gli accenti veri, non l'apostrofo", () => {
+    for (const [key, value] of Object.entries(IT)) {
+      // Si salvano le elisioni ("l'odore") e i troncamenti veri ("un po'")
+      const finti = (value.match(/[a-zàèéìòù]+'(?![a-zàèéìòù])/gi) ?? []).filter((w) => !/^po'$/i.test(w));
+      assert.deepEqual(finti, [], `it.${key}`);
+    }
+  });
+
   await t2.test('non hanno frasi vuote', () => {
     for (const [lang, dict] of [['it', IT], ['en', EN]] as const) {
       for (const [key, value] of Object.entries(dict)) {

@@ -10,7 +10,6 @@ import {
   comboTier,
   freshFxState,
   isPopupFx,
-  lastCombatSeq,
   normalizeFxState,
   pushFx,
   recentFx,
@@ -119,12 +118,6 @@ test('combo', async (t) => {
     assert.equal(state.combo, 1);
   });
 
-  await t.test('una card sbagliata non e\' un colpo al boss', () => {
-    let state = hits(2, 1_000);
-    state = pushFx(state, { kind: 'miss' }, state.comboAt + 1_000);
-    assert.equal(lastCombatSeq(state), 2, 'il boss non deve sussultare per un errore');
-  });
-
   await t.test('un evento non di combattimento non spezza la combo in corso', () => {
     let state = hits(3, 1_000);
     state = pushFx(state, { kind: 'mission', amount: 0 }, state.comboAt + 1_000);
@@ -178,28 +171,6 @@ test('unseenFx', async (t) => {
       seen.every((e) => e.seq > 2),
       'nessun evento gia\' visto deve tornare indietro'
     );
-  });
-});
-
-test('lastCombatSeq', async (t) => {
-  await t.test('senza colpi non c\'e\' niente da far sussultare', () => {
-    assert.equal(lastCombatSeq(freshFxState()), 0);
-    const solo = pushFx(freshFxState(), { kind: 'levelup', amount: 0 }, 1_000);
-    assert.equal(lastCombatSeq(solo), 0);
-  });
-
-  await t.test('e\' l\'ultimo colpo, non l\'ultimo evento', () => {
-    let state = hits(2, 1_000);
-    state = pushFx(state, { kind: 'mission', amount: 0 }, 3_000);
-    state = pushFx(state, { kind: 'levelup', amount: 0 }, 3_100);
-    assert.equal(state.seq, 4);
-    assert.equal(lastCombatSeq(state), 2);
-  });
-
-  await t.test('anche un critico e\' un colpo', () => {
-    let state = hits(1, 0);
-    state = pushFx(state, { kind: 'crit', amount: 22 }, 2_000);
-    assert.equal(lastCombatSeq(state), 2);
   });
 });
 

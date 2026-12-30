@@ -11,6 +11,7 @@ import { type DayState, type StreakState } from './gamification';
 import { type FxState, normalizeFxState } from './fx';
 import { type Collection, normalizeCollection } from './collection';
 import { type Totals, normalizeTotals } from './feats';
+import { normalizePaidFeats } from './feat_payout';
 import { type History, normalizeHistory } from './history';
 import { type Wallet, normalizeWallet } from './wallet';
 import type { Exam } from './exams';
@@ -38,6 +39,13 @@ export const KEY_FX = 'rq_fx';
 export const KEY_COLLECTION = 'rq_collection';
 /** Totali di sempre, da cui si ricavano le imprese (sincronizzato) */
 export const KEY_TOTALS = 'rq_totals';
+/**
+ * Imprese gia' pagate (sincronizzato).
+ *
+ * Fuori dal portafoglio apposta: un dispositivo fermo alla versione vecchia lo
+ * riscriverebbe senza questo elenco, e gli arretrati si pagherebbero due volte.
+ */
+export const KEY_FEATS_PAID = 'rq_feats_paid';
 /** Storico delle ultime giornate (sincronizzato) */
 export const KEY_HISTORY = 'rq_history';
 /** Monete e roba comprata (sincronizzato) */
@@ -213,6 +221,13 @@ export async function readTotals(plugin: RNPlugin): Promise<Totals> {
 
 export const writeTotals = (plugin: RNPlugin, t: Totals) =>
   plugin.storage.setSynced(KEY_TOTALS, t);
+
+export async function readPaidFeats(plugin: RNPlugin): Promise<string[]> {
+  return normalizePaidFeats(await plugin.storage.getSynced(KEY_FEATS_PAID));
+}
+
+export const writePaidFeats = (plugin: RNPlugin, ids: readonly string[]) =>
+  plugin.storage.setSynced(KEY_FEATS_PAID, ids);
 
 export async function readHistory(plugin: RNPlugin): Promise<History> {
   return normalizeHistory(await plugin.storage.getSynced(KEY_HISTORY));

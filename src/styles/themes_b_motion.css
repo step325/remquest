@@ -1,0 +1,167 @@
+/*
+ * I quattro leggendari: trama e un solo elemento che si muove.
+ *
+ * Il movimento e' lentissimo e a scatti: uno ogni secondo o due, cioe' un
+ * ridisegno ogni tanto e non sessanta al secondo. Lo porta lo ::before, fisso
+ * dietro al contenuto; `isolation` serve a tenerlo sopra il fondo di .rq.
+ */
+
+.px.theme-hoard.rq::before,
+.px.theme-cosmos.rq::before,
+.px.theme-aurora.rq::before,
+.px.theme-royal.rq::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Squame del padrone di casa, e pile di monete ai margini */
+.px.theme-hoard.rq {
+  isolation: isolate;
+  --tx-scale: #2a0916;
+  --tx-rim: #43142a;
+  --tx-edge-coin: #ffd23f;
+  --tx-edge-gold: #d9a02c;
+  --tx-edge-dark: #7a4d0c;
+  --tx-spark-glint: #ffe9a0;
+  background-image:
+    linear-gradient(0deg, var(--tx-edge-dark) 2px, var(--tx-edge-gold) 2px 4px, var(--tx-edge-coin) 4px 6px, transparent 0),
+    linear-gradient(0deg, var(--tx-edge-dark) 2px, var(--tx-edge-gold) 2px 4px, var(--tx-edge-coin) 4px 6px, transparent 0),
+    radial-gradient(circle at 50% 0, var(--tx-scale) 0 10px, var(--tx-rim) 10px 12px, transparent 12px),
+    radial-gradient(circle at 50% 0, var(--tx-scale) 0 10px, var(--tx-rim) 10px 12px, transparent 12px);
+  background-size: 10px 6px, 10px 6px, 24px 24px, 24px 24px;
+  background-position: 0 100%, 100% 100%, 0 0, 12px 12px;
+  background-repeat: repeat-y, repeat-y, repeat, repeat;
+}
+
+/* Un luccichio che passa di squama in squama */
+.px.theme-hoard.rq::before {
+  background-image:
+    radial-gradient(circle at 12px 11px, var(--tx-spark-glint) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 60px 95px, var(--tx-spark-glint) 1px, transparent 1px);
+  background-size: 120px 168px, 144px 216px;
+  animation: rq-hoard-glint 40s steps(10, end) infinite;
+}
+
+@keyframes rq-hoard-glint {
+  to {
+    background-position: 240px 240px, -240px 240px;
+  }
+}
+
+/* Nebulose a gradoni e stelle lontane, ferme; le vicine scorrono */
+.px.theme-cosmos.rq {
+  isolation: isolate;
+  --tx-dust: #0c0a24;
+  --tx-cloud: #160f38;
+  --tx-heart: #251549;
+  --tx-tide: #071a30;
+  --tx-spark-far: #5a5c9a;
+  --tx-spark-near: #dfe4ff;
+  --tx-spark-old: #ffd98a;
+  background-image:
+    radial-gradient(circle at 23px 41px, var(--tx-spark-far) 1px, transparent 1px),
+    radial-gradient(circle at 71px 17px, var(--tx-spark-far) 1px, transparent 1px),
+    radial-gradient(ellipse 210px 130px at 88% 9%, var(--tx-heart) 0 38%, var(--tx-cloud) 38% 68%, var(--tx-dust) 68% 100%, transparent 100%),
+    radial-gradient(ellipse 170px 260px at 0 62%, var(--tx-tide) 0 55%, var(--tx-dust) 55% 100%, transparent 100%);
+  background-size: 53px 67px, 89px 71px, 100% 100%, 100% 100%;
+}
+
+.px.theme-cosmos.rq::before {
+  bottom: -180px;
+  background-image:
+    radial-gradient(circle at 7px 31px, var(--tx-spark-near) 1px, transparent 1.2px),
+    radial-gradient(circle at 141px 113px, var(--tx-spark-near) 1.5px, transparent 1.7px),
+    radial-gradient(circle at 97px 74px, var(--tx-spark-old) 1.5px, transparent 1.7px);
+  background-size: 120px 180px, 180px 180px, 230px 180px;
+  animation: rq-cosmos-drift 180s steps(90, end) infinite;
+}
+
+@keyframes rq-cosmos-drift {
+  to {
+    transform: translateY(-180px);
+  }
+}
+
+/* Il cielo a gradoni, piu' chiaro verso l'orizzonte */
+.px.theme-aurora.rq {
+  isolation: isolate;
+  --tx-high: #031720;
+  --tx-mid: #052029;
+  --tx-low: #082b33;
+  --tx-green: #0a4a3f;
+  --tx-mint: #0c5143;
+  --tx-teal: #0b3c4c;
+  --tx-violet: #2b2a60;
+  background-image: linear-gradient(180deg, var(--tx-high) 40%, var(--tx-mid) 40% 75%, var(--tx-low) 75%);
+}
+
+/* Due tende: le pieghe sono strisce verticali, la maschera taglia l'orlo a
+   sega e spegne la luce a gradoni verso l'alto. */
+.px.theme-aurora.rq::before {
+  right: -108px;
+  background-image: linear-gradient(90deg, var(--tx-mint) 8%, var(--tx-green) 8% 24%, var(--tx-teal) 24% 33%, var(--tx-mint) 33% 38%, var(--tx-green) 38% 55%, var(--tx-violet) 55% 68%, var(--tx-teal) 68% 80%, var(--tx-violet) 80% 86%, var(--tx-green) 86%);
+  background-size: 108px 100%;
+  -webkit-mask-image: var(--hem);
+  mask-image: var(--hem);
+  -webkit-mask-size: 36px 420px, 54px 420px;
+  mask-size: 36px 420px, 54px 420px;
+  -webkit-mask-position: 0 -60px, 0 170px;
+  mask-position: 0 -60px, 0 170px;
+  --hem:
+    linear-gradient(165deg, transparent 12%, rgba(0, 0, 0, 0.3) 12% 24%, rgba(0, 0, 0, 0.6) 24% 38%, #000 38% 62%, transparent 62%),
+    linear-gradient(194deg, transparent 14%, rgba(0, 0, 0, 0.25) 14% 26%, rgba(0, 0, 0, 0.5) 26% 42%, rgba(0, 0, 0, 0.8) 42% 56%, transparent 56%);
+  animation: rq-aurora-sway 108s steps(54, end) infinite;
+}
+
+@keyframes rq-aurora-sway {
+  to {
+    transform: translateX(-108px);
+  }
+}
+
+/* Pavimento a scacchi col tozzetto d'oro, drappi cremisi ai margini */
+.px.theme-royal.rq {
+  isolation: isolate;
+  --tx-tile: #e4d0d1;
+  --tx-sheen: #f8ecea;
+  --tx-spark-stud: #d8bd8a;
+  --tx-edge-velvet: #a50d2e;
+  --tx-edge-fold: #7c0620;
+  --tx-edge-gold: #d9a63c;
+  background-image:
+    linear-gradient(90deg, var(--tx-edge-velvet) 0 3px, var(--tx-edge-fold) 3px 5px, var(--tx-edge-velvet) 5px 8px, var(--tx-edge-gold) 8px 10px, transparent 10px calc(100% - 10px), var(--tx-edge-gold) calc(100% - 10px) calc(100% - 8px), var(--tx-edge-velvet) calc(100% - 8px) calc(100% - 5px), var(--tx-edge-fold) calc(100% - 5px) calc(100% - 3px), var(--tx-edge-velvet) calc(100% - 3px)),
+    linear-gradient(45deg, var(--tx-spark-stud) 3px, transparent 0),
+    linear-gradient(-45deg, var(--tx-spark-stud) 3px, transparent 0),
+    linear-gradient(135deg, var(--tx-spark-stud) 3px, transparent 0),
+    linear-gradient(-135deg, var(--tx-spark-stud) 3px, transparent 0),
+    conic-gradient(var(--tx-tile) 25%, transparent 0 50%, var(--tx-tile) 0 75%, transparent 0);
+  background-size: 100% 100%, 64px 64px, 64px 64px, 64px 64px, 64px 64px, 64px 64px;
+}
+
+/* Il sole che gira dietro le vetrate: una lama di luce sul marmo */
+.px.theme-royal.rq::before {
+  background-image: linear-gradient(115deg, transparent 30%, var(--tx-sheen) 30% 44%, transparent 44% 50%, var(--tx-sheen) 50% 54%, transparent 54%);
+  opacity: 0.7;
+  animation: rq-royal-sun 120s steps(80, end) infinite;
+}
+
+@keyframes rq-royal-sun {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px.theme-hoard.rq::before,
+  .px.theme-cosmos.rq::before,
+  .px.theme-aurora.rq::before,
+  .px.theme-royal.rq::before {
+    animation: none;
+  }
+}

@@ -1,0 +1,76 @@
+/*
+ * Temi rari a fondo chiaro: laboratorio, cattedrale, sala del trono.
+ *
+ * Tre chiari che non devono sembrare tre pergamene: vetro verdino, pietra
+ * fredda, marmo rosato. Come in ogni tema chiaro gli accenti sono scuri, e
+ * l'oro lo e' abbastanza da reggere una scritta chiara sul pulsante «compra».
+ */
+
+/* Alchimia: piastrelle slavate dai reagenti, rame ossidato, inchiostro di galla. */
+.px.theme-alchemy {
+  --px-void: #c3dbcb; /* piastrelle, mai tornate bianche */
+  --px-panel: #e3f0e2; /* carta da filtro */
+  --px-panel-up: #cfe5d3;
+  --px-line: #5d8f80; /* verderame */
+  --px-dim: #44695f;
+  --px-soft: #2c4f47;
+  --px-ink: #0f2b29;
+  --px-light: #ffffff;
+  --px-gold: #7d4310; /* rame, non oro: quello e' ancora in lavorazione */
+  --px-gold-dark: #512a08;
+  --px-blood: #b3243f; /* cinabro */
+  --px-blood-dark: #761128;
+  --px-leaf: #1f8a3f; /* vetriolo verde */
+  --px-leaf-dark: #125a28;
+  --px-sky: #0c6f9c; /* vetriolo azzurro */
+  --px-flame: #cf5a0e;
+  --px-mana: #7a2fa0; /* porpora che nessuno ha chiesto */
+  --px-mana-dark: #501a6d;
+  --px-notch: rgba(227, 240, 226, 0.45);
+}
+
+/* Cattedrale: pietra grigia e fredda, piombo quasi nero, vetri pieni di sole. */
+.px.theme-cathedral {
+  --px-void: #c9cbdb; /* navata */
+  --px-panel: #e9e9f2; /* pietra lavata */
+  --px-panel-up: #d8d9e7;
+  --px-line: #34364f; /* piombo: i bordi qui sono legature */
+  --px-dim: #5a5d7c;
+  --px-soft: #40435f;
+  --px-ink: #171930;
+  --px-light: #ffffff;
+  --px-gold: #7a4600; /* ambra */
+  --px-gold-dark: #502d00;
+  --px-blood: #b0102f; /* rubino */
+  --px-blood-dark: #70081d;
+  --px-leaf: #0c7a4a; /* smeraldo */
+  --px-leaf-dark: #064f2f;
+  --px-sky: #1450c0; /* cobalto */
+  --px-flame: #cc5200;
+  --px-mana: #7420a8; /* ametista */
+  --px-mana-dark: #4a1070;
+  --px-notch: rgba(233, 233, 242, 0.45);
+}
+
+/* Sala del trono: marmo rosato, cornici d'oro, velluto cremisi. */
+.px.theme-royal {
+  --px-void: #ecdcdc; /* marmo venato */
+  --px-panel: #fdf6f3;
+  --px-panel-up: #f6e3df;
+  --px-line: #b98a2e; /* cornici dorate */
+  --px-dim: #87525c;
+  --px-soft: #6a2f3c;
+  --px-ink: #3d0a1a; /* cremisi quasi nero, il colore dei sigilli */
+  --px-light: #fffaf0;
+  --px-gold: #875a00;
+  --px-gold-dark: #5c3b00;
+  --px-blood: #c00f34; /* velluto */
+  --px-blood-dark: #7c0620;
+  --px-leaf: #2b7d46; /* malachite */
+  --px-leaf-dark: #18502b;
+  --px-sky: #2452b5; /* sangue blu */
+  --px-flame: #d65a1a;
+  --px-mana: #7b1e8c; /* porpora */
+  --px-mana-dark: #4f0f5c;
+  --px-notch: rgba(253, 246, 243, 0.45);
+}

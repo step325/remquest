@@ -1,0 +1,119 @@
+/* La striscia in una coda stretta. Viene dopo hud_size, di cui ritocca le misure. */
+
+/* Come la testata di un picchiaduro: le due barre in alto, sotto si combatte */
+@media (max-width: 560px) {
+  .rq-hud-host {
+    --rq-boss: 84px;
+    --rq-pet: 64px;
+    --rq-gap: 52px;
+  }
+  .rq-hud {
+    grid-template: auto minmax(0, 1fr) / 1fr 1fr;
+    column-gap: 0;
+    padding: 0;
+  }
+  .rq-plate {
+    border-width: 0 0 var(--px-unit);
+    box-shadow: none;
+    padding: calc(var(--px-unit) * 3) calc(var(--px-unit) * 4);
+  }
+  .rq-plate-boss {
+    grid-area: 1 / 2;
+  }
+  .rq-plate-boss .rq-gauge,
+  .rq-gauge {
+    height: 12px;
+  }
+  /* Che sia il boss lo dice la figura; qui contano i punti */
+  .rq-plate-boss .px-label {
+    display: none;
+  }
+  .rq-plate-boss .rq-gauge {
+    grid-row: auto;
+  }
+  .rq-plate-boss .px-value {
+    justify-self: end;
+  }
+  .rq-arena {
+    grid-area: 2 / 1 / 3 / 3;
+    justify-self: center;
+  }
+  .rq-plate-you {
+    position: static;
+  }
+  .rq-badges {
+    position: absolute;
+    bottom: calc(var(--px-unit) * 3);
+    left: calc(var(--px-unit) * 3);
+    z-index: 4;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--px-unit) * 2);
+  }
+  .rq-combo {
+    font-size: 11px;
+  }
+  .rq-combo-bolt {
+    width: 20px;
+    height: 20px;
+  }
+  .rq-hud-sound {
+    top: auto;
+    bottom: calc(var(--px-unit) * 2);
+  }
+}
+
+/* Stretta e bassa insieme: la testata si mangerebbe l'arena, e si torna alle
+   tre zone affiancate, senza cornici. */
+@media (max-width: 560px) and (max-height: 110px) {
+  .rq-hud-host {
+    --rq-boss: 68px;
+    --rq-pet: 44px;
+    --rq-gap: 22px;
+  }
+  .rq-hud {
+    grid-template: 1fr / minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .rq-plate {
+    border: 0;
+  }
+  .rq-plate-boss {
+    grid-area: 1 / 3;
+  }
+  .rq-arena {
+    grid-area: 1 / 2;
+  }
+  .rq-plate .px-value {
+    font-size: 8px;
+  }
+  .rq-meter {
+    column-gap: calc(var(--px-unit) * 1);
+  }
+  .rq-hud .rq-plate {
+    padding: calc(var(--px-unit) * 2);
+  }
+  .rq-badges {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    min-height: 0;
+  }
+  .rq-flame {
+    transform: scale(0.72);
+    margin: -5px;
+  }
+  .rq-combo {
+    font-size: 9px;
+  }
+  .rq-combo-bolt {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (max-width: 560px) and (max-height: 76px) {
+  .rq-hud-host {
+    --rq-boss: 54px;
+    --rq-pet: 36px;
+  }
+}

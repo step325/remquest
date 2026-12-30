@@ -1,12 +1,18 @@
 /**
  * Le frasi in italiano.
  *
- * Restano fuori i nomi propri: i titoli di livello (Novizio, Leggenda) e i
- * nomi dei mostri non si traducono, come in un gioco doppiato bene.
+ * Restano fuori i titoli di livello (Novizio, Leggenda): sono nomi propri e non
+ * si traducono, come in un gioco doppiato bene. I mostri invece sono creature
+ * comuni, e ognuna ha il suo nome nelle due lingue (it_monsters.ts).
  *
  * `{n}`, `{a}`, `{b}`, `{p}` sono buchi da riempire: il dizionario inglese
  * deve avere gli stessi, e un test lo verifica.
  */
+
+import { IT_MONSTERS } from './it_monsters';
+import { IT_PANEL } from './it_panel';
+import { IT_SHOP } from './it_shop';
+import { IT_THEMES } from './it_themes';
 
 export const IT = {
   // --- Schede ---
@@ -67,10 +73,12 @@ export const IT = {
   'feat.cards': '{n} card ripassate',
   'feat.xp': '{n} XP di sempre',
   'feat.streak': 'Serie di {n} giorni',
+  'feat.days': '{n} giorni di ripasso',
   'feat.combo': 'Serie di {n} colpi',
   'feat.boss': '{n} boss abbattuti',
   'feat.bossFirst': 'Primo boss abbattuto',
   'feat.bestiaryPart': '{n} mostri nel bestiario',
+  'feat.bestiaryFirst': 'Primo volume del bestiario: {n} mostri',
   'feat.bestiary': 'Bestiario completo',
 
   // --- Cronache e bestiario ---
@@ -86,17 +94,7 @@ export const IT = {
   'bestiary.unseen': 'Mai incontrato',
 
   // --- Emporio ---
-  'shop.section': 'Emporio',
-  'shop.coins': '{n} monete',
-  'shop.next': 'Prossimo sblocco',
-  'shop.nextNow': 'Puoi prenderlo adesso · {n} monete',
-  'shop.nextMissing': 'Ti mancano {a} monete su {b}',
-  'shop.wear': 'INDOSSA',
-  'shop.worn': 'INDOSSATO',
-  'shop.refuseUnknown': 'non disponibile',
-  'shop.refuseCoins': 'monete insufficienti',
-  'shop.refuseOwned': 'già tuo',
-  'shop.refuseTokens': 'ne hai già il massimo',
+  ...IT_SHOP,
 
   // --- Articoli in vendita ---
   'item.theme:gameboy': 'Verde tascabile',
@@ -107,6 +105,26 @@ export const IT = {
   'item.theme:forge.desc': 'Brace e ferro battuto',
   'item.theme:parchment': 'Pergamena',
   'item.theme:parchment.desc': 'Fondo chiaro e inchiostro, per chi studia di giorno',
+  'item.theme:alchemy': 'Laboratorio',
+  'item.theme:alchemy.desc': 'Vetreria verdina e macchie che nessuno rivendica. Il piombo è ancora piombo',
+  'item.theme:volcano': 'Vulcano',
+  'item.theme:volcano.desc': 'Ossidiana e lava. Vista eccellente, assicurazione pessima',
+  'item.theme:cathedral': 'Cattedrale',
+  'item.theme:cathedral.desc': 'Pietra chiara e vetri colorati. Qui il silenzio è compreso nel prezzo',
+  'item.theme:clockwork': 'Orologeria',
+  'item.theme:clockwork.desc': 'Ottone, olio e puntualità. Gli ingranaggi sono fermi: pausa sindacale',
+  'item.theme:neon': 'Città al neon',
+  'item.theme:neon.desc': 'Le tre di notte, due insegne accese e ancora un capitolo',
+  'item.theme:terminal': 'Terminale',
+  'item.theme:terminal.desc': 'Fosfori verdi su nero. Sembra che tu stia facendo qualcosa di importantissimo',
+  'item.theme:hoard': 'Tesoro del drago',
+  'item.theme:hoard.desc': 'Oro ovunque. Il proprietario dorme, o così ha lasciato detto',
+  'item.theme:cosmos': 'Cosmo',
+  'item.theme:cosmos.desc': 'Il vuoto, qualche stella e tu che ripassi. Le proporzioni aiutano',
+  'item.theme:aurora': 'Aurora boreale',
+  'item.theme:aurora.desc': 'Il cielo si muove piano. Fuori sono meno trenta, dentro si studia',
+  'item.theme:royal': 'Sala del trono',
+  'item.theme:royal.desc': 'Marmo, oro e velluto. Il trono è scomodo, ma non si dice',
   'item.pet:tome': 'Tomo volante',
   'item.pet:tome.desc': 'Un libro che ti segue e sbircia le risposte',
   'item.pet:cat': 'Gattino',
@@ -122,9 +140,9 @@ export const IT = {
   'item.pet:fire': 'Spiritello di fuoco',
   'item.pet:fire.desc': 'Tiene acceso l\'entusiasmo, letteralmente',
   'item.pet:slime': 'Melmina azzurra',
-  'item.pet:slime.desc': 'Parente pacifico del boss piu\' comune',
+  'item.pet:slime.desc': 'Parente pacifico del boss più comune',
   'item.token': 'Gettone salva-serie',
-  'item.token.desc': 'Assorbe una giornata saltata. Si puo\' ricomprare',
+  'item.token.desc': 'Assorbe una giornata saltata. Si può ricomprare',
 
   // --- Compagno ---
   'mood.asleep': 'Sonnecchia in attesa della prima card',
@@ -137,7 +155,6 @@ export const IT = {
   'prestige.badge': 'Prestigio {n} · dal livello {a}',
 
   // --- HUD della coda ---
-  'hud.boss': 'Boss del giorno',
   'hud.bossDown': 'Boss sconfitto',
   'hud.bossUnknown': 'Boss',
   'hud.level': 'Liv. {n}',
@@ -154,9 +171,10 @@ export const IT = {
   'toast.levelup': 'LIVELLO',
   'toast.mission': 'MISSIONE',
   'toast.bossdown': 'BOSS SCONFITTO',
-  'toast.halfway': 'META\' BATTAGLIA',
+  'toast.halfway': 'METÀ BATTAGLIA',
   'toast.streak': 'SERIE',
   'toast.feat': 'IMPRESA',
+  'toast.featBacklog': 'Imprese che avevi già superato: {n} · +{a} monete',
   'toast.streakDays': '{n} giorni di fila',
   'toast.halfwayBody': 'Il boss è a metà · +{n} monete',
   'toast.tokenSpent': 'gettone speso',
@@ -169,21 +187,7 @@ export const IT = {
   'toast.recapWith': 'Tu e {a}: {b} colpi oggi',
   'toast.recapBossDown': ' · boss abbattuto',
 
-  // --- Impostazioni dentro il pannello ---
-  'settings.section': 'Impostazioni',
-  'settings.langAuto': 'Come RemNote ({n})',
-  'settings.language': 'Lingua',
-  'settings.dayStart': 'La giornata comincia alle',
-  'settings.dayStartNote':
-    'Scegli la stessa ora che hai in RemNote: serie, boss e missioni ripartono da lì.',
-  'settings.coffee': 'OFFRIMI UN CAFFÈ',
-  'settings.coffeeNote': 'Remquest è gratis e resta gratis.',
-  'settings.danger': 'Zona pericolosa',
-  'settings.resetIntro':
-    'Azzera XP, livello, monete, serie di giorni, bestiario, imprese e storico. Quello che hai studiato in RemNote non si tocca.',
-  'settings.resetStart': 'AZZERA I PROGRESSI',
-  'settings.resetAsk': 'Sicuro? Si perdono {a} XP di sempre, {b} monete e {n} mostri del bestiario.',
-  'settings.resetConfirm': 'SÌ, CANCELLA TUTTO',
-  'settings.resetCancel': 'ANNULLA',
-  'settings.resetDone': 'Fatto: progressi azzerati.',
+  ...IT_PANEL,
+  ...IT_MONSTERS,
+  ...IT_THEMES,
 } as const;

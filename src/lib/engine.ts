@@ -10,20 +10,18 @@
 import { AppEvents, type RNPlugin } from '@remnote/plugin-sdk';
 import {
   type DayState,
-  xpFromCardReview,
-  reviewOutcome,
-  bossDamageFrom,
+  applyReview,
   countsAsDone,
-  cardIdFromPayload,
+  reviewOutcome,
   updateStreak,
   canAwardEditingXp,
   clampXp,
-  XP_FIRST_WIN_BONUS,
   XP_EDITING_BLOCK,
   EDITING_XP_DAILY_CAP,
 } from './gamification';
 import { type FxInput, pushFx } from './fx';
-import { MISSION_REWARD, MISSIONS_PER_DAY, missionReward, missionsForDay } from './missions';
+import { MISSION_REWARD, type Mission } from './missions';
+import { settleMissions } from './mission_payout';
 import { levelFromXp, levelProgress } from './levels';
 import { refreshExams } from './read_exams';
 import { measureBoss, applyBossDamage } from './boss';
@@ -40,14 +38,17 @@ import {
   writeWallet,
   readStreak,
   readTotals,
+  readPaidFeats,
   writeDay,
   writeFx,
   writeStreak,
   writeTotals,
+  writePaidFeats,
 } from './storage';
-import { newlyEarned, type Totals } from './feats';
-import { withDay, withPastDay } from './history';
-import { COINS_PER_FEAT, earn, missionCoins } from './wallet';
+import type { Totals } from './feats';
+import { settleFeats } from './feat_payout';
+import { usualCardsFor, withDay, withPastDay } from './history';
+import { COINS_PER_FEAT, earn } from './wallet';
 import { itemById, itemNameKey } from './shop';
 import { recapBody, recapFor } from './recap';
 import { Notifier } from './notifier';
@@ -56,13 +57,6 @@ import { translator } from './i18n/index';
 
 /** Ogni quanto rileggere le date d'esame */
 const EXAM_REFRESH_MS = 30 * 60 * 1000;
-
-/** Missioni completate da uno stato all'altro, fra quelle di oggi */
-function newlyCompleted(before: DayState, after: DayState) {
-  return missionsForDay(after.dayKey).filter(
-    (m) => m.progress(before) < m.target && m.progress(after) >= m.target
-  );
-}
 
 export interface Engine {
   /** Spegne il motore e stacca i suoi ascoltatori */
@@ -97,7 +91,8 @@ export function startEngine(plugin: RNPlugin): Engine {
     const history = await readHistory(plugin);
     const next = withPastDay(history, stored, day.dayKey);
     if (next !== history) await writeHistory(plugin, next);
-    return day;
+    // Fissato adesso per tutta la giornata: e' la misura delle missioni
+    return { ...day, usualCards: usualCardsFor(day, next) };
   };
 
   /**
@@ -129,12 +124,21 @@ export function startEngine(plugin: RNPlugin): Engine {
     const before = await readTotals(plugin);
     const after = change(before);
     await writeTotals(plugin, after);
-    const meritate = newlyEarned(before, after);
-    await payCoins(meritate.length * COINS_PER_FEAT);
+    const giaPagate = await readPaidFeats(plugin);
+    const { fresh, backlog, paid } = settleFeats(before, after, giaPagate);
+    // Prima il segno, poi le monete: se si interrompe a meta' va perso un
+    // accredito, invece di ripeterlo a ogni card.
+    if (paid !== giaPagate) await writePaidFeats(plugin, paid);
+    await payCoins((fresh.length + backlog.length) * COINS_PER_FEAT);
     // La lingua si rilegge a ogni annuncio: cambiarla deve valere subito, e
     // questi eventi sono rari — un giro in piu' nello storage non pesa.
     const t = translator(await readLang(plugin));
-    for (const feat of meritate) {
+    if (backlog.length > 0) {
+      const label = t('toast.featBacklog', { n: backlog.length, a: backlog.length * COINS_PER_FEAT });
+      await emitNow({ kind: 'feat', label });
+      notifier.now();
+    }
+    for (const feat of fresh) {
       await emitNow({ kind: 'feat', label: t(feat.key, { n: feat.target }) });
       notifier.now();
     }
@@ -149,93 +153,67 @@ export function startEngine(plugin: RNPlugin): Engine {
     await writeWallet(plugin, earn(await readWallet(plugin), amount));
   };
 
-  /** Applica una modifica al giorno e segnala livelli e missioni */
-  const awardXp = (mutate: (day: DayState) => { day: DayState; gained: number }) =>
-    serialize(async () => {
-      const before = await currentDay();
-      const base = mutate(before);
+  /** Aggiunge gli XP di sempre e annuncia il livello. Dentro un compito serializzato */
+  const addLifetimeXp = async (gained: number): Promise<void> => {
+    const streak = await readStreak(plugin);
+    const lifetimeXp = streak.lifetimeXp + gained;
+    await writeStreak(plugin, { ...streak, lifetimeXp });
 
-      // Le missioni cadute con questa mossa pagano subito, nella stessa
-      // scrittura: un secondo giro dalla coda per aggiungere gli XP darebbe
-      // alla UI un istante in cui la missione e' completa ma il premio non e'
-      // ancora arrivato.
-      const completed = newlyCompleted(before, base.day);
-      const doneToday = missionsForDay(base.day.dayKey).filter(
-        (m) => m.progress(base.day) >= m.target
-      ).length;
-      const bonus = missionReward(completed.length, doneToday);
-      await payCoins(missionCoins(completed.length, doneToday, MISSIONS_PER_DAY));
+    const level = levelFromXp(lifetimeXp);
+    if (level <= levelFromXp(streak.lifetimeXp)) return;
+    // Prima l'evento, poi l'avviso: il widget legge l'ultimo evento scritto,
+    // quindi deve trovarcelo gia'.
+    await emitNow({ kind: 'levelup', amount: level, label: levelProgress(lifetimeXp).title });
+    notifier.now();
+  };
 
-      const day =
-        bonus > 0 ? { ...base.day, totalXp: base.day.totalXp + bonus } : base.day;
-      const gained = base.gained + bonus;
-      await writeDay(plugin, day);
+  const announceMissions = async (completed: Mission[]): Promise<void> => {
+    if (completed.length === 0) return;
+    const t = translator(await readLang(plugin));
+    for (const mission of completed) {
+      await emitNow({
+        kind: 'mission',
+        label: t(mission.key, { n: mission.target }),
+        amount: MISSION_REWARD,
+      });
+      notifier.now();
+    }
+  };
 
-      if (gained > 0) {
-        const streak = await readStreak(plugin);
-        const levelBefore = levelFromXp(streak.lifetimeXp);
-        const lifetimeXp = streak.lifetimeXp + gained;
-        await writeStreak(plugin, { ...streak, lifetimeXp });
-
-        const levelAfter = levelFromXp(lifetimeXp);
-        if (levelAfter > levelBefore) {
-          // Prima l'evento, poi l'avviso: il widget legge l'ultimo evento
-          // scritto, quindi deve trovarcelo gia'.
-          await emitNow({
-            kind: 'levelup',
-            amount: levelAfter,
-            label: levelProgress(lifetimeXp).title,
-          });
-          notifier.now();
-        }
-      }
-
-      const t = translator(await readLang(plugin));
-      for (const mission of completed) {
-        await emitNow({
-          kind: 'mission',
-          label: t(mission.key, { n: mission.target }),
-          amount: MISSION_REWARD,
-        });
-        notifier.now();
-      }
-      return { day, gained };
-    });
+  /**
+   * Scrive la giornata cambiata, paga le missioni cadute e segnala il livello.
+   *
+   * Le missioni pagano nella stessa scrittura: un secondo giro per aggiungere
+   * gli XP darebbe alla UI un istante in cui la missione e' completa ma il
+   * premio non e' ancora arrivato. Da chiamare dentro un compito serializzato, e
+   * da chiunque tocchi la giornata: anche la serie di colpi e la caduta del boss
+   * completano missioni.
+   */
+  const commitDay = async (before: DayState, changed: DayState, earned = 0): Promise<number> => {
+    const { day, completed, xp, coins } = settleMissions(changed);
+    await payCoins(coins);
+    if (day !== before) await writeDay(plugin, day);
+    const gained = earned + xp;
+    if (gained > 0) await addLifetimeXp(gained);
+    await announceMissions(completed);
+    return gained;
+  };
 
   // --- Card completata: XP di ripasso, danno al boss, bonus, streak ---
   const onCompleteCard = (payload: unknown) => {
     if (!isCardReview(payload)) return;
-    const outcome = reviewOutcome(payload);
     // Il caso sta qui e non dentro le regole: quelle restano funzioni pure e
     // verificabili, il tiro di dado lo fa chi le chiama.
-    const { damage, critical } = bossDamageFrom(outcome, Math.random());
-    const done = countsAsDone(outcome);
+    const roll = Math.random();
 
-    void awardXp((day) => {
-      const cardId = cardIdFromPayload(payload);
-      // Una card dimenticata non e' una prima vittoria: tornera' in coda e
-      // l'occasione di vincerla e' ancora davanti.
-      const isFirstWin = done && cardId != null && !day.firstWinIds.includes(cardId);
-      const gained = xpFromCardReview(payload) + (isFirstWin ? XP_FIRST_WIN_BONUS : 0);
-
-      return {
-        gained,
-        day: {
-          ...day,
-          totalXp: day.totalXp + gained,
-          // Chi dimentica non ha finito la card: torna in coda e non conta
-          // ne' per il boss ne' per le missioni.
-          cardsDone: day.cardsDone + (done ? 1 : 0),
-          bossDamage: day.bossDamage + damage,
-          crits: day.crits + (critical ? 1 : 0),
-          easyCards: day.easyCards + (outcome === 'easy' ? 1 : 0),
-          firstWinIds: isFirstWin ? [...day.firstWinIds, cardId] : day.firstWinIds,
-        },
-      };
+    void serialize(async () => {
+      const before = await currentDay();
+      const step = applyReview(before, payload, roll);
+      return { ...step, gained: await commitDay(before, step.day, step.gained) };
     })
       // Solo le card colpiscono il boss: gli XP degli appunti non lo toccano,
-      // per questo il colpo parte da qui e non da dentro awardXp.
-      .then(({ gained }) =>
+      // per questo il colpo parte da qui e non da dentro commitDay.
+      .then(({ gained, damage, critical, done }) =>
         serialize(async () => {
           // "Forgot" e le interazioni che non sono risposte: il boss non
           // incassa niente e la serie di colpi si spezza.
@@ -247,7 +225,7 @@ export function startEngine(plugin: RNPlugin): Engine {
           // La serie piu' lunga si sa solo dopo aver scritto il colpo: e' la
           // combo a contarla, e vive nel canale degli effetti.
           const day = await currentDay();
-          if (fx.combo > day.bestCombo) await writeDay(plugin, { ...day, bestCombo: fx.combo });
+          if (fx.combo > day.bestCombo) await commitDay(day, { ...day, bestCombo: fx.combo });
 
           await bumpTotals((t) => ({
             ...t,
@@ -274,10 +252,15 @@ export function startEngine(plugin: RNPlugin): Engine {
         label: salvata ? t('toast.tokenSpent') : undefined,
       });
       notifier.now();
-      await bumpTotals((t) => ({ ...t, bestStreak: Math.max(t.bestStreak, updated.bestStreak) }));
+      await bumpTotals((t) => ({
+        ...t,
+        days: t.days + 1,
+        bestStreak: Math.max(t.bestStreak, updated.bestStreak),
+      }));
     });
 
-    if (damage > 0) void damageBoss();
+    // Una card dimenticata non fa danno: niente da ricalcolare
+    if (countsAsDone(reviewOutcome(payload))) void damageBoss();
   };
 
   // --- Editing: un blocco di XP ogni 5 minuti di attivita', con tetto ---
@@ -286,16 +269,16 @@ export function startEngine(plugin: RNPlugin): Engine {
     if (!canAwardEditingXp(lastEditingXpAt, now)) return;
     lastEditingXpAt = now;
 
-    void awardXp((day) => {
+    void serialize(async () => {
+      const day = await currentDay();
       const gained = clampXp(XP_EDITING_BLOCK, day.editingXpToday, EDITING_XP_DAILY_CAP);
-      return {
-        gained,
-        day: {
-          ...day,
-          totalXp: day.totalXp + gained,
-          editingXpToday: day.editingXpToday + gained,
-        },
+      if (gained === 0) return;
+      const changed = {
+        ...day,
+        totalXp: day.totalXp + gained,
+        editingXpToday: day.editingXpToday + gained,
       };
+      await commitDay(day, changed, gained);
     });
   };
 
@@ -309,7 +292,12 @@ export function startEngine(plugin: RNPlugin): Engine {
    */
   const planBoss = () => serialize(() => measureBoss(bossDeps));
   /** Solo il danno delle card fatte: leggero, si fa ad ogni card */
-  const damageBoss = () => serialize(() => applyBossDamage(bossDeps));
+  const damageBoss = () =>
+    serialize(async () => {
+      if (!(await applyBossDamage(bossDeps))) return;
+      const day = await currentDay();
+      await commitDay(day, day);
+    });
 
   /**
    * Fissa la giornata nello storico.

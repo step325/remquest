@@ -1,0 +1,165 @@
+/*
+ * Temi all'aperto e al buio: abisso, bosco, palude, autunno.
+ *
+ * Stesse variabili di pixel.css, piu' una: `--rq-weave`, il colore della trama
+ * di fondo. Sta sempre fra --px-void e --px-panel (o dalla parte opposta del
+ * testo), cosi' il contrasto misurato sui due fondi vale anche sulla trama.
+ */
+
+/*
+ * Abisso: verde petrolio, non blu, perche' il blu e' gia' del tema di serie.
+ *
+ * La luce viene tutta da chi ci vive: il ciano bioluminescente fa la barra del
+ * livello, il corallo fa il sangue, l'oro e' la lanterna del pesce sbagliato.
+ */
+.px.theme-ocean {
+  --px-void: #02131a;
+  --px-panel: #06272f;
+  --px-panel-up: #0c3a43;
+  --px-line: #1d6b74; /* riflesso sul fondale */
+  --px-dim: #6da3a8;
+  --px-soft: #a3cfd0;
+  --px-ink: #e2faf6;
+  --px-light: #ffffff;
+  --px-gold: #f5d565; /* la lanterna, con un pesce attaccato */
+  --px-gold-dark: #a07c1c;
+  --px-blood: #ff5f73; /* corallo */
+  --px-blood-dark: #8c2440;
+  --px-leaf: #86d957; /* alghe */
+  --px-leaf-dark: #3f8428;
+  --px-sky: #5a9bff;
+  --px-flame: #ff9c5a;
+  --px-mana: #3fe8d8; /* bioluminescenza */
+  --px-mana-dark: #178a86;
+  --px-notch: rgba(2, 19, 26, 0.55);
+  --rq-weave: #06272f;
+}
+
+/* La luce scende a gradoni e si spegne: e' profondita', non sfumatura */
+.px.theme-ocean.rq {
+  background-image:
+    radial-gradient(circle, var(--px-line) 1px, transparent 1.5px),
+    radial-gradient(circle, var(--px-line) 1px, transparent 1.5px),
+    linear-gradient(
+      180deg,
+      #06272f 0 12%,
+      #05212a 12% 28%,
+      #041c24 28% 48%,
+      #03171f 48% 72%,
+      transparent 72%
+    );
+  background-size: 74px 118px, 112px 86px, 100% 100%;
+  background-position: 12px 30px, 60px 8px, 0 0;
+}
+
+/*
+ * Bosco antico: sottobosco verde muschio, cornici di corteccia.
+ *
+ * Il bordo marrone e' quello che lo tiene lontano dal Game Boy: il verde sta
+ * sotto, il legno intorno, e il sole passa solo dove c'e' scritto qualcosa.
+ */
+.px.theme-forest {
+  --px-void: #0e1609;
+  --px-panel: #1d2b13;
+  --px-panel-up: #2c3e1c;
+  --px-line: #7a5a34; /* corteccia */
+  --px-dim: #96a676;
+  --px-soft: #c3cfa4;
+  --px-ink: #f2f5dc;
+  --px-light: #fffff0;
+  --px-gold: #f2cf5b; /* raggio fra i rami */
+  --px-gold-dark: #967420;
+  --px-blood: #e8604c; /* amanita, da non assaggiare */
+  --px-blood-dark: #7d2a1e;
+  --px-leaf: #7ed348;
+  --px-leaf-dark: #3e7f22;
+  --px-sky: #78bfd0; /* il cielo che si vede da sotto */
+  --px-flame: #f0964a;
+  --px-mana: #c79cf0; /* campanule */
+  --px-mana-dark: #7a4fa8;
+  --px-notch: rgba(14, 22, 9, 0.55);
+  --rq-weave: #15200d;
+}
+
+/* Tronchi in fondo, a passo irregolare: due ritmi che non coincidono mai */
+.px.theme-forest.rq {
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 34px, var(--rq-weave) 34px 46px, transparent 46px 94px),
+    repeating-linear-gradient(90deg, transparent 0 12px, #121b0b 12px 18px, transparent 18px 58px);
+}
+
+/*
+ * Palude: fango prugna, bordi verde acido.
+ *
+ * Una palude verde su verde sarebbe stata il bosco con l'umidita'. Qui il
+ * fondo e' il fango e il verde e' il veleno: compare solo sugli spigoli e
+ * sulle cose che contano, che e' il modo in cui il veleno si fa notare.
+ */
+.px.theme-swamp {
+  --px-void: #150d16;
+  --px-panel: #28192a;
+  --px-panel-up: #3a263b;
+  --px-line: #647a1c; /* schiuma sul bordo */
+  --px-dim: #a18fa0;
+  --px-soft: #cfc0c8;
+  --px-ink: #f1f6d6;
+  --px-light: #fdffe8;
+  --px-gold: #cdea35; /* veleno, purissimo */
+  --px-gold-dark: #73880f;
+  --px-blood: #f0566a;
+  --px-blood-dark: #7e1f3a;
+  --px-leaf: #3fc26a; /* lenticchie d'acqua */
+  --px-leaf-dark: #1c6f3b;
+  --px-sky: #58b8c0; /* gas di palude */
+  --px-flame: #f0913c;
+  --px-mana: #d07cf0; /* spore */
+  --px-mana-dark: #7d3a9c;
+  --px-notch: rgba(21, 13, 22, 0.55);
+  --rq-weave: #21141f;
+}
+
+/* Bolle che salgono dal fango: anelli, non puntini, senno' sono stelle */
+.px.theme-swamp.rq {
+  background-image:
+    radial-gradient(circle, transparent 5px, #332134 5px 7px, transparent 7px),
+    radial-gradient(circle, transparent 2px, #2e1e31 2px 4px, transparent 4px),
+    repeating-linear-gradient(0deg, var(--rq-weave) 0 6px, transparent 6px 26px);
+  background-size: 96px 132px, 58px 78px, auto;
+  background-position: 8px 20px, 34px 50px, 0 0;
+}
+
+/*
+ * Autunno: nebbia grigia, foglie accese.
+ *
+ * L'unico tema scuro con il fondo grigio: la nebbia toglie colore a tutto
+ * tranne che alle foglie, e quindi le barre sono le foglie.
+ */
+.px.theme-autumn {
+  --px-void: #24282a;
+  --px-panel: #32373a;
+  --px-panel-up: #41474a;
+  --px-line: #b0592c; /* rami bagnati di ruggine */
+  --px-dim: #adb0ab;
+  --px-soft: #d2d2ca;
+  --px-ink: #f8f1e4;
+  --px-light: #fffaf0;
+  --px-gold: #f5bd3f; /* ginkgo */
+  --px-gold-dark: #a5741a;
+  --px-blood: #f0705e; /* acero */
+  --px-blood-dark: #82281e;
+  --px-leaf: #adc052; /* le ultime verdi, che non hanno capito */
+  --px-leaf-dark: #69782a;
+  --px-sky: #8fbcd2;
+  --px-flame: #ff9440;
+  --px-mana: #dfa0cc; /* bacche e brugo */
+  --px-mana-dark: #8d4f7e;
+  --px-notch: rgba(36, 40, 42, 0.55);
+  --rq-weave: #2d3235;
+}
+
+/* Banchi di nebbia: fasce a bordo netto, con due passi diversi */
+.px.theme-autumn.rq {
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0 58px, var(--rq-weave) 58px 84px, transparent 84px 126px),
+    repeating-linear-gradient(180deg, transparent 0 22px, #292d30 22px 40px, transparent 40px 94px);
+}

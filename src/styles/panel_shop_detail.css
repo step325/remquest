@@ -1,0 +1,169 @@
+/* Gli stati delle caselle e l'articolo scelto, visto da vicino. */
+
+/* --- Stati --- */
+
+.rq-tile.is-buy .rq-tile-say,
+.rq-tile.is-owned .rq-tile-say {
+  color: var(--px-ink);
+}
+
+/* Alla portata: il bordo si accende, ma il pieno d'oro resta a chi e' in uso */
+.rq-tile.is-buy:not([aria-expanded='true'], :hover) {
+  border-color: var(--px-gold-dark);
+}
+
+.rq-tile.is-owned .rq-tile-say::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  background: var(--px-leaf);
+}
+
+/* L'unica casella piena d'oro: quella che si ha addosso */
+.rq-tile.is-worn .rq-tile-info {
+  background: var(--px-gold);
+  color: var(--px-void);
+}
+
+/* --- Il gettone, solo sul suo scaffale: casella coricata --- */
+
+.rq-tile.is-wide {
+  flex-direction: row;
+  align-items: stretch;
+  text-align: left;
+}
+
+.rq-tile.is-wide .rq-tile-niche {
+  flex: none;
+  width: 72px;
+  height: auto;
+  min-height: 50px;
+}
+
+.rq-tile.is-wide .rq-tile-info {
+  flex: none;
+  width: 88px;
+}
+
+.rq-tile-name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--px-unit) * 2);
+  min-width: 0;
+  padding: 0 calc(var(--px-unit) * 4);
+  line-height: 1.2;
+  color: var(--px-ink);
+}
+
+.rq-pips {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--px-soft);
+}
+
+.rq-pip {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: var(--px-unit) solid var(--px-line);
+}
+
+.rq-pips-say {
+  margin-left: 3px;
+}
+
+.rq-pip.is-full {
+  border-color: var(--px-gold);
+  background: var(--px-gold);
+}
+
+/* --- Dettaglio --- */
+
+.rq-detail {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(var(--px-unit) * 4);
+  padding: calc(var(--px-unit) * 4);
+  border: var(--px-unit) solid var(--px-ink);
+  background: var(--px-panel);
+}
+
+.rq-detail-niche {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(var(--px-unit) * 2);
+  min-width: 92px;
+  min-height: 88px;
+  padding: 0 calc(var(--px-unit) * 2);
+  background: var(--px-void);
+}
+
+/* La lampada e' accesa solo sopra quello che si sta usando */
+.rq-detail-niche.is-worn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--px-gold);
+  opacity: 0.22;
+  clip-path: polygon(38% 0, 62% 0, 62% 25%, 72% 25%, 72% 50%, 82% 50%, 82% 75%, 92% 75%, 92% 100%, 8% 100%, 8% 75%, 18% 75%, 18% 50%, 28% 50%, 28% 25%, 38% 25%);
+}
+
+.rq-detail-niche > * {
+  position: relative;
+  flex: none;
+}
+
+.rq-detail-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--px-ink);
+}
+
+.rq-detail-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--px-unit) * 1) calc(var(--px-unit) * 5);
+  margin: calc(var(--px-unit) * 2) 0;
+}
+
+.rq-detail-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--px-soft);
+}
+
+/* --- Assaggio del tema --- */
+
+.rq-swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 44px;
+  margin-bottom: calc(var(--px-unit) * 4);
+  padding: calc(var(--px-unit) * 1);
+  background: var(--px-panel);
+  border: var(--px-unit) solid var(--px-line);
+}
+
+.rq-swatch-text {
+  font-family: var(--px-title);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--px-ink);
+}
+
+.rq-swatch-bar {
+  height: 6px;
+}

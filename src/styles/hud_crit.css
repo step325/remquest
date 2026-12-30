@@ -1,0 +1,110 @@
+/*
+ * Il critico e l'ira di meta' vita.
+ *
+ * Il critico non e' un colpo piu' grande, e' un'altra scena: carica lunga,
+ * scatto con la scia, fermo immagine sull'impatto, due tagli incrociati, il
+ * mostro sbalzato in aria e la terra che trema.
+ */
+
+.rq-pet.is-crit {
+  animation: rq-charge 0.8s steps(2, end);
+}
+
+.rq-pet-echo {
+  opacity: 0;
+  animation: rq-echo 0.16s steps(2, end) 0.2s;
+}
+
+.rq-boss-body.is-crit {
+  animation: rq-launch 0.7s steps(3, end) var(--rq-hit-crit);
+}
+
+.rq-boss-body.is-crit .rq-flash {
+  animation: rq-flash 0.26s linear var(--rq-hit-crit);
+}
+
+/* Trema la scena, mai le targhe: la vita del boss si deve poter leggere */
+.rq-strike.is-crit {
+  inset: -22%;
+  width: 144%;
+  height: 144%;
+}
+
+.is-crit > .rq-slash > .rq-frame-0 {
+  animation: rq-blink 0.07s steps(1, end) var(--rq-hit-crit);
+}
+.is-crit > .rq-slash > .rq-frame-1 {
+  animation: rq-cross 0.2s steps(2, end) calc(var(--rq-hit-crit) + 70ms);
+}
+.is-crit > .rq-slash > .rq-frame-2 {
+  animation: rq-blink 0.12s steps(1, end) calc(var(--rq-hit-crit) + 270ms);
+}
+
+.is-crit > .rq-shard {
+  animation: rq-fly 0.65s steps(3, end) calc(var(--rq-hit-crit) + 70ms);
+}
+
+/* --- Meta' vita --- */
+
+/* Il colpo che l'ha provocata finisce prima: due reazioni insieme sarebbero
+   una macchia sola. */
+.is-enraged .rq-boss-roar {
+  animation: rq-roar 0.8s steps(2, end) 0.45s;
+}
+
+.rq-rage {
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+  opacity: 0;
+  animation: rq-rage 0.8s steps(2, end) 0.45s;
+}
+
+/* --- Fotogrammi --- */
+
+/* Il 30% di otto decimi e' l'istante `--rq-hit-crit` */
+@keyframes rq-charge {
+  0%, 100% { transform: translate(0, 0); }
+  8% { transform: translate(-10px, 0) scale(1.14, 0.78); }
+  14% { transform: translate(-13px, 0) scale(1.18, 0.74); }
+  22% { transform: translate(-11px, 0) scale(1.18, 0.74); }
+  30%, 52% { transform: translate(calc(var(--rq-reach) + 8px), -14px) rotate(18deg) scale(1.16); }
+  72% { transform: translate(calc(var(--rq-reach) * 0.35), -24px) rotate(-10deg); }
+  88% { transform: translate(0, 0) scale(1.14, 0.84); }
+}
+
+@keyframes rq-echo {
+  0% { transform: translate(-40%, 4px) scale(0.95); opacity: 0.7; }
+  100% { transform: translate(-90%, 8px) scale(0.8); opacity: 0; }
+}
+
+@keyframes rq-launch {
+  /* Fermo immagine: il mostro resta li' un attimo, schiacciato dal colpo */
+  0%, 18% { transform: translate(6px, 0) rotate(5deg) scale(0.86, 1.1); }
+  42% { transform: translate(20px, -20px) rotate(17deg); }
+  62% { transform: translate(18px, 0) scale(1.18, 0.78); }
+  76% { transform: translate(8px, -5px) rotate(-3deg); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes rq-cross {
+  0% { transform: scale(0.75); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1.2); opacity: 0; }
+}
+
+@keyframes rq-roar {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.1, 0.82); }
+  30%, 45% { transform: scale(1.12, 1.14) rotate(-3deg); }
+  55%, 70% { transform: scale(1.12, 1.14) rotate(3deg); }
+  85% { transform: scale(1.04, 0.95); }
+}
+
+@keyframes rq-rage {
+  0%, 15% { transform: scale(0.5); opacity: 0; }
+  30% { transform: scale(1.1); opacity: 0.9; }
+  55% { transform: scale(1.25) rotate(8deg); opacity: 0.9; }
+  75% { transform: scale(1.15) rotate(-6deg); opacity: 0.7; }
+  100% { transform: scale(1.35); opacity: 0; }
+}

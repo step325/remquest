@@ -7,6 +7,7 @@ import {
   busiestDay,
   freshHistory,
   normalizeHistory,
+  usualCardsFor,
   withDay,
   withPastDay,
 } from '../../src/lib/history';
@@ -147,5 +148,24 @@ test('withPastDay', async (t) => {
     assert.equal(withPastDay(h, giornata('2026-08-01', 10), oggi), h);
     assert.equal(withPastDay(h, giornata('2026-07-31', 0), oggi), h);
     assert.equal(withPastDay(h, giornata(oggi, 5), oggi), h);
+  });
+});
+
+test('usualCardsFor', async (t) => {
+  const riga = (day: string, cards: number) => ({ day, cards, xp: 0, won: true });
+  const storia = [riga('2027-01-01', 20), riga('2027-01-02', 41), riga('2027-01-05', 200)];
+
+  await t.test('e\' la media dei giorni prima di oggi', () => {
+    // Quello di oggi resta fuori: gli obiettivi salirebbero mentre li si insegue.
+    assert.equal(usualCardsFor(freshDayState('2027-01-05'), storia), 31);
+  });
+
+  await t.test('il numero fissato a inizio giornata vince', () => {
+    assert.equal(usualCardsFor({ ...freshDayState('2027-01-05'), usualCards: 12 }, storia), 12);
+  });
+
+  await t.test('una giornata gia\' cominciata senza quel numero resta com\'era', () => {
+    // Succede a chi aggiorna a meta' giornata: missioni fisse fino a domani.
+    assert.equal(usualCardsFor({ ...freshDayState('2027-01-05'), cardsDone: 3 }, storia), 0);
   });
 });

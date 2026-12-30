@@ -1,7 +1,7 @@
 /**
  * Il bestiario che si riempie — logica pura.
  *
- * Ventisei mostri di cui se ne vede uno al giorno e poi piu' nessuno: senza un
+ * Decine di mostri di cui se ne vede uno al giorno e poi piu' nessuno: senza un
  * elenco che resta, il bestiario e' lavoro buttato. Qui si tiene traccia di chi
  * si e' incontrato e di chi si e' abbattuto, che sono due cose diverse — la
  * prima capita da sola, la seconda bisogna meritarsela.

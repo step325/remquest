@@ -11,6 +11,15 @@ test('xpForLevel', async (t) => {
     assert.equal(xpForLevel(5), 1000);
   });
 
+  await t.test('la curva pubblicata non diventa mai piu\' ripida', () => {
+    // Il livello si ricalcola dagli XP di sempre: alzare una soglia lo farebbe
+    // scendere a chi ce l'ha gia'. Per rallentare si toccano gli XP guadagnati.
+    for (let xp = 0; xp <= 2_000_000; xp += 37) {
+      const pubblicato = Math.floor((1 + Math.sqrt(1 + (8 * xp) / 100)) / 2);
+      assert.ok(levelFromXp(xp) >= pubblicato, `a ${xp} XP si perde un livello`);
+    }
+  });
+
   await t.test('livelli sotto 1 non costano nulla', () => {
     assert.equal(xpForLevel(0), 0);
     assert.equal(xpForLevel(-3), 0);
@@ -66,6 +75,23 @@ test('levelProgress', async (t) => {
       assert.ok(p.percent >= 0 && p.percent <= 100, `xp=${xp} -> ${p.percent}`);
       assert.ok(p.xpIntoLevel >= 0 && p.xpIntoLevel < p.xpForNextLevel);
     }
+  });
+
+  await t.test('i titoli dei primi otto livelli restano quelli', () => {
+    const titoli = [1, 2, 3, 4, 5, 6, 7, 8].map((l) => levelProgress(xpForLevel(l)).title);
+    assert.deepEqual(titoli, ['Novizio', 'Apprendista', 'Studioso', 'Esperto', 'Veterano', 'Maestro', 'Gran Maestro', 'Leggenda']);
+  });
+
+  await t.test('dopo Leggenda ne arrivano altri, ogni volta uno nuovo', () => {
+    // Il regolare e' Leggenda dopo una settimana e arriva oltre il cinquanta in
+    // un anno: con otto titoli, per cinquanta livelli non cambiava piu' niente.
+    const titoli: string[] = [];
+    for (let l = 1; l <= 80; l++) {
+      const { title } = levelProgress(xpForLevel(l));
+      if (title !== titoli[titoli.length - 1]) titoli.push(title);
+    }
+    assert.ok(titoli.length >= 15, titoli.join(', '));
+    assert.equal(new Set(titoli).size, titoli.length, 'un titolo superato non torna');
   });
 
   await t.test('il titolo esiste anche oltre l\'ultimo previsto', () => {

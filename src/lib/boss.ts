@@ -100,17 +100,19 @@ async function recordSeen(deps: BossDeps, monster: Monster): Promise<void> {
  * come rispondi: chi risponde sempre "Partially recalled" arriverebbe in fondo
  * alla giornata con il boss ancora in piedi, che e' una punizione per aver
  * studiato. Chi risponde bene invece lo abbatte in anticipo, ed e' voluto.
+ *
+ * Dice se il boss e' caduto adesso: chi chiama ha una missione da pagare.
  */
-export async function applyBossDamage(deps: BossDeps): Promise<void> {
+export async function applyBossDamage(deps: BossDeps): Promise<boolean> {
   const day = await deps.currentDay();
   const boss = await readBoss(deps.plugin, day.dayKey);
-  if (boss.maxHp === 0) return; // il boss non e' ancora stato misurato
+  if (boss.maxHp === 0) return false; // il boss non e' ancora stato misurato
 
   const remaining = bossRemaining(boss.maxHp, boss.cardsPlanned, day);
   // Un boss a terra senza premio va comunque pagato: la misura puo' averlo
   // trovato gia' a zero e averlo scritto prima che si passasse di qui.
   const daPremiare = remaining === 0 && day.queueCleared === 0;
-  if (remaining === boss.remaining && !daPremiare) return;
+  if (remaining === boss.remaining && !daPremiare) return false;
 
   if (remaining !== boss.remaining) await writeBoss(deps.plugin, { ...boss, remaining });
 
@@ -141,5 +143,6 @@ export async function applyBossDamage(deps: BossDeps): Promise<void> {
       monstersDefeated: next.defeated.length,
     }));
   }
+  return daPremiare;
 }
 

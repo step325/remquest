@@ -1,13 +1,18 @@
 /**
  * The English strings.
  *
- * Proper names stay as they are: level titles (Novizio, Leggenda) and monster
- * names are not translated, the way a well-dubbed game leaves them.
+ * Level titles (Novizio, Leggenda) are proper names and stay as they are, the
+ * way a well-dubbed game leaves them. Monsters are plain creatures and have a
+ * name in each language (en_monsters.ts).
  *
  * The `{n}`, `{a}`, `{b}`, `{p}` holes must match the Italian ones — a test
  * checks that they do.
  */
 
+import { EN_MONSTERS } from './en_monsters';
+import { EN_PANEL } from './en_panel';
+import { EN_SHOP } from './en_shop';
+import { EN_THEMES } from './en_themes';
 import type { IT } from './it';
 
 export const EN: Record<keyof typeof IT, string> = {
@@ -69,10 +74,12 @@ export const EN: Record<keyof typeof IT, string> = {
   'feat.cards': '{n} cards reviewed',
   'feat.xp': '{n} XP all time',
   'feat.streak': '{n} day streak',
+  'feat.days': '{n} days of review',
   'feat.combo': 'Streak of {n} hits',
   'feat.boss': '{n} bosses defeated',
   'feat.bossFirst': 'First boss defeated',
   'feat.bestiaryPart': '{n} monsters in the bestiary',
+  'feat.bestiaryFirst': 'Bestiary, first volume: {n} monsters',
   'feat.bestiary': 'Full bestiary',
 
   // --- Chronicle and bestiary ---
@@ -88,17 +95,7 @@ export const EN: Record<keyof typeof IT, string> = {
   'bestiary.unseen': 'Never met',
 
   // --- Shop ---
-  'shop.section': 'Shop',
-  'shop.coins': '{n} coins',
-  'shop.next': 'Next unlock',
-  'shop.nextNow': 'You can take it now · {n} coins',
-  'shop.nextMissing': '{a} coins short of {b}',
-  'shop.wear': 'WEAR',
-  'shop.worn': 'WORN',
-  'shop.refuseUnknown': 'not available',
-  'shop.refuseCoins': 'not enough coins',
-  'shop.refuseOwned': 'already yours',
-  'shop.refuseTokens': 'you already have the most',
+  ...EN_SHOP,
 
   // --- Goods ---
   'item.theme:gameboy': 'Pocket Green',
@@ -109,6 +106,26 @@ export const EN: Record<keyof typeof IT, string> = {
   'item.theme:forge.desc': 'Embers and wrought iron',
   'item.theme:parchment': 'Parchment',
   'item.theme:parchment.desc': 'Light paper and ink, for studying by day',
+  'item.theme:alchemy': 'Laboratory',
+  'item.theme:alchemy.desc': 'Greenish glassware and stains nobody will own up to. The lead is still lead',
+  'item.theme:volcano': 'Volcano',
+  'item.theme:volcano.desc': 'Obsidian and lava. Excellent view, terrible insurance',
+  'item.theme:cathedral': 'Cathedral',
+  'item.theme:cathedral.desc': 'Pale stone and coloured glass. Silence is included in the price',
+  'item.theme:clockwork': 'Clockwork',
+  'item.theme:clockwork.desc': 'Brass, oil and punctuality. The gears are not turning: union break',
+  'item.theme:neon': 'Neon City',
+  'item.theme:neon.desc': 'Three in the morning, two signs still lit and one more chapter',
+  'item.theme:terminal': 'Terminal',
+  'item.theme:terminal.desc': 'Green phosphor on black. Makes you look terribly busy',
+  'item.theme:hoard': 'Dragon\'s Hoard',
+  'item.theme:hoard.desc': 'Gold everywhere. The owner is asleep, or so he left word',
+  'item.theme:cosmos': 'Cosmos',
+  'item.theme:cosmos.desc': 'The void, a few stars and you, reviewing. It helps with proportion',
+  'item.theme:aurora': 'Northern Lights',
+  'item.theme:aurora.desc': 'The sky moves slowly. Minus thirty outside, revision inside',
+  'item.theme:royal': 'Throne Room',
+  'item.theme:royal.desc': 'Marble, gold and velvet. The throne is uncomfortable, but one does not say so',
   'item.pet:tome': 'Flying tome',
   'item.pet:tome.desc': 'A book that follows you and peeks at the answers',
   'item.pet:cat': 'Kitten',
@@ -139,7 +156,6 @@ export const EN: Record<keyof typeof IT, string> = {
   'prestige.badge': 'Prestige {n} · since level {a}',
 
   // --- Queue HUD ---
-  'hud.boss': 'Boss of the day',
   'hud.bossDown': 'Boss down',
   'hud.bossUnknown': 'Boss',
   'hud.level': 'Lv. {n}',
@@ -159,6 +175,7 @@ export const EN: Record<keyof typeof IT, string> = {
   'toast.halfway': 'HALFWAY',
   'toast.streak': 'STREAK',
   'toast.feat': 'DEED',
+  'toast.featBacklog': 'Deeds you had already earned: {n} · +{a} coins',
   'toast.streakDays': '{n} day streak',
   'toast.halfwayBody': 'The boss is halfway down · +{n} coins',
   'toast.tokenSpent': 'streak token spent',
@@ -171,21 +188,7 @@ export const EN: Record<keyof typeof IT, string> = {
   'toast.recapWith': 'You and {a}: {b} hits today',
   'toast.recapBossDown': ' · boss down',
 
-  // --- Settings inside the panel ---
-  'settings.section': 'Settings',
-  'settings.langAuto': 'Same as RemNote ({n})',
-  'settings.language': 'Language',
-  'settings.dayStart': 'The day starts at',
-  'settings.dayStartNote':
-    'Pick the hour you use in RemNote: streak, boss and quests start over then.',
-  'settings.coffee': 'BUY ME A COFFEE',
-  'settings.coffeeNote': 'Remquest is free and stays free.',
-  'settings.danger': 'Danger zone',
-  'settings.resetIntro':
-    'Wipes XP, level, coins, streak, bestiary, deeds and history. What you have studied in RemNote is untouched.',
-  'settings.resetStart': 'WIPE MY PROGRESS',
-  'settings.resetAsk': 'Sure? You lose {a} lifetime XP, {b} coins and {n} monsters in the bestiary.',
-  'settings.resetConfirm': 'YES, WIPE IT ALL',
-  'settings.resetCancel': 'CANCEL',
-  'settings.resetDone': 'Done: progress wiped.',
+  ...EN_PANEL,
+  ...EN_MONSTERS,
+  ...EN_THEMES,
 };

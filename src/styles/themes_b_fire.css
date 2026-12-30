@@ -1,0 +1,85 @@
+/* Temi rari che scottano o luccicano: vulcano, orologeria, tesoro del drago. */
+
+/*
+ * Vulcano: ossidiana e lava.
+ *
+ * La Fucina e' ferro bruno e brace; qui la roccia e' un vetro nero che tira al
+ * viola freddo, e la lava sta solo nelle crepe, cioe' nei bordi.
+ */
+.px.theme-volcano {
+  --px-void: #0c090e; /* ossidiana */
+  --px-panel: #1a141d;
+  --px-panel-up: #2b1f2b;
+  --px-line: #c93a12; /* crepe */
+  --px-dim: #a3808a;
+  --px-soft: #d6b8b8; /* cenere */
+  --px-ink: #fff0e2;
+  --px-light: #ffffff;
+  --px-gold: #ffc02e; /* lava appena uscita */
+  --px-gold-dark: #b06a00;
+  --px-blood: #f2322b;
+  --px-blood-dark: #861010;
+  --px-leaf: #9cc23a; /* zolfo */
+  --px-leaf-dark: #587312;
+  --px-sky: #8fa9d6; /* vapore */
+  --px-flame: #ff7420;
+  --px-mana: #e0689a; /* il cielo sopra il cratere */
+  --px-mana-dark: #8a2f5c;
+  --px-notch: rgba(12, 9, 14, 0.6);
+}
+
+/*
+ * Orologeria: ottone lucido su lamiera verde petrolio.
+ *
+ * L'ottone sul marrone diventa cuoio. Sul petrolio, che e' il suo contrario,
+ * torna metallo.
+ */
+.px.theme-clockwork {
+  --px-void: #0a1716; /* olio di macchina */
+  --px-panel: #14292a; /* lamiera verniciata */
+  --px-panel-up: #1f3b3b;
+  --px-line: #a87832; /* ottone */
+  --px-dim: #a69877;
+  --px-soft: #d6c8a2;
+  --px-ink: #f8edcf; /* smalto del quadrante */
+  --px-light: #fffbef;
+  --px-gold: #f0b742;
+  --px-gold-dark: #94651a;
+  --px-blood: #d64a3a; /* lancetta dei secondi */
+  --px-blood-dark: #7d2018;
+  --px-leaf: #5cc08a; /* rame ossidato */
+  --px-leaf-dark: #2a7350;
+  --px-sky: #7fc4dc; /* vapore in pressione */
+  --px-flame: #e8803c; /* rame lucido */
+  --px-mana: #cf9ae0; /* scintilla galvanica */
+  --px-mana-dark: #7c4a90;
+  --px-notch: rgba(10, 23, 22, 0.6);
+}
+
+/*
+ * Tesoro del drago: pelle granata e oro vero.
+ *
+ * Il fondo e' il padrone di casa, non la grotta: l'oro risalta di piu' sopra
+ * chi non ha intenzione di darlo via.
+ */
+.px.theme-hoard {
+  --px-void: #1c0610; /* sotto l'ala */
+  --px-panel: #350d1c; /* squame */
+  --px-panel-up: #4d162a;
+  --px-line: #d9a02c; /* oro */
+  --px-dim: #c98f80;
+  --px-soft: #eec9a8;
+  --px-ink: #fff3d6;
+  --px-light: #ffffff;
+  --px-gold: #ffd23f;
+  --px-gold-dark: #a87a10;
+  --px-blood: #ff4d55; /* rubino */
+  --px-blood-dark: #9c1626;
+  --px-leaf: #35d07f; /* smeraldo */
+  --px-leaf-dark: #137a48;
+  --px-sky: #5cb8ff; /* zaffiro */
+  --px-flame: #ff8a2a;
+  --px-mana: #d58bff; /* ametista */
+  --px-mana-dark: #8138b0;
+  --px-notch: rgba(28, 6, 16, 0.6);
+}

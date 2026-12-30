@@ -1,5 +1,5 @@
 /*
- * Pannello del Remquest nella barra laterale.
+ * Il pannello: riquadro, barra del titolo e pezzi comuni alle schede.
  *
  * Stessa lingua dell'HUD della coda: palette a 16 colori, font a pixel,
  * cornici a spigolo vivo, nessun raggio e nessuna ombra sfumata. Il fondo e'
@@ -8,411 +8,184 @@
  */
 
 /*
- * Il pannello scorre dentro il proprio riquadro.
- *
- * `height` e non `min-height`: e' la differenza fra un box alto quanto il
- * riquadro e uno che si allunga oltre. Con `min-height` il contenuto piu' lungo
- * faceva crescere il box, `overflow-y` non aveva niente da far scorrere, e
- * RemNote non allunga l'iframe del widget — quindi tutto quello che stava sotto
- * spariva senza modo di raggiungerlo.
- *
- * Dentro un iframe `100vh` e' l'altezza dell'iframe, cioe' l'altezza dichiarata
- * per il widget in src/widgets/index.tsx: e' esattamente la misura giusta.
+ * `height` e non `min-height`: RemNote non allunga l'iframe del widget, quindi
+ * un box che cresce col contenuto sparirebbe sotto senza modo di raggiungerlo.
+ * Dentro un iframe `100vh` e' l'altezza dichiarata in src/widgets/index.tsx.
  */
 .rq {
+  display: flex;
+  flex-direction: column;
   height: 100vh;
-  overflow-y: auto;
-  padding: calc(var(--px-unit) * 10) calc(var(--px-unit) * 8)
-    calc(var(--px-unit) * 20);
   background: var(--px-void);
 }
 
-/*
- * La striscia da cui si trascina il pannello.
- *
- * `fixed` come la ×: dentro un iframe si aggancia al riquadro, quindi resta
- * afferrabile anche a pannello scorso. I puntini sono la stessa grammatica del
- * resto — quattro pixel di luce, quattro di buio — e dicono «qui si prende»
- * senza bisogno di scriverlo.
- */
+/* A scorrere e' questo e non il riquadro intero: la barra di scorrimento
+   comincia sotto quella del titolo, e non finisce sopra la ×. */
+.rq-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  /* Lo spazio della barra c'e' sempre: senza, passando da una scheda lunga a
+     una corta tutto il pannello si sposta di lato. */
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--px-line) var(--px-void);
+  padding: calc(var(--px-unit) * 5) calc(var(--px-unit) * 7) calc(var(--px-unit) * 16);
+}
+
+/* --- Barra del titolo --- */
+
+.rq-titlebar {
+  flex: none;
+  display: flex;
+  height: 30px;
+  background: var(--px-panel-up);
+  border-bottom: var(--px-unit) solid var(--px-line);
+}
+
+/* Le file di puntini ai lati del nome dicono «qui si prende» senza scriverlo */
 .rq-grip {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(var(--px-unit) * 7);
-  z-index: 3;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px-unit) * 5);
+  padding: 0 calc(var(--px-unit) * 5) 0 calc(var(--px-unit) * 7);
   cursor: grab;
-  /* Trascinare non deve selezionare il testo sotto, ne' far scorrere la
-     pagina sui dispositivi a tocco. */
+  /* Trascinare non deve selezionare il testo, ne' far scorrere la pagina sui
+     dispositivi a tocco. */
   user-select: none;
   touch-action: none;
-  background-image: radial-gradient(var(--px-line) 1px, transparent 1px);
-  background-size: 4px 4px;
-  background-position: center;
+}
+
+.rq-grip::before,
+.rq-grip::after {
+  content: '';
+  flex: 1;
+  height: 10px;
+  background-image: conic-gradient(at 2px 2px, transparent 75%, var(--px-dim) 0);
+  background-size: 6px 4px;
+  background-position: 0 0;
+  opacity: 0.7;
+}
+
+.rq-grip:hover::before,
+.rq-grip:hover::after {
+  opacity: 1;
 }
 
 .rq-grip:active {
   cursor: grabbing;
 }
 
-/*
- * Il riquadro fluttuante e' nostro fin sui bordi: RemNote non ci mette intorno
- * nessuna cornice, quindi la × per chiuderlo dev'essere qui dentro. Sta
- * staccata dal flusso perche' l'intestazione e' gia' piena — livello a
- * sinistra, compagno in mezzo, XP a destra — e una quarta colonna li
- * schiaccerebbe tutti.
- */
-.rq-close {
-  /* `fixed` e non `absolute`: dentro un iframe si aggancia al riquadro, quindi
-     resta al suo posto mentre il pannello scorre. Con `absolute` scenderebbe
-     via col contenuto e a meta' pagina non ci sarebbe piu' modo di chiudere. */
-  position: fixed;
-  top: calc(var(--px-unit) * 2);
-  right: calc(var(--px-unit) * 3);
-  /* Sopra la striscia di trascinamento, che le passa davanti da bordo a bordo:
-     sotto, la meta' alta della × non si potrebbe cliccare. */
-  z-index: 4;
-  padding: 0 calc(var(--px-unit) * 2);
-  border: none;
-  background: transparent;
-  color: var(--px-dim);
+.rq-grip-name {
   font-family: var(--px-title);
-  font-size: 15px;
+  font-size: 10px;
   line-height: 1;
+  color: var(--px-ink);
+}
+
+.rq-close {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  padding: 0;
+  border: none;
+  border-left: var(--px-unit) solid var(--px-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--px-ink);
   cursor: pointer;
+}
+
+.rq-close svg {
+  fill: currentColor;
 }
 
 .rq-close:hover {
-  color: var(--px-gold);
+  background: var(--px-blood);
+  color: var(--px-light);
 }
 
-/* --- Intestazione --- */
+/* --- Pezzi comuni --- */
 
-.rq-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: calc(var(--px-unit) * 6);
-  margin-bottom: calc(var(--px-unit) * 7);
-  /* Spazio per la × in alto a destra: senza, gli XP di sempre ci finiscono
-     sotto e il numero si legge a meta'. */
-  padding-right: calc(var(--px-unit) * 7);
+.rq button:focus-visible,
+.rq a:focus-visible {
+  outline: var(--px-unit) solid var(--px-ink);
+  outline-offset: var(--px-unit);
 }
 
-/*
- * Il compagno fra il livello e gli XP di sempre.
- *
- * Lo spazio sopra non e' decorativo: le zeta del sonno e le stelline della
- * festa escono dalla sagoma e senza finivano sopra il numero del livello. Il
- * padding e' misurato sulle stelline, che salgono piu' delle zeta.
- */
-.rq-head-pet {
-  flex: none;
-  display: flex;
-  align-items: flex-end;
-  align-self: stretch;
-  padding-top: calc(var(--px-unit) * 6);
+/* Dentro la barra del titolo il contorno verrebbe tagliato dal bordo */
+.rq .rq-close:focus-visible {
+  outline-offset: calc(var(--px-unit) * -2);
 }
 
-.rq-level {
-  font-family: var(--px-title);
-  font-size: 17px;
-  line-height: 1.4;
-  color: var(--px-ink);
-}
-
-.rq-title {
-  margin-top: calc(var(--px-unit) * 2);
-  font-family: var(--px-title);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  color: var(--px-mana);
-}
-
-.rq-lifetime {
-  flex: none;
-  text-align: right;
-  font-family: var(--px-title);
-  font-size: 15px;
-  color: var(--px-gold);
+/* Solo per chi ascolta la pagina */
+.rq-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
-.rq-lifetime span {
-  display: block;
-  margin-top: calc(var(--px-unit) * 2);
-  font-size: 8px;
-  color: var(--px-dim);
-}
-
-.rq-bar-caption {
-  margin-top: calc(var(--px-unit) * 4);
-  font-size: 13px;
-  color: var(--px-soft);
-}
-
-/* --- Riquadri statistiche --- */
-
-/*
- * Due colonne, non quante ce ne stanno.
- *
- * A colonne strette "Giorni di fila" va a capo e il riquadro diventa piu' alto
- * degli altri tre: meglio due riquadri larghi per riga, con l'etichetta su una
- * riga sola.
- */
-.rq-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: calc(var(--px-unit) * 5);
-  margin: calc(var(--px-unit) * 10) 0 0;
-}
-
-.rq-stat {
-  padding: calc(var(--px-unit) * 6) calc(var(--px-unit) * 5);
-  background: var(--px-panel);
-  border: var(--px-unit) solid var(--px-line);
-  /* Una fascia colorata a sinistra al posto delle icone: distingue i quattro
-     riquadri senza aggiungere disegni che a questa scala sarebbero illeggibili. */
-  border-left-width: calc(var(--px-unit) * 3);
-}
-
-.rq-stat-xp {
-  border-left-color: var(--px-gold);
-}
-.rq-stat-cards {
-  border-left-color: var(--px-sky);
-}
-.rq-stat-streak {
-  border-left-color: var(--px-flame);
-}
-.rq-stat-best {
-  border-left-color: var(--px-mana);
-}
-
-.rq-stat-value {
-  font-family: var(--px-title);
-  font-size: 18px;
-  line-height: 1.3;
-  color: var(--px-ink);
-}
-
-.rq-stat-label {
-  margin-top: calc(var(--px-unit) * 3);
-  font-family: var(--px-title);
-  font-size: 8px;
-  line-height: 1.6;
-  color: var(--px-dim);
-}
-
-/* --- Sezioni --- */
-
 .rq-section {
-  margin-top: calc(var(--px-unit) * 12);
+  margin-top: calc(var(--px-unit) * 10);
+}
+
+.rq-content > .rq-section:first-child {
+  margin-top: calc(var(--px-unit) * 5);
 }
 
 .rq-section-title {
-  margin: 0 0 calc(var(--px-unit) * 5);
-  font-family: var(--px-title);
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  color: var(--px-dim);
-}
-
-.rq-empty {
-  margin: 0;
-  padding: calc(var(--px-unit) * 6);
-  background: var(--px-panel);
-  border: var(--px-unit) dashed var(--px-line);
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--px-soft);
-}
-
-/* --- Boss --- */
-
-.rq-boss-row {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--px-unit) * 5);
-}
-
-.rq-boss-row > *:last-child {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.rq-hp {
-  margin-top: calc(var(--px-unit) * 4);
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--px-soft);
-}
-
-/* Sta sotto la barra e non accanto: e' un ripiego, non l'azione principale
-   della sezione, e la barra ha bisogno di tutta la larghezza. */
-.rq-recount {
-  margin-top: calc(var(--px-unit) * 4);
-}
-
-/* --- Righe di elenco: esami e missioni --- */
-
-.rq-exams,
-.rq-missions {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--px-unit) * 4);
-}
-
-.rq-exam,
-.rq-mission {
-  display: flex;
-  gap: calc(var(--px-unit) * 5);
-  padding: calc(var(--px-unit) * 6) calc(var(--px-unit) * 5);
-  background: var(--px-panel);
-  border: var(--px-unit) solid var(--px-line);
-}
-
-.rq-exam {
-  align-items: center;
-  justify-content: space-between;
-  border-left: calc(var(--px-unit) * 3) solid var(--px-sky);
-}
-
-.rq-exam.is-urgent {
-  border-left-color: var(--px-blood);
-}
-
-.rq-exam-body {
-  min-width: 0;
-}
-
-.rq-exam-name {
-  display: block;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--px-ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rq-exam-date {
-  display: block;
-  margin-top: calc(var(--px-unit) * 2);
-  font-size: 12px;
-  color: var(--px-soft);
-}
-
-.rq-exam-countdown {
-  flex: none;
-  font-family: var(--px-title);
-  font-size: 9px;
-  white-space: nowrap;
-  color: var(--px-soft);
-}
-
-.rq-exam.is-urgent .rq-exam-countdown {
-  color: var(--px-blood);
-}
-
-/* I gettoni salva-serie: si notano solo quando ce n'e' almeno uno */
-.rq-tokens {
-  margin-top: calc(var(--px-unit) * 4);
-  padding: calc(var(--px-unit) * 4);
-  background: var(--px-panel);
-  border-left: calc(var(--px-unit) * 3) solid var(--px-flame);
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--px-soft);
-}
-
-/* --- Schede --- */
-
-/*
- * Restano in vista mentre il contenuto scorre: sono la bussola del pannello, e
- * doverle andare a ripescare in cima ogni volta le renderebbe inutili.
- */
-/*
- * Le schede vanno a capo quando la barra si stringe.
- *
- * `flex: 1 1 0` da solo non bastava: un elemento flex non scende sotto la
- * larghezza del proprio contenuto, quindi con cinque schede in una barra
- * stretta l'ultima usciva dal bordo destro invece di restringersi. Con il
- * ritorno a capo si dispongono su due righe e restano tutte leggibili — il
- * font a pixel non si puo' rimpicciolire oltre gli 8 px senza sfarinarsi.
- */
-.rq-tabs {
-  position: sticky;
-  top: calc(var(--px-unit) * -10);
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--px-unit) * 2);
-  margin: calc(var(--px-unit) * 8) 0 0;
-  padding: calc(var(--px-unit) * 3) 0;
-  background: var(--px-void);
-}
-
-.rq-tab {
-  /* La base e' il contenuto, non zero: cosi' nessuna etichetta viene tagliata
-     e le schede della stessa riga si spartiscono lo spazio che avanza. */
-  flex: 1 1 auto;
-  padding: calc(var(--px-unit) * 4) calc(var(--px-unit) * 2);
-  border: var(--px-unit) solid var(--px-line);
-  background: var(--px-panel);
-  color: var(--px-dim);
-  font-family: var(--px-title);
-  font-size: 8px;
-  line-height: 1.4;
-  cursor: pointer;
-  transition: color 0.1s steps(2, end);
-}
-
-.rq-tab:hover:not(.is-active) {
-  color: var(--px-soft);
-  border-color: var(--px-dim);
-}
-
-/* La scheda aperta: bordo d'oro e fondo rialzato */
-.rq-tab.is-active {
-  background: var(--px-panel-up);
-  border-color: var(--px-gold);
-  color: var(--px-gold);
-}
-
-/* --- Prossimo sblocco --- */
-
-.rq-next {
-  margin-top: calc(var(--px-unit) * 5);
-  padding: calc(var(--px-unit) * 5);
-  background: var(--px-panel);
-  border-left: calc(var(--px-unit) * 3) solid var(--px-gold);
-}
-
-.rq-next-top {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: calc(var(--px-unit) * 4);
-  margin-bottom: calc(var(--px-unit) * 3);
+  margin: 0 0 calc(var(--px-unit) * 4);
+  font-family: var(--px-title);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--px-ink);
 }
 
-.rq-next-note {
-  margin-top: calc(var(--px-unit) * 3);
-  font-size: 13px;
-  line-height: 1.6;
+.rq-section-aside {
+  flex: none;
+  font-family: var(--px-body);
+  font-size: 12px;
   color: var(--px-soft);
 }
 
-/* Il dettaglio della scansione sotto «nessuna card»: e' un dato di servizio,
-   deve stare li' senza rubare la scena al messaggio. */
-.rq-scan {
-  display: block;
-  margin-top: calc(var(--px-unit) * 3);
-  font-size: 11px;
-  color: var(--px-dim);
+.rq-bar.is-big {
+  height: 14px;
+}
+
+.rq-bar.is-small {
+  height: 8px;
+}
+
+.rq-empty {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px-unit) * 5);
+  padding: calc(var(--px-unit) * 5);
+  background: var(--px-panel);
+  border: var(--px-unit) dashed var(--px-line);
+}
+
+.rq-empty svg {
+  flex: none;
+}
+
+.rq-empty p {
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--px-soft);
+  overflow-wrap: anywhere;
 }

@@ -11,7 +11,7 @@
  * lo stesso motivo per cui il negozio non vende potenziamenti (vedi la nota in
  * src/lib/wallet.ts) qui non si tocca nessun numero del gioco. Cambia solo
  * quello che si vede: una cornice attorno al livello, qualche scintilla sulla
- * barra, l'oro all'ultimo grado.
+ * barra, l'oro, e il cristallo all'ultimo grado.
  */
 
 import type { Translate } from './i18n/index';
@@ -19,18 +19,20 @@ import type { Translate } from './i18n/index';
 /**
  * I livelli che sbloccano un grado.
  *
- * Dieci, venti, trenta: con la scala di src/lib/levels.ts sono 4.500, 19.000 e
- * 43.500 XP di sempre, cioe' settimane, un mese e mezzo, qualche mese. Sono
- * lontani di proposito — una decorazione che arriva al terzo giorno non dice
+ * Dieci, venti, trenta, cinquanta: con la scala di src/lib/levels.ts sono 4.500,
+ * 19.000, 43.500 e 122.500 XP di sempre: per chi fa trenta card al giorno una
+ * settimana abbondante, poco piu' di un mese, tre mesi scarsi e sette mesi
+ * (scripts/balance_sim.ts). Sono lontani
+ * di proposito — una decorazione che arriva al terzo giorno non dice
  * "vado avanti da un pezzo", che e' l'unica cosa che deve dire.
  *
  * L'ordine crescente e' un requisito, non una convenzione: un test lo pretende,
  * perche' una soglia fuori posto farebbe *scendere* il grado salendo di livello.
  */
-export const PRESTIGE_LEVELS: readonly number[] = [10, 20, 30];
+export const PRESTIGE_LEVELS: readonly number[] = [10, 20, 30, 50];
 
 /** Quanti gradi si possono raggiungere; zero vuol dire nessuna decorazione */
-export type PrestigeRank = 0 | 1 | 2 | 3;
+export type PrestigeRank = 0 | 1 | 2 | 3 | 4;
 
 export interface Prestige {
   rank: PrestigeRank;

@@ -1,0 +1,137 @@
+/* Le Cronache: il mese in colonnine e il medagliere. */
+
+.rq-history {
+  background: var(--px-panel);
+  border: var(--px-unit) solid var(--px-line);
+}
+
+.rq-history-sums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-bottom: var(--px-unit) solid var(--px-line);
+}
+
+.rq-history-sums > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: calc(var(--px-unit) * 1) calc(var(--px-unit) * 3);
+  padding: calc(var(--px-unit) * 4) calc(var(--px-unit) * 3);
+}
+
+.rq-history-sums > div + div {
+  border-left: var(--px-unit) solid var(--px-line);
+}
+
+.rq-history-sums dd {
+  margin: 0;
+  font-family: var(--px-title);
+  font-size: 13px;
+  color: var(--px-ink);
+}
+
+.rq-history-sums dt {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--px-soft);
+}
+
+/* --- Colonnine --- */
+
+/* Crescono dal basso; sopra la piu' alta c'e' posto per la stella */
+.rq-days {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 90px;
+  margin: 0;
+  padding: 0 calc(var(--px-unit) * 4);
+  background: var(--px-void);
+  list-style: none;
+}
+
+.rq-day {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.rq-day svg {
+  flex: none;
+  margin: 0 -3px 2px;
+}
+
+.rq-day-bar {
+  width: 100%;
+}
+
+.rq-day.is-won .rq-day-bar {
+  background: var(--px-gold);
+}
+
+.rq-day.is-done .rq-day-bar {
+  background: var(--px-sky);
+}
+
+/* Un giorno di riposo e' un punto. Prima di cominciare non c'e' niente */
+.rq-day.is-rest .rq-day-bar {
+  width: 4px;
+  height: 4px;
+  margin-bottom: 4px;
+  background: var(--px-dim);
+}
+
+/* Oggi ha la colonna illuminata, che ci sia gia' una barra o no */
+.rq-day.is-today {
+  background: var(--px-panel-up);
+}
+
+.rq-days-axis {
+  display: flex;
+  justify-content: space-between;
+  padding: calc(var(--px-unit) * 2) calc(var(--px-unit) * 4) 0;
+  border-top: var(--px-unit) solid var(--px-line);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--px-soft);
+}
+
+.rq-days-axis span:last-child {
+  color: var(--px-ink);
+}
+
+.rq-days-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px-unit) * 2) calc(var(--px-unit) * 6);
+  padding: calc(var(--px-unit) * 3) calc(var(--px-unit) * 4) calc(var(--px-unit) * 4);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--px-soft);
+}
+
+.rq-days-key span::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: calc(var(--px-unit) * 2);
+  background: var(--px-gold);
+}
+
+.rq-days-key .is-done::before {
+  background: var(--px-sky);
+}
+
+.rq-days-key .is-rest::before {
+  width: 4px;
+  height: 4px;
+  margin-bottom: 2px;
+  background: var(--px-dim);
+}

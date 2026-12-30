@@ -98,6 +98,20 @@ export function averageCards(history: History): number {
   return attive.reduce((n, record) => n + record.cards, 0) / attive.length;
 }
 
+/**
+ * Le card di una giornata tipo, come le usa oggi il gioco per le missioni.
+ *
+ * Il numero si fissa a inizio giornata dentro lo stato; finche' non e' successo
+ * lo si ricava dallo storico, cosi' il pannello aperto prima della prima card
+ * mostra gia' gli obiettivi giusti. Una giornata cominciata senza quel numero e'
+ * di una versione precedente: zero, cioe' obiettivi fissi, fino a domani.
+ */
+export function usualCardsFor(day: DayState, history: History): number {
+  if (day.usualCards > 0) return day.usualCards;
+  if (day.cardsDone > 0 || day.totalXp > 0) return 0;
+  return Math.round(averageCards(history.filter((r) => r.day < day.dayKey)));
+}
+
 /** Il numero di card della giornata piu' piena: serve a scalare le colonnine */
 export function busiestDay(history: History): number {
   return history.reduce((max, r) => Math.max(max, r.cards), 0);

@@ -1,0 +1,100 @@
+/* Temi rari al buio: citta' al neon, terminale, cosmo, aurora. */
+
+/* Neon: asfalto bagnato blu notte, e due tubi accesi, rosa e ciano. */
+.px.theme-neon {
+  --px-void: #080419;
+  --px-panel: #140b33;
+  --px-panel-up: #22124d;
+  --px-line: #e0218a; /* tubo rosa */
+  --px-dim: #9a7fd0;
+  --px-soft: #c5b4f2;
+  --px-ink: #f4eeff;
+  --px-light: #ffffff;
+  --px-gold: #ffe14a; /* l'insegna del locale all'angolo */
+  --px-gold-dark: #b8930c;
+  --px-blood: #ff2e63;
+  --px-blood-dark: #960d3c;
+  --px-leaf: #3dffa0; /* farmacia di turno */
+  --px-leaf-dark: #0fa35c;
+  --px-sky: #19d9ff; /* tubo ciano */
+  --px-flame: #ff8f3f;
+  --px-mana: #ff6ad5;
+  --px-mana-dark: #a8209a;
+  --px-notch: rgba(8, 4, 25, 0.6);
+}
+
+/*
+ * Terminale: fosfori P1 su vetro spento.
+ *
+ * Il contrario del Game Boy: li' il vetro e' chiaro e il pixel scuro, qui il
+ * nero e' nero davvero e la luce la fa solo il testo. Le barre restano sui
+ * verdi finche' possono; allarme e calore passano all'ambra, che sui monitor
+ * dell'epoca era l'unica alternativa.
+ */
+.px.theme-terminal {
+  --px-void: #000000;
+  --px-panel: #031006;
+  --px-panel-up: #08210e;
+  --px-line: #14702c;
+  --px-dim: #2b9c48;
+  --px-soft: #45cf68;
+  --px-ink: #7dff9a;
+  --px-light: #e2ffe8;
+  --px-gold: #d2ff5a; /* testo in evidenza */
+  --px-gold-dark: #71941a;
+  --px-blood: #ff7a1f; /* ambra bruciata: qualcosa non va */
+  --px-blood-dark: #8a3a04;
+  --px-leaf: #18b83f;
+  --px-leaf-dark: #0b6622;
+  --px-sky: #4fe0c8; /* un terminale di marca diversa */
+  --px-flame: #ffb52e; /* ambra */
+  --px-mana: #a4ffbe;
+  --px-mana-dark: #3aa65a;
+  --px-notch: rgba(0, 0, 0, 0.6);
+}
+
+/* Cosmo: nero vero, polvere color indaco, nebulose lontane. */
+.px.theme-cosmos {
+  --px-void: #03030b;
+  --px-panel: #0d0d20;
+  --px-panel-up: #191936;
+  --px-line: #4a45a0;
+  --px-dim: #7f80b8;
+  --px-soft: #b4b5e0;
+  --px-ink: #f0f0ff;
+  --px-light: #ffffff;
+  --px-gold: #ffd98a; /* stella vecchia */
+  --px-gold-dark: #a87a34;
+  --px-blood: #ef3f6c; /* nana rossa */
+  --px-blood-dark: #82183a;
+  --px-leaf: #58d9a4; /* ossigeno ionizzato */
+  --px-leaf-dark: #22805c;
+  --px-sky: #74b4ff; /* stella giovane */
+  --px-flame: #ff9152;
+  --px-mana: #c07bff; /* nebulosa */
+  --px-mana-dark: #6a35b8;
+  --px-notch: rgba(3, 3, 11, 0.6);
+}
+
+/* Aurora: ghiaccio verde petrolio sotto un cielo che si muove. */
+.px.theme-aurora {
+  --px-void: #031720; /* mare sotto il ghiaccio */
+  --px-panel: #082833;
+  --px-panel-up: #0f3a47;
+  --px-line: #1fa888; /* l'orlo della tenda */
+  --px-dim: #6fa3a8;
+  --px-soft: #abd3d3;
+  --px-ink: #eafffa; /* neve al chiaro di luna */
+  --px-light: #ffffff;
+  --px-gold: #f4e27a; /* la finestra della baita */
+  --px-gold-dark: #9c8a2c;
+  --px-blood: #f0567e; /* la frangia rossa, quella rara */
+  --px-blood-dark: #8c2348;
+  --px-leaf: #3df59a;
+  --px-leaf-dark: #129a5e;
+  --px-sky: #5ccfff;
+  --px-flame: #ff9d6b;
+  --px-mana: #b58cff; /* azoto */
+  --px-mana-dark: #6845c4;
+  --px-notch: rgba(3, 23, 32, 0.6);
+}

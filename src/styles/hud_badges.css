@@ -1,0 +1,89 @@
+/* Serie di giorni e combo: i distintivi sotto la barra del livello. */
+
+/* --- Serie e combo --- */
+
+.rq-streak,
+.rq-combo {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--px-unit) * 2);
+}
+
+.rq-flame {
+  position: relative;
+  flex: none;
+  transform-origin: 50% 94%;
+}
+
+.rq-flame-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: rq-flicker 0.96s steps(1, end) infinite;
+}
+
+/* Ferma, la fiamma e' il suo primo disegno */
+.rq-flame-frame:first-child {
+  opacity: 1;
+}
+
+.rq-streak.is-lit .rq-flame {
+  animation: rq-flare 0.8s steps(2, end);
+}
+
+.rq-combo {
+  font-family: var(--px-title);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--px-gold);
+  animation: rq-rank-up 0.4s steps(2, end);
+}
+
+.rq-combo-count {
+  animation: rq-bump 0.2s steps(2, end);
+}
+
+.rq-combo-2 {
+  font-size: 14px;
+  color: var(--px-flame);
+}
+
+.rq-combo-3 {
+  font-size: 16px;
+  color: var(--px-flame);
+}
+
+.rq-combo-3 .rq-combo-bolt {
+  animation: rq-crackle 0.5s steps(1, end) infinite;
+}
+
+/* --- Fotogrammi --- */
+
+@keyframes rq-flicker {
+  0% { opacity: 1; }
+  25%, 100% { opacity: 0; }
+}
+
+@keyframes rq-flare {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.1, 0.75); }
+  45% { transform: scale(1.25, 1.6); }
+  70% { transform: scale(1.1, 1.2); }
+}
+
+@keyframes rq-rank-up {
+  0% { transform: scale(0.4); opacity: 0; }
+  50% { transform: scale(1.5) rotate(-6deg); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes rq-bump {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes rq-crackle {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12) rotate(6deg); }
+}

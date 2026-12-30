@@ -1,0 +1,126 @@
+/*
+ * Temi all'aperto e in piena luce: dune, tundra, ciliegi.
+ *
+ * Fondo chiaro, quindi vale la regola della Pergamena: gli accenti si
+ * scuriscono finche' si leggono. `--rq-weave` e' la trama di fondo, sempre
+ * fra --px-void e --px-panel (vedi themes_a_wild.css).
+ */
+
+/*
+ * Deserto: sabbia al tramonto e turchese.
+ *
+ * La Pergamena e' beige e sta ferma; qui la sabbia e' arancio e l'unica cosa
+ * fredda e' lo smalto delle tombe, che infatti si vede da lontano.
+ */
+.px.theme-desert {
+  --px-void: #f0cd94;
+  --px-panel: #fae5bd;
+  --px-panel-up: #eec07e;
+  --px-line: #b8672f; /* arenaria in ombra */
+  --px-dim: #7d4c26;
+  --px-soft: #633618;
+  --px-ink: #36180c;
+  --px-light: #fffaf0;
+  --px-gold: #804c00; /* oro delle tombe */
+  --px-gold-dark: #543000;
+  --px-blood: #9e1b30; /* terracotta */
+  --px-blood-dark: #680d1c;
+  --px-leaf: #55701a; /* palma */
+  --px-leaf-dark: #37490d;
+  --px-sky: #1c62a8;
+  --px-flame: #ac4e00;
+  --px-mana: #006f73; /* smalto turchese */
+  --px-mana-dark: #00484c;
+  --px-notch: rgba(250, 229, 189, 0.45);
+  --rq-weave: #f5d9a8;
+}
+
+/* Tre dune in fondo, ferme mentre il pannello scorre */
+.px.theme-desert.rq {
+  background-image:
+    radial-gradient(ellipse at 20% 100%, #ebc386 0 60%, transparent 60%),
+    radial-gradient(ellipse at 85% 100%, #f3d49f 0 62%, transparent 62%),
+    radial-gradient(ellipse at 45% 100%, var(--rq-weave) 0 66%, transparent 66%);
+  background-size: 130% 16vh, 120% 30vh, 160% 46vh;
+  background-position: 0 100%, 100% 100%, 50% 100%;
+  background-repeat: no-repeat;
+}
+
+/*
+ * Tundra: neve, ombre azzurre, inchiostro quasi nero.
+ *
+ * La neve non e' bianca: lo sono i riquadri, e il fondo e' l'ombra che ci sta
+ * intorno. Gli accenti sono quelli dell'aurora, visti di giorno.
+ */
+.px.theme-snow {
+  --px-void: #d3e3ee;
+  --px-panel: #f4f9fd;
+  --px-panel-up: #c0d7e6;
+  --px-line: #6f9cba; /* crepaccio */
+  --px-dim: #446680;
+  --px-soft: #2f4d65;
+  --px-ink: #0d2236;
+  --px-light: #ffffff;
+  --px-gold: #7d5200; /* sole basso */
+  --px-gold-dark: #523500;
+  --px-blood: #b3203c; /* bacca sotto la neve */
+  --px-blood-dark: #750f24;
+  --px-leaf: #0b7350; /* pino */
+  --px-leaf-dark: #064a33;
+  --px-sky: #0a78b0;
+  --px-flame: #b14a12;
+  --px-mana: #4a47b8; /* ghiaccio profondo */
+  --px-mana-dark: #2d2b7c;
+  --px-notch: rgba(244, 249, 253, 0.45);
+  --rq-weave: #f4f9fd;
+}
+
+/* Fiocchi a quadretti, su tre maglie di passo diverso */
+.px.theme-snow.rq {
+  background-image:
+    conic-gradient(from 0deg at 4px 4px, transparent 0 75%, var(--rq-weave) 75%),
+    conic-gradient(from 0deg at 2px 2px, transparent 0 75%, var(--rq-weave) 75%),
+    conic-gradient(from 0deg at 6px 6px, transparent 0 75%, #e4eff7 75%);
+  background-size: 62px 74px, 34px 46px, 110px 96px;
+  background-position: 10px 14px, 26px 4px, 70px 40px;
+}
+
+/*
+ * Ciliegi: carta bianca, petali, un solo rosa deciso.
+ *
+ * Delicato vuol dire che il fondo e' quasi bianco e il colore sta sui bordi.
+ * Il testo e' prugna scura: il rosa su rosa e' delicato anche lui, ma non si
+ * legge.
+ */
+.px.theme-sakura {
+  --px-void: #fbe3e8;
+  --px-panel: #fffafa;
+  --px-panel-up: #f8d0da;
+  --px-line: #dd8fa6; /* petalo in controluce */
+  --px-dim: #8f4f68;
+  --px-soft: #6f3850;
+  --px-ink: #3a1626;
+  --px-light: #ffffff;
+  --px-gold: #8a5600; /* polline */
+  --px-gold-dark: #5c3900;
+  --px-blood: #ad1a30; /* lacca del portale */
+  --px-blood-dark: #78101c;
+  --px-leaf: #4c7429; /* foglia nuova */
+  --px-leaf-dark: #314d18;
+  --px-sky: #2b6da6;
+  --px-flame: #b8520f;
+  --px-mana: #a8327e; /* il rosa, quello deciso */
+  --px-mana-dark: #6f1c52;
+  --px-notch: rgba(255, 250, 250, 0.45);
+  --rq-weave: #f7d3dc;
+}
+
+/* Petali: ellissi a bordo netto, poche e lontane */
+.px.theme-sakura.rq {
+  background-image:
+    radial-gradient(ellipse 6px 3px, var(--rq-weave) 0 95%, transparent),
+    radial-gradient(ellipse 3px 5px, var(--rq-weave) 0 95%, transparent),
+    radial-gradient(ellipse 5px 4px, #fff3f5 0 95%, transparent);
+  background-size: 88px 104px, 126px 82px, 70px 92px;
+  background-position: 6px 12px, 44px 30px, 24px 60px;
+}

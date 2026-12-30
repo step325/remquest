@@ -27,7 +27,10 @@ export function CloseButton({ t }: { t: Translate }) {
       aria-label={t('panel.close')}
       onClick={() => void plugin.messaging.broadcast(say(PANEL_CLOSE))}
     >
-      ×
+      {/* Disegnata e non scritta: la × del font a pixel sta fuori centro */}
+      <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false">
+        <path d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2h2v2h2v2H8V8H6V6H4v2H2v2H0V8h2V6h2V4H2V2H0z" />
+      </svg>
     </button>
   );
 }

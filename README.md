@@ -9,11 +9,11 @@ are, and gives you a reason to come back tomorrow.
 
 ## Features
 
-🐉 **Boss of the day.** Your due-card load, drawn as one of 26 hand-made
+🐉 **Boss of the day.** Your due-card load, drawn as one of 46 hand-made
 monsters. Its HP is the work ahead, and the damage you deal depends on how well
 you answered, not on how fast. Which creature turns up depends on how heavy the
 day is compared to *your* usual one, so a real boss stays rare: roughly one day
-in twenty, and one in seven when the pile is brutal.
+in eleven, and one in five when the pile is brutal.
 
 ⚔️ **Battle HUD in the queue.** HP and XP bars, damage numbers rising off the
 monster, combo counter, day streak. Optional chiptune sounds.
@@ -22,15 +22,16 @@ monster, combo counter, day streak. Optional chiptune sounds.
 monster and lunges at every card you complete.
 
 🎯 **Daily quests.** Three drawn every day from a deck of eighteen, so the goals
-change instead of becoming wallpaper.
+change instead of becoming wallpaper. Their targets follow your usual day: ten
+cards or two hundred, they ask for a normal effort.
 
-🏆 **Deeds and bestiary.** Permanent milestones, and a 26-monster collection:
+🏆 **Deeds and bestiary.** Permanent milestones, and a 46-monster collection:
 dark silhouette until you meet it, full colour once you take it down.
 
 📅 **Exam countdown.** Decks with an exam date show the days left.
 
-🎨 **Shop.** Coins buy four screen themes (Pocket Green, Crypt, Forge,
-Parchment), companions and streak tokens. Never stat boosts. It is slow on
+🎨 **Shop.** Coins buy 24 screen themes in four rarities, companions and
+streak tokens. Never stat boosts. It is slow on
 purpose: a full day pays 35 coins and the cheapest item costs 250, so the first
 one arrives after a week of studying rather than on the second evening.
 
@@ -43,13 +44,15 @@ one arrives after a week of studying rather than on the second evening.
    you today, so the number always matches the app. It is therefore unknown
    until you start a session. Each answer deals damage: 5 to 10 XP and 3 to 7
    damage depending on the button you press, doubled on a 20% critical hit.
-3. The first time a card falls in a day it pays a bonus of 15 XP.
+3. The first card of the day pays 60 XP for showing up. The first time each card
+   falls that day it pays a bonus too: 10 XP for the first ten cards, 5 up to
+   thirty, 2 up to sixty. After that every answer still pays in full.
 4. Complete quests, take down the boss, earn coins.
-5. At local midnight the day resets. The streak, the deeds and the bestiary do
+5. At local midnight, or at the later hour you choose, the day resets. The streak, the deeds and the bestiary do
    not.
 
-Writing notes also pays: 10 XP per five-minute block, up to 60 a day. Both XP
-sources are capped, because the point is not to grind.
+Writing notes also pays: 10 XP per five-minute block, up to 60 a day. The
+cap is there because the point is not to grind.
 
 ## The panel
 
@@ -62,9 +65,9 @@ puts it in the corner if it ever ends up somewhere you cannot reach.
 - **Journal**: level, XP today, cards done, streak, boss of the day, exams
   ahead, three daily quests
 - **Chronicle**: the last thirty days as a strip, plus permanent deeds
-- **Bestiary**: all 26 monsters, met and defeated
+- **Bestiary**: all 46 monsters, met and defeated
 - **Shop**: coins, next unlock, themes and companions
-- **Settings**: language, and wiping your progress
+- **Settings**: language, when the day starts, and wiping your progress
 
 ## Three things it deliberately doesn't do
 
@@ -83,6 +86,9 @@ once.
 ## Settings
 
 **Language.** Italian or English. By default it follows RemNote.
+
+**Start of the day.** From 0:00 to 6:00, so late-night reviews count for the
+evening before.
 
 **Full-screen flashcards.** Widens the queue to the whole window.
 

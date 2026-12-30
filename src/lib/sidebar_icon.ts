@@ -25,7 +25,7 @@ export function sidebarLinkSelector(pluginName: string): string {
 }
 
 /**
- * Il CSS che sostituisce il puzzle con il nostro sprite.
+ * Il CSS che sostituisce il puzzle con la nostra icona.
  *
  * Ogni dichiarazione e' `!important` perche' le proprieta' che scavalca sono
  * stili inline scritti da RemNote, e un foglio di stile normale perde contro
@@ -40,6 +40,5 @@ export function sidebarIconCss(pluginName: string, dataUrl: string): string {
   background-repeat: no-repeat !important;
   background-position: center center !important;
   background-size: contain !important;
-  image-rendering: pixelated !important;
 }`;
 }

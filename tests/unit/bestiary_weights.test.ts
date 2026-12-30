@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   MONSTER_COUNT,
+  TOTAL_MONSTERS,
   REFERENCE_LOAD,
   TIERS,
   TIER_BOSS,
@@ -12,6 +13,7 @@ import {
   monsterForDay,
   tierOdds,
 } from '../../src/lib/bestiary';
+import { dayKeyOf } from '../../src/lib/dates';
 
 /** Le probabilita' dei tre scaglioni per una giornata da `cards` sulla media `avg` */
 const odds = (cards: number, avg: number) => tierOdds(loadFactor(cards, avg));
@@ -52,7 +54,7 @@ test('tierOdds', async (t) => {
 
   await t.test('ma non sono impossibili nelle giornate leggere', () => {
     // Chi fa poche card deve poterli incontrare lo stesso, ogni tanto:
-    // altrimenti sei mostri su ventisei non li vedrebbe mai.
+    // altrimenti undici mostri su quarantasei non li vedrebbe mai.
     assert.ok(odds(10, 100)[TIER_BOSS] > 0);
   });
 
@@ -101,5 +103,36 @@ test('monsterForDay', async (t) => {
       visti.add(monsterForDay(`2027-01-${String(i % 28 + 1).padStart(2, '0')}-${i}`, 20, 100).tier);
     }
     assert.ok(visti.has(TIER_UNCOMMON) && visti.has(TIER_BOSS));
+  });
+});
+
+test('il bestiario in un anno', async (t) => {
+  /** Quanti mostri diversi si vedono studiando `days` giorni a partire da `year` */
+  const visti = (year: number, days: number) => {
+    const facce = new Set<string>();
+    for (let i = 0; i < days; i++) {
+      // Carico che oscilla attorno alla media, come succede davvero
+      const m = monsterForDay(dayKeyOf(new Date(year, 0, 1 + i)), 15 + ((i * 7) % 31), 30);
+      facce.add(`${m.tier}:${m.index}`);
+    }
+    return facce.size;
+  };
+  const anni = Array.from({ length: 200 }, (_, i) => 2000 + i);
+
+  await t.test('chi studia quasi ogni giorno lo completa piu\' o meno una volta su due', () => {
+    // Certo non dev'essere, altrimenti non e' una caccia; una volta su dieci
+    // sarebbe un muro. Chi non ci arriva resta comunque a un soffio.
+    const completi = anni.filter((y) => visti(y, 340) === TOTAL_MONSTERS).length / anni.length;
+    assert.ok(completi > 0.4 && completi < 0.8, `completato nel ${Math.round(completi * 100)}% degli anni`);
+    assert.ok(Math.min(...anni.map((y) => visti(y, 340))) >= 40);
+  });
+
+  await t.test('in tre mesi non e\' finito', () => {
+    assert.ok(anni.every((y) => visti(y, 90) < TOTAL_MONSTERS));
+  });
+
+  await t.test('neanche nel giorno peggiore un boss e\' comune quanto una creatura comune', () => {
+    const p = tierOdds(4);
+    assert.ok(p[TIER_BOSS] / MONSTER_COUNT[TIER_BOSS] < p[TIER_COMMON] / MONSTER_COUNT[TIER_COMMON]);
   });
 });

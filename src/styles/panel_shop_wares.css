@@ -1,0 +1,146 @@
+/* Le caselle degli scaffali, divise per rarita'. */
+
+/* --- Rarita' --- */
+
+.rq-shelf-rarity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: calc(var(--px-unit) * 3) 0 0;
+  font-weight: 400;
+}
+
+.rq-rarity {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--px-unit) * 3);
+  font-family: var(--px-body);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--px-ink);
+}
+
+.rq-rarity-gems {
+  display: inline-flex;
+  gap: 2px;
+}
+
+/* Vuoto e' solo un puntino, cosi' si contano i pieni */
+.rq-rarity-gem {
+  width: 10px;
+  height: 10px;
+  background: var(--px-dim);
+  clip-path: polygon(35% 35%, 65% 35%, 65% 65%, 35% 65%);
+}
+
+.rq-rarity-gem.is-full {
+  background: var(--rq-gem, var(--px-soft));
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.rq-rarity.is-rare {
+  --rq-gem: var(--px-sky);
+}
+.rq-rarity.is-epic {
+  --rq-gem: var(--px-mana);
+}
+.rq-rarity.is-legendary {
+  --rq-gem: var(--px-gold);
+}
+
+/* --- Griglia --- */
+
+/*
+ * `dense` e' il trucco del dettaglio: nel documento sta subito dopo la sua
+ * casella, a schermo prende una riga intera, e le caselle seguenti risalgono a
+ * riempire quella rimasta a meta'. Niente conti sulle colonne.
+ */
+.rq-shelf-wares {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  grid-auto-flow: row dense;
+  gap: var(--px-unit);
+  margin: var(--px-unit) 0 0;
+  padding: 0;
+  list-style: none;
+  /* La casella toccata la tiene ferma shop_panel.tsx: due correzioni si sommano */
+  overflow-anchor: none;
+}
+
+.rq-slot {
+  display: flex;
+  min-width: 0;
+}
+
+.rq-slot.is-wide {
+  grid-column: 1 / -1;
+}
+
+.rq-tile {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border: var(--px-unit) solid var(--px-line);
+  border-radius: 0;
+  background: var(--px-panel);
+  color: var(--px-soft);
+  font-family: var(--px-body);
+  font-size: 12px;
+  line-height: 1;
+  text-align: center;
+  cursor: pointer;
+}
+
+.rq-tile:hover {
+  border-color: var(--px-dim);
+}
+
+/* Aperta: il bordo inchiostro prosegue in quello del dettaglio */
+.rq-tile[aria-expanded='true'] {
+  border-color: var(--px-ink);
+}
+
+.rq-tile:focus-visible,
+.rq-shelf-reset:focus-visible {
+  z-index: 1;
+  outline: var(--px-unit) solid var(--px-ink);
+  outline-offset: var(--px-unit);
+}
+
+.rq-tile-niche {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 50px;
+  overflow: hidden;
+  background: var(--px-void);
+}
+
+/* I quattro colori delle barre del tema, sul bordo della mensola */
+.rq-tile-stripe {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--px-mana) 25%,
+    var(--px-blood) 25% 50%,
+    var(--px-gold) 50% 75%,
+    var(--px-leaf) 75%
+  );
+}
+
+.rq-tile-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--px-unit) * 1);
+  min-height: 32px;
+  white-space: nowrap;
+}

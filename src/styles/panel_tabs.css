@@ -1,0 +1,101 @@
+/*
+ * Le schede: cinque icone in una riga, col nome di quella aperta.
+ *
+ * Restano in vista mentre il contenuto scorre: sono la bussola del pannello, e
+ * doverle andare a ripescare in cima ogni volta le renderebbe inutili.
+ */
+
+.rq-tabs {
+  position: sticky;
+  /* Annulla il margine interno di chi scorre: sopra le schede agganciate non
+     deve passare niente. */
+  top: calc(var(--px-unit) * -5);
+  z-index: 3;
+  display: flex;
+  gap: var(--px-unit);
+  margin: calc(var(--px-unit) * 4) calc(var(--px-unit) * -7) 0;
+  padding: calc(var(--px-unit) * 2) calc(var(--px-unit) * 7) 0;
+  background: var(--px-void);
+  border-bottom: var(--px-unit) solid var(--px-line);
+}
+
+.rq-tab {
+  flex: 1 1 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--px-unit) * 3);
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  border: var(--px-unit) solid var(--px-line);
+  border-bottom: none;
+  border-radius: 0;
+  background: var(--px-panel);
+  color: var(--px-ink);
+  cursor: pointer;
+}
+
+.rq-tab svg {
+  flex: none;
+}
+
+/* A riposo le icone fanno un passo indietro: quella accesa si trova subito */
+.rq-tab:not(.is-active) svg {
+  opacity: 0.7;
+}
+
+.rq-tab:hover:not(.is-active) svg,
+.rq-tab:focus-visible svg {
+  opacity: 1;
+}
+
+.rq-tab:hover:not(.is-active) {
+  background: var(--px-panel-up);
+}
+
+/* La scheda aperta copre la riga sotto: e' un tutt'uno col contenuto */
+.rq-tab.is-active {
+  flex: 0 0 auto;
+  height: 42px;
+  margin-bottom: calc(var(--px-unit) * -1);
+  padding: 0 calc(var(--px-unit) * 4) 0 calc(var(--px-unit) * 3);
+  border-color: var(--px-line);
+  border-top: calc(var(--px-unit) * 2) solid var(--px-gold);
+  background: var(--px-void);
+  cursor: default;
+}
+
+.rq .rq-tab:focus-visible {
+  outline-offset: calc(var(--px-unit) * -3);
+}
+
+.rq-tab-name {
+  font-family: var(--px-title);
+  font-size: 9px;
+  line-height: 1;
+  /* L'oro sta sulla riga in alto: a nove pixel, sui temi chiari, non si legge */
+  color: var(--px-ink);
+}
+
+/* Anche a 320 px la riga resta una */
+@media (max-width: 359px) {
+  .rq-tab {
+    flex-basis: 30px;
+    min-width: 30px;
+  }
+
+  .rq-tab.is-active {
+    gap: calc(var(--px-unit) * 2);
+    padding: 0 calc(var(--px-unit) * 2);
+  }
+
+  .rq-tab svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .rq-tab-name {
+    font-size: 8px;
+  }
+}

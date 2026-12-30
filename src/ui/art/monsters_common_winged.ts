@@ -1,0 +1,82 @@
+import { type Art, art } from './art';
+import { fill, limbOutline, line, outline } from './monsters_common_brush';
+
+const CROW_WING = 'M27 32Q32 13 56 4L53.6 11L60 12L55 18L60 22L54 26L58 31L51 34L52 39L42 44Z';
+const CROW_BODY = 'M12 23Q12 11 22 9L27 6L28 10L33 9L32 13L37 14L34 18Q36 26 42 34L47 44L60 48L53 50L57 55L46 53L36 54Q22 53 17 42Q14 34 16 29Z';
+const CROW_LEGS = 'M27 50L25 57M36 51L36 57';
+
+/** Corvo: gracchia a becco spalancato, con l'anello rubato alla zampa */
+export const CROW_ART: Art = art([
+  limbOutline(`${CROW_LEGS}M20 57H28M31 57H40`, 2),
+  outline(`${CROW_WING}${CROW_BODY}M15 14L3.6 20L13 23L5 30L17 29Z`),
+  line('goldMid', 2, `${CROW_LEGS}M20 57L25 56.6L28 57M31 57L36 56.6L40 57`),
+  // Ala alzata
+  fill('steelDark', CROW_WING),
+  fill('steelMid', 'M28 32Q33 14 54 5.6L51 13L55 13.4L50 19L54 22.4L48 26L51 30.4L45 33L44 38L38 40Z'),
+  fill('manaMid', 'M29 31Q34 17 48 10L44 17L47 19L42 23L44 27L38 30L38 36Z'),
+  line('steel', 1.6, 'M28 30Q33 14 54 5.6'),
+  line('steel', 1.3, 'M40 24L58 13M42 29L58 22.4M43 34L56 30.6M42 39L50.6 37.6'),
+  // Corpo
+  fill('steelDark', CROW_BODY),
+  fill('steelMid', 'M12.6 23Q12.6 11.6 22 9.6Q30 10 31 18Q32 27 38 34Q43 41 42 50Q36 53 30 51Q20 49 17.6 41Q15 34 16.6 29Z'),
+  fill('manaMid', 'M19 30L23 33L25 30L28 35L31 33L32.6 38L36 40Q36.6 45 33 47.6Q28 49 24 46Q18 40 19 30Z'),
+  fill('steel', 'M13.4 22Q13.6 13 22 10.6Q26 10.6 28 13Q20 14 18.4 20L17.6 26Z'),
+  line('steel', 1.4, 'M20 35L22.4 38L24.6 36M24 41.6L26.6 44L29 42M29 38L31.4 40.4L33.4 38.8M43 46L52 48.4M42 50L50 51.6'),
+  line('steel', 1.4, 'M17 33Q17 39 20 43.6M23 10.4L26 8M29 11.4L31.6 10.4'),
+  // Becco
+  fill('void', 'M14 20L17 28L8 28Z'),
+  fill('blood', 'M9 26.6L15 23L16 26.4Z'),
+  fill('gold', 'M16 13.6L9 15.6L3.6 20L15 22L18 18Z'),
+  fill('goldLight', 'M15.6 14.4L9.4 16.2L5 19.6L14 18Z'),
+  fill('goldMid', 'M14.6 25.6L5 30L14.6 30L18 27Z'),
+  fill('goldDark', 'M8 21L15 22L18 18L17 21.8L14.6 23Z'),
+  // Occhio
+  fill('void', 'M17.6 14.4L27 14Q27.6 21 22.4 21Q18 20.4 17.6 14.4Z'),
+  fill('gold', 'M19 15.6L25.6 15.2Q25.6 19.6 22.4 19.6Q19.4 19.2 19 15.6Z'),
+  fill('void', 'M21.6 16H23.6V19H21.6Z'),
+  fill('white', 'M20.2 15.8H21.8V17.4H20.2Z'),
+  line('night', 1.8, 'M17 14.6L27.6 12.6'),
+  // Anello rubato
+  line('goldLight', 1.4, 'M33.6 53.6H38.4'),
+  fill('blood', 'M34.4 52.4L36 50.6L37.6 52.4L36 54.2Z'),
+]);
+
+const HORNET_WINGS = 'M33 25Q32 8 50 4Q59 5 56 13Q51 23 38 27ZM38 27Q48 17 59 20Q62 26 54 31Q46 34 38 31Z';
+const HORNET_TAIL = 'M36 29Q50 29 55 39Q58 50 47 54Q38 57 30 53L18 58L25 49Q28 42 35 40Z';
+const HORNET_CHEST = 'M22 27Q24 19 33 20Q42 22 42 31Q40 41 31 41Q23 40 22 33Z';
+const HORNET_HEAD = 'M7 25Q7 15 17 14Q27 15 27 25Q27 33 21 36L18 40L15 36.6L10 39L10.6 34Q7 31 7 25Z';
+const HORNET_LEGS = 'M27 40L20 45L20 50M32 41L28 46M23 37L14 43L12 48';
+
+/** Calabrone gigante: pungiglione gia' puntato in avanti */
+export const HORNET_ART: Art = art([
+  limbOutline(HORNET_LEGS, 2),
+  limbOutline('M14 15L11 7L5 5M20 15L22 7L17 4.4', 1.8),
+  outline(`${HORNET_WINGS}${HORNET_TAIL}${HORNET_CHEST}${HORNET_HEAD}`),
+  // Ali
+  fill('sky', HORNET_WINGS),
+  fill('skyLight', 'M34 24Q34 9.6 49 5.4Q55 6 52 11Q48 19 38 25ZM41 27Q49 19.4 57 21.4Q58 25 52 28Q46 30 41 29Z'),
+  fill('white', 'M35.4 19Q37 10 47 6.6Q45 11 40 14Z'),
+  line('skyMid', 1, 'M35 25Q42 18 51 8M42 18L52 15M40 28L56 23.6M48 26L53 28.6'),
+  // Addome a strisce
+  fill('goldMid', HORNET_TAIL),
+  fill('gold', 'M36 30Q47 30 51 38Q53 47 44 49Q36 51 29 50L25 52Q28 43 35 40Z'),
+  fill('goldLight', 'M38 31Q45 31 48.6 36Q50 40 47 40Q43 35 37 35Z'),
+  fill('void', 'M44 30.6L49 32.6Q43 38 42 47L42 55.6L36.6 55Q36 40 44 30.6ZM52.6 35.4L55 39Q56 43 55 46Q49 48 48 53.6L45 54.6Q44 43 52.6 35.4ZM31.4 41.6L34.6 40Q31 46 32.4 53.8L29 53L27 53.8Q26.6 46 31.4 41.6Z'),
+  line('steelMid', 1.2, 'M45 34Q41 40 40 46M53 39Q49 42 48 47'),
+  fill('ink', 'M18 58L25 49L28 53.6Z'),
+  fill('steel', 'M18 58L26.6 51.4L28 53.6Z'),
+  // Torace e zampe
+  line('goldDark', 2, HORNET_LEGS),
+  fill('woodDark', HORNET_CHEST),
+  fill('woodMid', 'M22.6 28Q25 20 33 21Q38 22 38 27Q36 35 28 37Q23 35 22.6 28Z'),
+  line('goldMid', 1.6, 'M29 24L31 26M33 24.6L34.6 27M29.6 30L32 32M35 31L36.6 33'),
+  // Testa
+  line('flame', 1.8, 'M14 15L11 7L5 5M20 15L22 7L17 4.4'),
+  fill('flameDark', HORNET_HEAD),
+  fill('flame', 'M7 25Q7 15 17 14Q23 14.6 24 20Q24 30 17 34L10.6 34Q7 31 7 25Z'),
+  fill('flameLight', 'M8.4 22Q9.6 15.6 17 15Q19 15 20 16Q13 17 11 22Z'),
+  fill('void', 'M7.6 20L15 24.6Q15 31 11.4 31Q7 29 7.6 20ZM17.4 24.8L26.4 19Q28 29 22 31.4Q17.4 31.4 17.4 24.8Z'),
+  fill('blood', 'M8.8 22.8L13.8 25.8Q13.6 29.8 11.4 29.6Q8.8 28 8.8 22.8ZM18.8 25.6L25.4 21.4Q26 27.8 21.8 29.8Q18.8 30 18.8 25.6Z'),
+  fill('white', 'M10 25H11.8V26.8H10ZM20.4 25H22.4V27H20.4Z'),
+  fill('woodDark', 'M10.6 33.4L15 32.4L15.6 35L13.6 36.6L10 39ZM16 32.4L21.6 32.6L21 36L18 40L16.4 36Z'),
+]);

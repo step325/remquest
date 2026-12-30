@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeDayState, normalizeStreakState } from '../../src/lib/state';
 import { freshDayState, freshStreakState } from '../../src/lib/gamification';
+import { settleMissions } from '../../src/lib/mission_payout';
 import { normalizeBossState, freshBossState } from '../../src/lib/storage';
 
 const TODAY = '2026-08-01';
@@ -45,6 +46,19 @@ test('normalizeDayState', async (t) => {
     assert.equal(out.totalXp, 40);
     assert.equal(out.editingXpToday, 0);
     assert.deepEqual(out.firstWinIds, []);
+  });
+
+  await t.test('chi aggiorna a meta\' giornata non viene pagato due volte', () => {
+    // La versione vecchia non segnava le missioni pagate: quelle gia' complete
+    // lo erano, e vanno date per fatte.
+    const vecchio: Record<string, unknown> = { ...freshDayState('2026-07-31'), cardsDone: 500, totalXp: 5000, bossDamage: 5000 };
+    delete vecchio.missionsPaid;
+    delete vecchio.usualCards;
+    const out = normalizeDayState(vecchio, TODAY);
+    assert.equal(out.usualCards, 0, 'obiettivi fissi fino a domani');
+    const esito = settleMissions(out);
+    assert.deepEqual(esito.completed, []);
+    assert.equal(esito.xp, 0);
   });
 
   await t.test('dayKey non stringa usa il giorno passato come fallback', () => {

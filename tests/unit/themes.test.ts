@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { themeClassById } from '../../src/lib/themes';
 import { CATALOG, themeClass } from '../../src/lib/shop';
 import { freshWallet } from '../../src/lib/wallet';
@@ -39,7 +39,11 @@ test('themeClassById', async (t) => {
 });
 
 test('i temi in vendita', async (t) => {
-  const css = readFileSync('src/styles/themes.css', 'utf8');
+  // Un blocco per tema, sparsi in piu' file; themes_art.css non dichiara tinte
+  const css = readdirSync('src/styles')
+    .filter((f) => /^themes.*\.css$/.test(f) && f !== 'themes_art.css')
+    .map((f) => readFileSync(`src/styles/${f}`, 'utf8'))
+    .join('\n');
   const temi = CATALOG.filter((i) => i.kind === 'theme');
 
   await t.test('ognuno ha il suo blocco nel foglio di stile', () => {

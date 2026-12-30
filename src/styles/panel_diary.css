@@ -1,0 +1,141 @@
+/* Il resto del Diario: statistiche, gettoni ed esami. */
+
+.rq-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--px-unit);
+  margin: calc(var(--px-unit) * 4) 0 0;
+  padding: var(--px-unit);
+  background: var(--px-line);
+}
+
+.rq-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--px-unit) * 3) calc(var(--px-unit) * 1);
+  background: var(--px-panel);
+  text-align: center;
+}
+
+.rq-stat-value {
+  margin: calc(var(--px-unit) * 3) 0 calc(var(--px-unit) * 1);
+  font-family: var(--px-title);
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--px-ink);
+}
+
+.rq-stat-label {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--px-soft);
+}
+
+/* --- Gettoni salva-serie --- */
+
+.rq-tokens {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px-unit) * 5);
+  margin-top: calc(var(--px-unit) * 10);
+  padding: calc(var(--px-unit) * 4) calc(var(--px-unit) * 5);
+  background: var(--px-panel);
+  border: var(--px-unit) solid var(--px-line);
+}
+
+.rq-tokens-row {
+  flex: none;
+  display: flex;
+}
+
+.rq-tokens-say {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--px-soft);
+}
+
+.rq-tokens-say strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--px-ink);
+}
+
+/* --- Esami --- */
+
+.rq-exams {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px-unit) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rq-exam {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px-unit) * 5);
+  padding: calc(var(--px-unit) * 4);
+  background: var(--px-panel);
+  border: var(--px-unit) solid var(--px-line);
+}
+
+/* Il foglietto del calendario: la fascia in alto dice se e' vicino */
+.rq-exam-leaf {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding-top: calc(var(--px-unit) * 4);
+  border: var(--px-unit) solid var(--px-line);
+  background: linear-gradient(var(--px-sky) 0 0) 0 0 / 100% 8px no-repeat var(--px-void);
+  font-family: var(--px-title);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--px-ink);
+}
+
+.rq-exam.is-urgent {
+  border-color: var(--px-blood);
+}
+
+.rq-exam.is-urgent .rq-exam-leaf {
+  border-color: var(--px-blood);
+  background-image: linear-gradient(var(--px-blood) 0 0);
+}
+
+.rq-exam-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.rq-exam-name {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--px-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rq-exam-date {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--px-soft);
+}
+
+.rq-exam-date strong {
+  font-weight: 400;
+  color: var(--px-ink);
+}
+
+.rq-exam.is-urgent .rq-exam-date strong {
+  font-weight: 700;
+}

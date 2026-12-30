@@ -5,8 +5,8 @@
  * pretende). Chi disegna passa la lingua e la chiave, e riceve la frase con i
  * buchi gia' riempiti.
  *
- * Cosa NON si traduce: i titoli di livello e i nomi dei mostri. Sono nomi
- * propri — un gioco doppiato bene non ribattezza i personaggi.
+ * Cosa NON si traduce: i titoli di livello. Sono nomi propri — un gioco
+ * doppiato bene non ribattezza i personaggi.
  *
  * Nessun import dall'SDK: il modulo dev'essere caricabile dai test di Node.
  */

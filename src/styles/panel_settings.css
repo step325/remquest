@@ -1,0 +1,169 @@
+/* Le impostazioni, e la zona dove un clic distratto costa caro. */
+
+.rq-setting {
+  display: flex;
+  margin-bottom: calc(var(--px-unit) * 4);
+  background: var(--px-panel);
+  border: var(--px-unit) solid var(--px-line);
+}
+
+.rq-setting-art {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  width: 56px;
+  padding-top: calc(var(--px-unit) * 5);
+  background: var(--px-void);
+}
+
+.rq-setting-body {
+  flex: 1;
+  min-width: 0;
+  padding: calc(var(--px-unit) * 5);
+}
+
+.rq-setting-name {
+  margin: 0 0 calc(var(--px-unit) * 4);
+  font-family: var(--px-title);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--px-ink);
+}
+
+.rq-setting-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--px-soft);
+}
+
+.rq-setting-note + .rq-button,
+.rq-setting-note + .rq-choices,
+.rq-choices + .rq-setting-note {
+  margin-top: calc(var(--px-unit) * 4);
+}
+
+.rq-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px-unit) * 2);
+}
+
+/* --- Pulsanti --- */
+
+.rq-button {
+  min-height: 30px;
+  padding: calc(var(--px-unit) * 3) calc(var(--px-unit) * 4);
+  border: var(--px-unit) solid var(--px-line);
+  border-radius: 0;
+  background: var(--px-panel-up);
+  color: var(--px-ink);
+  font-family: var(--px-title);
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: center;
+  cursor: pointer;
+}
+
+.rq-button:hover {
+  border-color: var(--px-gold);
+}
+
+.rq-button:active {
+  transform: translateY(var(--px-unit));
+}
+
+/* Quella scelta e' accesa: bordo d'oro, scritta d'oro e una tacca davanti */
+.rq-button[aria-pressed='true'] {
+  background: var(--px-panel);
+  border-color: var(--px-gold);
+  /* Il filo interno la raddoppia: sul Game Boy oro e bordo sono lo stesso verde */
+  box-shadow: inset 0 0 0 var(--px-unit) var(--px-gold-dark);
+  color: var(--px-gold);
+  cursor: default;
+  transform: none;
+}
+
+.rq-button[aria-pressed='true']::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: calc(var(--px-unit) * 3);
+  background: var(--px-gold);
+}
+
+/* Un collegamento vestito da pulsante: gli `<a>` non ereditano il testo */
+a.rq-button {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* --- Zona pericolosa --- */
+
+/*
+ * Rossa e staccata dal resto: e' l'unico posto del pannello dove un clic
+ * cancella mesi di serie di giorni, e deve sembrare diverso da tutti gli altri
+ * prima ancora di essere letto.
+ */
+.rq-setting.is-danger {
+  margin-top: calc(var(--px-unit) * 12);
+  border-color: var(--px-blood);
+}
+
+.rq-danger-tape {
+  height: 8px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--px-blood) 0 8px,
+    var(--px-void) 8px 16px
+  );
+}
+
+.rq-danger-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.rq-danger-wrap > div:last-child {
+  display: flex;
+}
+
+/* La domanda pesa piu' della premessa: dice cosa si perde, con i numeri */
+.rq-danger-ask {
+  margin: calc(var(--px-unit) * 4) 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--px-ink);
+}
+
+.rq-button.is-danger {
+  border-color: var(--px-blood);
+}
+
+.rq-button.is-danger:hover {
+  background: var(--px-blood-dark);
+  color: var(--px-light);
+}
+
+/* La conferma vera e' piena: non si deve poter scambiare per il primo clic */
+.rq-button.is-danger.is-sure {
+  background: var(--px-blood);
+  color: var(--px-light);
+}
+
+/* La brace viva di Fucina e' troppo chiara per starci scritto sopra */
+.px.theme-forge .rq-button.is-danger.is-sure:not(:hover) {
+  background: #c93a18;
+}
+
+.rq-button.is-danger.is-sure:hover {
+  background: var(--px-blood-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rq-button:active {
+    transform: none;
+  }
+}

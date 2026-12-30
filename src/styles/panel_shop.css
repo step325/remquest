@@ -1,0 +1,173 @@
+/*
+ * La bottega: insegna, scaffali e il prossimo sblocco del Diario.
+ *
+ * Le regole sono quelle del pannello: solo variabili --px-*, spigoli vivi,
+ * niente ombre sfumate, movimento a scatti. Gli articoli esposti stanno in
+ * panel_shop_wares.css, quello scelto in panel_shop_detail.css.
+ */
+
+/* --- Insegna --- */
+
+.rq-front {
+  margin-bottom: calc(var(--px-unit) * 8);
+  border: var(--px-unit) solid var(--px-line);
+  background: var(--px-panel);
+}
+
+/* Tenda a strisce. Le tacche in basso, dello stesso colore dell'insegna,
+   smussano ogni striscia: e' il festone, ridotto a due pixel. */
+.rq-awning {
+  height: calc(var(--px-unit) * 9);
+  background:
+    repeating-linear-gradient(
+        90deg,
+        var(--px-panel) 0 2px,
+        transparent 2px 20px,
+        var(--px-panel) 20px 22px
+      )
+      0 100% / 100% 4px no-repeat,
+    linear-gradient(var(--px-void), var(--px-void)) 0 0 / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--px-blood) 0 22px, var(--px-light) 22px 44px);
+}
+
+.rq-sign {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--px-unit) * 4);
+  padding: calc(var(--px-unit) * 4) calc(var(--px-unit) * 5);
+}
+
+.rq-sign-name {
+  font-family: var(--px-title);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--px-ink);
+}
+
+.rq-purse {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px-unit) * 3);
+}
+
+.rq-purse .px-label {
+  display: block;
+  color: var(--px-soft);
+}
+
+.rq-purse-coins {
+  display: block;
+  margin-top: calc(var(--px-unit) * 2);
+  font-family: var(--px-title);
+  font-size: 10px;
+  color: var(--px-gold);
+  white-space: nowrap;
+}
+
+.rq-front-note {
+  margin: 0;
+  padding: calc(var(--px-unit) * 3) calc(var(--px-unit) * 5);
+  border-top: var(--px-unit) solid var(--px-panel-up);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--px-soft);
+}
+
+/* --- Scaffale --- */
+
+.rq-shelf {
+  margin-bottom: calc(var(--px-unit) * 5);
+}
+
+.rq-shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--px-unit) * 3);
+  min-height: 30px;
+  padding: 0 calc(var(--px-unit) * 2) 0 calc(var(--px-unit) * 4);
+  border: var(--px-unit) solid var(--px-line);
+  background: var(--px-panel-up);
+}
+
+.rq-shelf-title {
+  margin: 0;
+  font-family: var(--px-title);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--px-ink);
+}
+
+.rq-shelf-count {
+  margin-left: calc(var(--px-unit) * 4);
+  font-family: var(--px-body);
+  font-size: 12px;
+  color: var(--px-soft);
+  white-space: nowrap;
+}
+
+/* --- Prezzo --- */
+
+/* La cifra e' inchiostro e non oro: l'oro lo porta la moneta, e su fondo
+   chiaro una cifra dorata cosi' piccola non si legge. */
+.rq-price {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--px-unit) * 2);
+  font-family: var(--px-title);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--px-ink);
+}
+
+/* --- Prossimo sblocco --- */
+
+.rq-next {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px-unit) * 5);
+  margin-top: calc(var(--px-unit) * 5);
+  padding: calc(var(--px-unit) * 5);
+  background: var(--px-panel);
+  border-left: calc(var(--px-unit) * 3) solid var(--px-gold);
+}
+
+.rq-next-art {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 60px;
+  padding: calc(var(--px-unit) * 3) 0 0;
+  background: var(--px-void);
+  border-bottom: calc(var(--px-unit) * 2) solid var(--px-line);
+}
+
+.rq-next-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.rq-next-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--px-unit) * 3);
+  margin: calc(var(--px-unit) * 2) 0 calc(var(--px-unit) * 3);
+}
+
+.rq-next-name {
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--px-ink);
+}
+
+.rq-next-note {
+  margin-top: calc(var(--px-unit) * 3);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--px-soft);
+}

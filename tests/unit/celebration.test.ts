@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 /**
  * La festa allo scrigno e' fatta di CSS e di una prop: non c'e' logica pura da
@@ -9,9 +9,13 @@ import { readFileSync } from 'node:fs';
  * test guardano proprio quelle due cose.
  */
 
-const css = readFileSync('src/styles/hud.css', 'utf8');
+// Gli stili della striscia sono divisi in piu' file: conta l'insieme
+const css = readdirSync('src/styles')
+  .filter((f) => /^hud.*\.css$/.test(f))
+  .map((f) => readFileSync(`src/styles/${f}`, 'utf8'))
+  .join('\n');
 const hud = readFileSync('src/ui/hud.tsx', 'utf8');
-const queue = readFileSync('src/widgets/queue_hud.tsx', 'utf8');
+const queue = readFileSync('src/ui/hud_view.tsx', 'utf8');
 
 test('la festa allo scrigno', async (t) => {
   await t.test('ha le sue regole nel foglio', () => {
@@ -60,4 +64,15 @@ test('chi ha chiesto meno animazioni', async (t) => {
     const ridotto = css.slice(css.indexOf('@media (prefers-reduced-motion'));
     assert.ok(ridotto.includes('px-to-chest') || ridotto.includes('is-at-chest'));
   });
+});
+
+test('il lampo sul mostro non sfarfalla', () => {
+  const css = readdirSync('src/styles').filter((f) => f.startsWith('hud'))
+    .map((f) => readFileSync(`src/styles/${f}`, 'utf8')).join('\n');
+  const usati = [...css.matchAll(/\.rq-flash \{[^}]*animation: ([\w-]+)/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(usati)], ['rq-flash'], 'un lampo solo, uguale per tutti');
+  const passi = /@keyframes rq-flash \{([\s\S]*?)\n\}/.exec(css)![1];
+  const opacita = [...passi.matchAll(/opacity: ([\d.]+)/g)].map((m) => Number(m[1]));
+  assert.equal(opacita.length, 2, 'si accende una volta e sfuma');
+  assert.ok(opacita[0] <= 0.6 && opacita[1] === 0);
 });

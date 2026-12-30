@@ -54,10 +54,6 @@ test('sidebarIconCss', async (t) => {
     for (const d of dichiarazioni) assert.ok(d.includes('!important'), `senza peso: ${d.trim()}`);
   });
 
-  await t.test('i pixel restano quadrati', () => {
-    assert.ok(css.includes('image-rendering: pixelated'));
-  });
-
   await t.test('porta dentro il disegno', () => {
     assert.ok(css.includes(PNG));
   });

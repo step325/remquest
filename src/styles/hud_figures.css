@@ -1,0 +1,188 @@
+/*
+ * I due combattenti a riposo: respiro, volo, umore, scrigno.
+ *
+ * Il compagno vive anche nel pannello e nell'emporio: quello che vale solo
+ * nella striscia parte da `.rq-hud-host`.
+ */
+
+.rq-hud-host .rq-figure-boss {
+  width: var(--rq-boss);
+  height: var(--rq-boss);
+}
+
+.rq-hud-host .rq-figure-pet {
+  width: var(--rq-pet);
+  height: var(--rq-pet);
+}
+
+.rq-boss,
+.rq-boss-roar,
+.rq-boss-idle,
+.rq-boss-body,
+.rq-pet-wrap,
+.rq-pet-walk,
+.rq-pet-idle,
+.rq-pet {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  /* I piedi: schiacciandosi e piegandosi la figura non si stacca da terra */
+  transform-origin: 50% 94%;
+}
+
+/* --- Ombra --- */
+
+/* Solo nella striscia, dove c'e' un pavimento */
+.rq-shadow {
+  display: none;
+}
+
+.rq-hud-host .rq-shadow {
+  position: absolute;
+  bottom: 1%;
+  left: 14%;
+  display: block;
+  width: 72%;
+  height: 8px;
+  background: #000;
+  opacity: 0.35;
+  clip-path: polygon(12% 0, 88% 0, 88% 25%, 100% 25%, 100% 75%, 88% 75%, 88% 100%, 12% 100%, 12% 75%, 0 75%, 0 25%, 12% 25%);
+}
+
+.rq-hud-host .is-floating .rq-shadow {
+  left: 28%;
+  width: 44%;
+}
+
+/* --- Respiro --- */
+
+/* Chi sta a terra si gonfia e si sgonfia, chi vola sale e scende. Il compagno
+   e' sfasato: all'unisono sembrerebbero mossi dallo stesso motore. */
+.rq-boss-idle,
+.rq-pet-idle {
+  animation: rq-breathe 1.4s steps(2, end) infinite;
+}
+
+.rq-pet-idle {
+  animation-delay: -0.5s;
+}
+
+.is-floating .rq-boss-idle,
+.is-floating .rq-pet-idle {
+  animation: rq-hover 1.8s steps(3, end) infinite;
+}
+
+/* Sotto la meta' vita ansima */
+.is-wounded .rq-boss-idle {
+  animation-duration: 0.8s;
+}
+
+.rq-sweat {
+  position: absolute;
+  top: 4%;
+  right: 6%;
+  animation: rq-drip 1.6s steps(5, end) infinite;
+}
+
+/* --- Umore del compagno --- */
+
+.rq-pet-wrap.is-asleep .rq-pet-idle {
+  animation: rq-breathe 2.8s steps(2, end) infinite;
+}
+
+.rq-pet-wrap.is-happy .rq-pet-idle {
+  animation: rq-hop 0.7s steps(2, end) infinite;
+}
+
+.rq-pet-zzz,
+.rq-pet-cheer {
+  position: absolute;
+  pointer-events: none;
+}
+
+.rq-pet-zzz {
+  right: -4%;
+  bottom: 62%;
+  animation: rq-zzz 2.8s steps(6, end) infinite;
+}
+
+.rq-pet-cheer {
+  bottom: 84%;
+  left: 30%;
+  animation: rq-twinkle 0.7s steps(1, end) infinite;
+}
+
+/* --- Allo scrigno --- */
+
+/*
+ * Boss caduto: il compagno raggiunge lo scrigno a saltelli e resta la'.
+ * Cammina lui, non la sua piazzola, e porta con se' ombra e stelline.
+ * `forwards` conta: senza, arrivato tornerebbe di scatto al punto di partenza.
+ */
+.rq-pet-wrap.is-at-chest .rq-pet-walk {
+  animation: px-to-chest 0.72s steps(2, end) var(--rq-walk-delay, 0s) forwards;
+}
+
+/* Prima cade il mostro, poi si va a vedere */
+.rq-arena.is-falling {
+  --rq-walk-delay: 1.3s;
+}
+
+/* E' gia' li' accanto: i colpi in piu' li da' da vicino */
+.rq-pet-wrap.is-at-chest .rq-pet:not(.is-falling *) {
+  --rq-reach: 14px;
+}
+
+.rq-chest.is-bumped .rq-figure-boss {
+  transform-origin: 50% 94%;
+  animation: rq-jingle 0.4s steps(2, end) var(--rq-hit) backwards;
+}
+
+/* --- Fotogrammi --- */
+
+@keyframes rq-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03, 0.95); }
+}
+
+@keyframes rq-hover {
+  0%, 100% { transform: translateY(-4px); }
+  50% { transform: translateY(-11px); }
+}
+
+@keyframes rq-hop {
+  0%, 60%, 100% { transform: translateY(0) scale(1); }
+  12% { transform: translateY(0) scale(1.08, 0.88); }
+  36% { transform: translateY(-7px) scale(0.96, 1.05); }
+}
+
+@keyframes rq-drip {
+  0%, 30% { transform: translate(-4px, -6px) scale(0.4); opacity: 0; }
+  40% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(6px, 26px) scale(1); opacity: 0; }
+}
+
+@keyframes rq-zzz {
+  0% { transform: translate(-4px, 6px); opacity: 0; }
+  30%, 70% { opacity: 1; }
+  100% { transform: translate(5px, -9px); opacity: 0; }
+}
+
+@keyframes rq-twinkle {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.75) rotate(14deg); }
+}
+
+@keyframes px-to-chest {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(calc(var(--rq-gap) * 0.2), -8px); }
+  50% { transform: translate(calc(var(--rq-gap) * 0.4), 0); }
+  75% { transform: translate(calc(var(--rq-gap) * 0.6), -8px); }
+  100% { transform: translate(calc(var(--rq-gap) * 0.8), 0); }
+}
+
+@keyframes rq-jingle {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.1, 0.85); }
+  55% { transform: translateY(-6px) scale(0.96, 1.06) rotate(3deg); }
+}

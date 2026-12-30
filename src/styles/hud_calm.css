@@ -1,0 +1,24 @@
+/*
+ * Meno animazioni: gli effetti in piu' spariscono, le figure stanno ferme, i
+ * numeri compaiono e se ne vanno senza muoversi.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .rq-hud-host *,
+  .rq-pet-wrap * {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .rq-hud-host .rq-flame-frame {
+    animation: none !important;
+  }
+  /* Non fa il tragitto: si trova *gia'* accanto allo scrigno */
+  .rq-pet-wrap.is-at-chest .rq-pet-walk {
+    animation: none !important;
+    transform: translateX(calc(var(--rq-gap) * 0.8));
+  }
+  .rq-hud-host .rq-dmg {
+    animation: rq-dmg-still 1.2s steps(1, end) !important;
+  }
+}

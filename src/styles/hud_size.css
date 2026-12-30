@@ -1,0 +1,108 @@
+/*
+ * La striscia alle altre misure.
+ *
+ * RemNote restringe l'iframe quando la coda ha bisogno di spazio per i bottoni
+ * di risposta. Si riducono i combattenti e si toglie il superfluo, mai i valori.
+ * Sta per ultimo: una media query non aggiunge specificita'.
+ */
+
+@media (min-width: 1100px) {
+  .rq-hud-host {
+    --rq-gap: 120px;
+  }
+  .rq-hud {
+    column-gap: calc(var(--px-unit) * 18);
+  }
+}
+
+@media (max-width: 760px) {
+  .rq-hud-host {
+    --rq-gap: 44px;
+    --rq-pet: 60px;
+  }
+  .rq-hud {
+    column-gap: calc(var(--px-unit) * 6);
+    padding: 0 calc(var(--px-unit) * 4);
+  }
+  .rq-plate {
+    padding: calc(var(--px-unit) * 4);
+  }
+}
+
+/* --- Striscia compressa --- */
+
+@media (max-height: 110px) {
+  .rq-hud-host {
+    --rq-boss: 76px;
+    --rq-pet: 54px;
+    --rq-feet: 4px;
+  }
+  .rq-plate {
+    padding: calc(var(--px-unit) * 2) calc(var(--px-unit) * 4);
+  }
+  .rq-badges {
+    margin-top: calc(var(--px-unit) * 2);
+  }
+  /* L'altoparlante sta di fianco alla targa, non sopra */
+  .rq-hud {
+    padding-right: calc(var(--px-unit) * 17);
+  }
+}
+
+/* Poco cielo sopra le teste: il critico tiene il grido e il numero */
+@media (max-height: 110px), (max-width: 560px) {
+  .rq-dmg-crit {
+    --rq-pop: 1.1;
+  }
+  .rq-dmg-crit .rq-dmg-hit {
+    font-size: 24px;
+  }
+  .rq-dmg-crit .rq-dmg-xp {
+    display: none;
+  }
+  .rq-dmg-miss {
+    bottom: calc(var(--rq-boss) * 0.25);
+  }
+}
+
+@media (max-height: 76px) {
+  .rq-hud-host {
+    --rq-boss: 56px;
+    --rq-pet: 40px;
+    --rq-feet: 2px;
+  }
+  .rq-meter {
+    row-gap: calc(var(--px-unit) * 1);
+  }
+  .rq-plate-boss .rq-gauge {
+    height: 14px;
+  }
+  .rq-badges {
+    min-height: 0;
+    margin-top: calc(var(--px-unit) * 1);
+  }
+  .rq-flame {
+    transform: scale(0.72);
+    margin: -5px;
+  }
+  .rq-combo {
+    font-size: 11px;
+  }
+  .rq-combo-bolt {
+    width: 16px;
+    height: 16px;
+  }
+  .rq-dmg-xp {
+    display: none;
+  }
+  .rq-dmg-miss {
+    bottom: 0;
+    font-size: 8px;
+  }
+  .rq-dmg-hit {
+    font-size: 16px;
+  }
+  .rq-dmg-crit .rq-dmg-hit {
+    font-size: 20px;
+  }
+}

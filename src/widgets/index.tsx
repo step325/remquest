@@ -8,8 +8,8 @@ import { applyQueueFullscreen, registerFullscreenSetting } from '../lib/queue_fu
 import { KEY_BOSS, freshBossState } from '../lib/storage';
 import { type FloatingPanel, PANEL_SIZE, floatingPanel } from '../lib/floating_panel';
 import { sidebarIconCss } from '../lib/sidebar_icon';
-import { spriteDataUrl } from '../ui/sprite_png';
-import { QUEST_ICON } from '../ui/sprites';
+import { artDataUrl } from '../ui/art/art';
+import { SIDEBAR_ART } from '../ui/art/icon';
 
 /**
  * Il nome che RemNote mostra.
@@ -147,14 +147,14 @@ async function onActivate(plugin: ReactRNPlugin) {
  *
  * L'SDK accetta un campo `icon` sul pulsante ma non lo spedisce all'app
  * (0.0.46), quindi si passa dal CSS globale. Se qualcosa non riesce — un
- * canvas che non c'e', un selettore che RemNote ha cambiato — resta il
- * puzzle: e' un dettaglio d'aspetto, non deve poter fermare l'avvio.
+ * selettore che RemNote ha cambiato — resta il puzzle: e' un dettaglio d'aspetto, non deve poter fermare l'avvio.
  */
 async function applySidebarIcon(plugin: ReactRNPlugin) {
   try {
-    const disegno = spriteDataUrl(QUEST_ICON);
-    if (disegno === '') return;
-    await plugin.app.registerCSS('remquest-sidebar-icon', sidebarIconCss(PLUGIN_NAME, disegno));
+    await plugin.app.registerCSS(
+      'remquest-sidebar-icon',
+      sidebarIconCss(PLUGIN_NAME, artDataUrl(SIDEBAR_ART))
+    );
   } catch {
     // Nessun disegno: il pulsante funziona lo stesso
   }

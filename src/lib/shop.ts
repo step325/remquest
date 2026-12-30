@@ -10,6 +10,7 @@
 
 import { MAX_STREAK_TOKENS } from './gamification';
 import type { StringKey } from './i18n/index';
+import { type Rarity, THEME_RARITY } from './theme_catalog';
 import { themeClassById } from './themes';
 import { type Wallet, freshWallet } from './wallet';
 
@@ -34,78 +35,54 @@ export interface Item {
 export const itemNameKey = (id: string) => `item.${id}` as StringKey;
 export const itemDescKey = (id: string) => `item.${id}.desc` as StringKey;
 
+/**
+ * Quanto costa ogni rarita': l'unico posto dove si decidono i prezzi.
+ *
+ * Il regolare mette insieme circa ventisei monete per giorno di studio, quindi
+ * si va da una decina di giorni a poco meno di tre settimane. Un prezzo pubblicato puo' solo
+ * scendere: c'e' chi sta mettendo da parte le monete.
+ */
+export const PRICE_BY_RARITY: Record<Rarity, number> = {
+  common: 250,
+  rare: 300,
+  epic: 350,
+  legendary: 500,
+};
+
+/** I compagni stanno accanto a te nell'HUD e non fanno nient'altro */
+const COMPANION_RARITY: Record<string, Rarity> = {
+  'pet:tome': 'common',
+  'pet:ghostling': 'common',
+  'pet:slime': 'common',
+  'pet:cat': 'rare',
+  'pet:owl': 'rare',
+  'pet:golem': 'rare',
+  'pet:fire': 'rare',
+  'pet:dragonling': 'epic',
+};
+
+/**
+ * Il gettone e' l'unica merce con un'utilita' vera, e resta caro: uno ogni sette
+ * giorni arriva gratis, comprarlo e' per chi ne ha bisogno adesso.
+ */
+const TOKEN_PRICE = 350;
+
+/** Gli articoli di uno scaffale, dal piu' comune al piu' raro */
+function shelf(kind: ItemKind, rarities: Record<string, Rarity>): Item[] {
+  return Object.entries(rarities)
+    .map(([id, rarity]) => ({ id, kind, price: PRICE_BY_RARITY[rarity] }))
+    .sort((a, b) => a.price - b.price);
+}
+
 export const CATALOG: readonly Item[] = [
-  // --- Temi: la palette e' gia' un blocco di variabili, cambiarle e' tutto ---
-  {
-    id: 'theme:gameboy',
-    kind: 'theme',
-    price: 300,
-  },
-  {
-    id: 'theme:crypt',
-    kind: 'theme',
-    price: 300,
-  },
-  {
-    id: 'theme:forge',
-    kind: 'theme',
-    price: 300,
-  },
-  {
-    id: 'theme:parchment',
-    kind: 'theme',
-    price: 400,
-  },
-
-  // --- Compagni: stanno accanto a te nell'HUD e non fanno nient'altro ---
-  {
-    id: 'pet:tome',
-    kind: 'companion',
-    price: 250,
-  },
-  {
-    id: 'pet:cat',
-    kind: 'companion',
-    price: 300,
-  },
-  {
-    id: 'pet:owl',
-    kind: 'companion',
-    price: 300,
-  },
-  {
-    id: 'pet:dragonling',
-    kind: 'companion',
-    price: 400,
-  },
-  {
-    id: 'pet:ghostling',
-    kind: 'companion',
-    price: 250,
-  },
-  {
-    id: 'pet:golem',
-    kind: 'companion',
-    price: 350,
-  },
-  {
-    id: 'pet:fire',
-    kind: 'companion',
-    price: 350,
-  },
-  {
-    id: 'pet:slime',
-    kind: 'companion',
-    price: 250,
-  },
-
-  // --- L'unica merce con un'utilita' vera ---
-  {
-    id: 'token',
-    kind: 'token',
-    price: 350,
-  },
+  ...shelf('theme', THEME_RARITY),
+  ...shelf('companion', COMPANION_RARITY),
+  { id: 'token', kind: 'token', price: TOKEN_PRICE },
 ];
+
+/** Quanto e' raro un articolo; niente per il gettone, che si consuma e basta */
+export const itemRarity = (id: string): Rarity | null =>
+  ({ ...THEME_RARITY, ...COMPANION_RARITY } as Record<string, Rarity>)[id] ?? null;
 
 export const itemById = (id: string): Item | undefined => CATALOG.find((i) => i.id === id);
 

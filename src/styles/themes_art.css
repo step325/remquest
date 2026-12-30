@@ -1,0 +1,94 @@
+/*
+ * Le figure sotto i temi.
+ *
+ * Ogni colore di src/ui/art/art.ts si puo' ridipingere con la sua variabile.
+ * Lo fa solo il Game Boy: e' la rampa `--px-sprite-ramp` applicata a tutta la
+ * tavolozza, e un test controlla che i valori corrispondano.
+ */
+
+.px.theme-gameboy {
+  --art-void: #0f380f;
+  --art-night: #0f380f;
+  --art-steel-dark: #0f380f;
+  --art-steel-mid: #306230;
+  --art-steel: #8bac0f;
+  --art-steel-light: #9bbc0f;
+  --art-ink: #9bbc0f;
+  --art-white: #9bbc0f;
+  --art-gold-dark: #306230;
+  --art-gold-mid: #8bac0f;
+  --art-gold: #9bbc0f;
+  --art-gold-light: #9bbc0f;
+  --art-blood-dark: #0f380f;
+  --art-blood-mid: #0f380f;
+  --art-blood: #306230;
+  --art-blood-light: #8bac0f;
+  --art-leaf-dark: #306230;
+  --art-leaf-mid: #306230;
+  --art-leaf: #8bac0f;
+  --art-leaf-light: #9bbc0f;
+  --art-sky-dark: #306230;
+  --art-sky-mid: #306230;
+  --art-sky: #8bac0f;
+  --art-sky-light: #9bbc0f;
+  --art-flame-dark: #306230;
+  --art-flame: #8bac0f;
+  --art-flame-light: #9bbc0f;
+  --art-mana-dark: #0f380f;
+  --art-mana-mid: #306230;
+  --art-mana: #8bac0f;
+  --art-mana-light: #9bbc0f;
+  --art-wood-dark: #0f380f;
+  --art-wood-mid: #306230;
+  --art-wood: #306230;
+  --art-wood-light: #8bac0f;
+  --art-bone-dark: #8bac0f;
+  --art-bone: #9bbc0f;
+  --art-bone-light: #9bbc0f;
+}
+
+/*
+ * Un tema a colori mostrato dentro il Game Boy — le nicchie dell'emporio —
+ * erediterebbe i quattro verdi. `initial` toglie la variabile, e la figura
+ * torna al colore scritto nel disegno.
+ */
+.px[class*='theme-']:not(.theme-gameboy) {
+  --art-void: initial;
+  --art-night: initial;
+  --art-steel-dark: initial;
+  --art-steel-mid: initial;
+  --art-steel: initial;
+  --art-steel-light: initial;
+  --art-ink: initial;
+  --art-white: initial;
+  --art-gold-dark: initial;
+  --art-gold-mid: initial;
+  --art-gold: initial;
+  --art-gold-light: initial;
+  --art-blood-dark: initial;
+  --art-blood-mid: initial;
+  --art-blood: initial;
+  --art-blood-light: initial;
+  --art-leaf-dark: initial;
+  --art-leaf-mid: initial;
+  --art-leaf: initial;
+  --art-leaf-light: initial;
+  --art-sky-dark: initial;
+  --art-sky-mid: initial;
+  --art-sky: initial;
+  --art-sky-light: initial;
+  --art-flame-dark: initial;
+  --art-flame: initial;
+  --art-flame-light: initial;
+  --art-mana-dark: initial;
+  --art-mana-mid: initial;
+  --art-mana: initial;
+  --art-mana-light: initial;
+  --art-wood-dark: initial;
+  --art-wood-mid: initial;
+  --art-wood: initial;
+  --art-wood-light: initial;
+  --art-bone-dark: initial;
+  --art-bone: initial;
+  --art-bone-light: initial;
+}

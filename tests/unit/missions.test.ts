@@ -9,7 +9,7 @@ import {
   missionReward,
   missionsForDay,
 } from '../../src/lib/missions';
-import { freshDayState } from '../../src/lib/gamification';
+import { applyReview, freshDayState } from '../../src/lib/gamification';
 
 const giorni = (mese: string, quanti: number) =>
   Array.from({ length: quanti }, (_, i) => `${mese}-${String(i + 1).padStart(2, '0')}`);
@@ -64,6 +64,72 @@ test('missionsForDay', async (t) => {
   await t.test('gli identificativi sono unici in tutto il mazzo', () => {
     const ids = MISSION_POOL.map((m) => m.id);
     assert.equal(new Set(ids).size, ids.length);
+  });
+});
+
+test('missioni su misura', async (t) => {
+  const tutte = (usual: number) => {
+    const viste = new Map<string, number>();
+    for (const day of giorni('2027-01', 31).concat(giorni('2027-03', 31), giorni('2027-05', 31))) {
+      for (const m of missionsForDay(day, usual)) viste.set(m.id, m.target);
+    }
+    return viste;
+  };
+
+  await t.test('senza storico restano quelle fisse', () => {
+    // Anche per chi aggiorna a giornata cominciata: gli obiettivi gia' a
+    // schermo non devono cambiare sotto gli occhi.
+    for (const day of giorni('2026-08', 31)) {
+      for (const m of missionsForDay(day)) {
+        assert.equal(m.target, MISSION_POOL.find((p) => p.id === m.id)!.target);
+      }
+    }
+  });
+
+  await t.test('il carico cambia i numeri, non quali missioni escono', () => {
+    for (const day of giorni('2026-08', 31)) {
+      const fisse = missionsForDay(day).map((m) => m.id);
+      assert.deepEqual(missionsForDay(day, 10).map((m) => m.id), fisse);
+      assert.deepEqual(missionsForDay(day, 200).map((m) => m.id), fisse);
+    }
+  });
+
+  await t.test('chi fa dieci card non si vede chiedere cento card', () => {
+    const m = tutte(10);
+    assert.ok(m.get('cards_20')! <= 6);
+    assert.ok(m.get('cards_100')! <= 12);
+  });
+
+  await t.test('chi ne fa duecento non le trova regalate', () => {
+    const m = tutte(200);
+    assert.ok(m.get('cards_20')! >= 80);
+    assert.ok(m.get('cards_100')! > 200);
+  });
+
+  await t.test('le facili riescono anche a chi preme sempre Partially', () => {
+    // Fatta la sua giornata solita, senza critici e senza nemmeno un "Easily":
+    // punti vita, card e XP facili devono tornare lo stesso.
+    for (const usual of [10, 30, 80, 200]) {
+      let day = freshDayState('2027-01-01');
+      for (let i = 0; i < usual; i++) {
+        day = applyReview(day, { cardId: String(i), score: 0.5 }, 0.99).day;
+      }
+      const viste = tutte(usual);
+      for (const id of ['cards_20', 'xp_150', 'boss_damage', 'first_wins_10']) {
+        const m = MISSION_POOL.find((p) => p.id === id)!;
+        assert.ok(m.progress(day) >= viste.get(id)!, `${id} fuori portata a ${usual} card`);
+      }
+    }
+  });
+
+  await t.test('lo stesso giorno non chiede due volte la stessa cosa', () => {
+    // Arrotondando, "facile" e "media" potrebbero finire sullo stesso numero.
+    for (let usual = 1; usual <= 300; usual++) {
+      for (const day of giorni('2027-01', 31)) {
+        const frasi = missionsForDay(day, usual).map((m) => `${m.key}:${m.target}`);
+        assert.equal(new Set(frasi).size, frasi.length, `${day} a ${usual} card: ${frasi.join(', ')}`);
+      }
+    }
   });
 });
 

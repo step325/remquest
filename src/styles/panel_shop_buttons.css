@@ -1,0 +1,115 @@
+/* I pulsanti della bottega: compra, indossa, togli, torna di serie. */
+
+.rq-ware-button {
+  position: relative;
+  grid-column: 1 / -1;
+  min-height: 32px;
+  padding: calc(var(--px-unit) * 3) calc(var(--px-unit) * 2);
+  border: var(--px-unit) solid var(--px-line);
+  border-radius: 0;
+  background: var(--px-panel-up);
+  color: var(--px-ink);
+  font-family: var(--px-title);
+  font-size: 9px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.rq-ware-button:hover,
+.rq-shelf-reset:hover {
+  border-color: var(--px-gold);
+}
+
+.rq-ware-button:active {
+  transform: translateY(var(--px-unit));
+}
+
+.rq-ware-button:focus-visible {
+  outline: var(--px-unit) solid var(--px-ink);
+  outline-offset: var(--px-unit);
+}
+
+/* Spento ma leggibile: dice qualcosa, quindi niente trasparenza */
+.rq-ware-button[aria-disabled='true'] {
+  border: var(--px-unit) dashed var(--px-line);
+  background: transparent;
+  color: var(--px-soft);
+  cursor: default;
+  transform: none;
+}
+
+/* L'unico pulsante pieno d'oro: quello che si puo' prendere adesso */
+.rq-ware-button.is-buy {
+  border-color: var(--px-gold-dark);
+  background: var(--px-gold);
+  color: var(--px-void);
+}
+
+.rq-ware-button.is-buy:hover {
+  border-color: var(--px-ink);
+}
+
+/* Sull'oro bruno della Pergamena il colore del fondo non stacca abbastanza */
+.px.theme-parchment .rq-ware-button.is-buy,
+.px.theme-parchment .rq-tile.is-worn .rq-tile-info {
+  color: var(--px-light);
+}
+
+.rq-ware-near {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--px-panel-up);
+}
+
+.rq-ware-say {
+  position: relative;
+}
+
+/* --- Di serie, nessuno --- */
+
+.rq-shelf-reset {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--px-unit) * 3);
+  min-height: 24px;
+  padding: 0 calc(var(--px-unit) * 3);
+  border: var(--px-unit) solid var(--px-line);
+  border-radius: 0;
+  background: var(--px-panel);
+  color: var(--px-ink);
+  font-family: var(--px-title);
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* La casella da spuntare: piena quando e' la scelta in uso */
+.rq-shelf-reset::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: var(--px-unit) solid var(--px-ink);
+}
+
+.rq-shelf-reset[aria-pressed='true'] {
+  cursor: default;
+}
+
+.rq-shelf-reset[aria-pressed='true']::before {
+  background: var(--px-ink);
+}
+
+/* In vetrina ci sono otto compagni che respirano insieme: chi ha chiesto meno
+   movimento li trova fermi. */
+@media (prefers-reduced-motion: reduce) {
+  .rq-shop *,
+  .rq-next * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .rq-ware-button:active {
+    transform: none;
+  }
+}

@@ -71,7 +71,7 @@ export function PanelGrip({ t }: { t: Translate }) {
 
   return (
     <div
-      className={'rq-grip'}
+      className="rq-grip"
       title={t('panel.drag')}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -80,6 +80,8 @@ export function PanelGrip({ t }: { t: Translate }) {
       // quanto RemNote lo sposti: la cattura si perde e il trascinamento va
       // chiuso qui, altrimenti resterebbe attaccato al mouse.
       onLostPointerCapture={onPointerUp}
-    />
+    >
+      <span className="rq-grip-name">Remquest</span>
+    </div>
   );
 }

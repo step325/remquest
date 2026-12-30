@@ -1,0 +1,151 @@
+/* Le barre delle targhe e l'interruttore dei suoni. */
+
+/* --- Barra --- */
+
+.rq-meter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: calc(var(--px-unit) * 3) calc(var(--px-unit) * 4);
+}
+
+.rq-meter > .px-label {
+  overflow: hidden;
+  color: var(--px-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Nome sopra, punti vita sotto: affiancati, un nome lungo non ci sta */
+.rq-plate-boss .rq-meter {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rq-plate-boss .rq-gauge {
+  grid-row: 2;
+}
+
+.rq-meter > .px-value {
+  white-space: nowrap;
+}
+
+.rq-gauge {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 14px;
+  overflow: hidden;
+  background: var(--px-void);
+  border: var(--px-unit) solid var(--px-line);
+}
+
+/* Quella del boss e' la barra che si guarda: piu' alta dell'altra */
+.rq-plate-boss .rq-gauge {
+  height: 20px;
+}
+
+.rq-gauge-fill,
+.rq-gauge-trail {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  transition: transform 0.3s steps(6, end);
+}
+
+/* Tre fasce: filo di luce, colore, ombra. Una barra piatta non ha volume. */
+.rq-gauge-fill {
+  background: linear-gradient(
+    180deg,
+    var(--rq-tone-light) 2px,
+    var(--rq-tone) 2px,
+    var(--rq-tone) 58%,
+    var(--rq-tone-dark) 58%
+  );
+}
+
+.rq-gauge-trail {
+  background: var(--px-ink);
+  transition-delay: 0.4s;
+}
+
+.rq-meter.is-hp {
+  --rq-tone: var(--px-blood);
+  --rq-tone-dark: var(--px-blood-dark);
+  --rq-tone-light: color-mix(in srgb, var(--px-blood) 55%, var(--px-light));
+}
+.rq-meter.is-xp {
+  --rq-tone: var(--px-gold);
+  --rq-tone-dark: var(--px-gold-dark);
+  --rq-tone-light: color-mix(in srgb, var(--px-gold) 45%, var(--px-light));
+}
+.rq-meter.is-done {
+  --rq-tone: var(--px-leaf);
+  --rq-tone-dark: var(--px-leaf-dark);
+  --rq-tone-light: color-mix(in srgb, var(--px-leaf) 50%, var(--px-light));
+}
+
+/* Le tacche stanno sopra il riempimento, cosi' si vedono anche a barra piena */
+.rq-gauge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 10px,
+    var(--px-notch) 10px 12px
+  );
+}
+
+/* Il segno di meta' vita: li' c'e' un premio, e va visto arrivare */
+.is-hp > .rq-gauge::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 2px);
+  width: 4px;
+  background: var(--px-ink);
+  border: solid var(--px-void);
+  border-width: 0 1px;
+}
+
+/* --- Livello nuovo e meta' vita: la targa batte un colpo --- */
+
+.rq-plate.is-levelup,
+.rq-plate.is-halfway {
+  animation: rq-plate-beat 0.6s steps(2, end) 0.3s;
+}
+
+/* --- Suoni --- */
+
+/* Appoggiato all'angolo: si tocca una volta e poi non lo si cerca piu' */
+.rq-hud-sound {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--px-unit) * 2);
+  right: calc(var(--px-unit) * 2);
+  display: flex;
+  padding: calc(var(--px-unit) * 1);
+  border: var(--px-unit) solid transparent;
+  background: none;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.rq-hud-sound:hover,
+.rq-hud-sound:focus-visible {
+  opacity: 1;
+  border-color: var(--px-line);
+}
+
+.rq-hud-sound.is-on {
+  opacity: 1;
+}
+
+/* --- Fotogrammi --- */
+
+@keyframes rq-plate-beat {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.05); }
+  60% { transform: scale(0.99); }
+}

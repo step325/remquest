@@ -1,0 +1,135 @@
+/*
+ * Le trame dei temi epici e leggendari.
+ *
+ * Stanno dietro al pannello (.rq) e mai nella striscia della coda, dove c'e'
+ * una domanda da leggere. I riquadri le coprono: si vedono fra uno e l'altro.
+ *
+ * Le --tx-* sono opache, cosi' un test puo' misurare il testo che ci passa
+ * sopra. Fanno eccezione --tx-spark-*, punti di pochi pixel, e --tx-edge-*,
+ * che dipinge solo i sedici pixel di margine, dove testo non ce n'e'.
+ */
+
+/* Le fughe fra le piastrelle: a un raro basta questo */
+.px.theme-alchemy.rq {
+  --tx-joint: #b2cfbe;
+  background-image:
+    repeating-linear-gradient(0deg, var(--tx-joint) 0 2px, transparent 2px 24px),
+    repeating-linear-gradient(90deg, var(--tx-joint) 0 2px, transparent 2px 24px);
+}
+
+/* Colonne di basalto viste dall'alto, e la lava che sale dal fondo */
+.px.theme-volcano.rq {
+  --tx-facet: #17101a;
+  --tx-shade: #211622;
+  --tx-edge-lava: #c93a12;
+  --tx-edge-glow: #ffc02e;
+  background-image:
+    linear-gradient(0deg, var(--tx-edge-glow) 0 2px, var(--tx-edge-lava) 2px 6px, transparent 6px),
+    conic-gradient(from 135deg at 50% 0, var(--tx-edge-lava) 90deg, transparent 0),
+    linear-gradient(30deg, var(--tx-facet) 12%, transparent 12.5% 87%, var(--tx-facet) 87.5%),
+    linear-gradient(150deg, var(--tx-facet) 12%, transparent 12.5% 87%, var(--tx-facet) 87.5%),
+    linear-gradient(30deg, var(--tx-facet) 12%, transparent 12.5% 87%, var(--tx-facet) 87.5%),
+    linear-gradient(150deg, var(--tx-facet) 12%, transparent 12.5% 87%, var(--tx-facet) 87.5%),
+    linear-gradient(60deg, var(--tx-shade) 25%, transparent 25.5% 75%, var(--tx-shade) 75%),
+    linear-gradient(60deg, var(--tx-shade) 25%, transparent 25.5% 75%, var(--tx-shade) 75%);
+  background-size: 100% 6px, 20px 8px, 56px 98px, 56px 98px, 56px 98px, 56px 98px, 56px 98px, 56px 98px;
+  background-position: 0 100%, 0 calc(100% - 6px), 0 0, 0 0, 28px 49px, 28px 49px, 0 0, 28px 49px;
+  background-repeat: no-repeat, repeat-x, repeat, repeat, repeat, repeat, repeat, repeat;
+}
+
+/* Losanghe legate a piombo: una fila colorata, una di vetro bianco */
+.px.theme-cathedral.rq {
+  --tx-lead: #b6b9ce;
+  --tx-clear: #cfd1e0;
+  --tx-rose: #dcc8d6;
+  --tx-blue: #c0cfe9;
+  --tx-amber: #e0d8c6;
+  --tx-green: #c5dad6;
+  --tx-edge-lead: #34364f;
+  --tx-edge-stone: #8f92ab;
+  background-image:
+    linear-gradient(90deg, var(--tx-edge-stone) 0 4px, var(--tx-edge-lead) 4px 6px, transparent 6px calc(100% - 6px), var(--tx-edge-lead) calc(100% - 6px) calc(100% - 4px), var(--tx-edge-stone) calc(100% - 4px)),
+    linear-gradient(to bottom right, var(--tx-clear) calc(25% - 1px), var(--tx-lead) calc(25% - 1px) calc(25% + 1px), transparent calc(25% + 1px) calc(75% - 1px), var(--tx-lead) calc(75% - 1px) calc(75% + 1px), var(--tx-clear) calc(75% + 1px)),
+    linear-gradient(to bottom left, var(--tx-clear) calc(25% - 1px), var(--tx-lead) calc(25% - 1px) calc(25% + 1px), transparent calc(25% + 1px) calc(75% - 1px), var(--tx-lead) calc(75% - 1px) calc(75% + 1px), var(--tx-clear) calc(75% + 1px)),
+    linear-gradient(0deg, var(--tx-green) 33.33%, transparent 0),
+    linear-gradient(90deg, var(--tx-rose) 33.33%, var(--tx-blue) 0 66.66%, var(--tx-amber) 0);
+  background-size: 100% 100%, 56px 84px, 56px 84px, 100% 252px, 168px 100%;
+}
+
+/* Lamiera rivettata, e una cremagliera d'ottone lungo i due margini */
+.px.theme-clockwork.rq {
+  --tx-seam: #06100f;
+  --tx-gear: #22403a;
+  --tx-spark-rivet: #3d5a55;
+  --tx-edge-brass: #a87832;
+  --tx-edge-shade: #6b4a1a;
+  isolation: isolate;
+  background-image:
+    linear-gradient(90deg, var(--tx-edge-shade) 0 2px, var(--tx-edge-brass) 2px 5px, transparent 5px calc(100% - 5px), var(--tx-edge-brass) calc(100% - 5px) calc(100% - 2px), var(--tx-edge-shade) calc(100% - 2px)),
+    linear-gradient(0deg, var(--tx-edge-brass) 50%, transparent 0),
+    linear-gradient(0deg, transparent 50%, var(--tx-edge-brass) 0),
+    radial-gradient(circle at 8px 8px, var(--tx-spark-rivet) 2px, transparent 2px),
+    linear-gradient(0deg, var(--tx-seam) 2px, transparent 0),
+    linear-gradient(90deg, var(--tx-seam) 2px, transparent 0);
+  background-size: 100% 100%, 10px 12px, 10px 12px, 64px 64px, 64px 64px, 64px 64px;
+  background-position: 0 0, 0 0, 100% 0, 0 0, 0 0, 0 0;
+  background-repeat: repeat, repeat-y, repeat-y, repeat, repeat, repeat;
+}
+
+/* I due ingranaggi dietro la lamiera: denti a spicchi, mozzo sopra */
+.px.theme-clockwork.rq::before,
+.px.theme-clockwork.rq::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  top: -46px;
+  right: -40px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--px-void) 0 12%, var(--tx-gear) 12% 22%, var(--px-void) 22% 34%, var(--tx-gear) 34% 60%, transparent 60%),
+    repeating-conic-gradient(var(--tx-gear) 0 12deg, transparent 12deg 24deg);
+}
+
+.px.theme-clockwork.rq::after {
+  top: 118px;
+  right: 118px;
+  width: 140px;
+  height: 140px;
+  background:
+    radial-gradient(circle, var(--px-void) 0 14%, var(--tx-gear) 14% 58%, transparent 58%),
+    repeating-conic-gradient(var(--tx-gear) 0 18deg, transparent 18deg 36deg);
+}
+
+/* Facciate: un reticolo di muro davanti a una luce che filtra di sbieco, cosi'
+   le finestre accese cadono a caso. Ai margini i due tubi, rosa e ciano. */
+.px.theme-neon.rq {
+  --tx-wall: #080419;
+  --tx-off: #120a2c;
+  --tx-pink: #661460;
+  --tx-cyan: #0b4460;
+  --tx-edge-pink: #ff2e9a;
+  --tx-edge-cyan: #19d9ff;
+  --tx-edge-halo: #2a1050;
+  background-image:
+    linear-gradient(90deg, var(--tx-edge-halo) 0 3px, var(--tx-edge-pink) 3px 5px, var(--tx-edge-halo) 5px 8px, transparent 8px calc(100% - 8px), var(--tx-edge-halo) calc(100% - 8px) calc(100% - 5px), var(--tx-edge-cyan) calc(100% - 5px) calc(100% - 3px), var(--tx-edge-halo) calc(100% - 3px)),
+    repeating-linear-gradient(90deg, var(--tx-wall) 0 4px, transparent 4px 8px, var(--tx-wall) 8px 12px, transparent 12px 16px, var(--tx-wall) 16px 26px),
+    repeating-linear-gradient(0deg, var(--tx-wall) 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(58deg, transparent 0 71px, var(--tx-pink) 71px 80px, transparent 80px 131px, var(--tx-cyan) 131px 139px),
+    repeating-linear-gradient(-37deg, var(--tx-off) 0 97px, var(--tx-cyan) 97px 104px, var(--tx-off) 104px 163px, var(--tx-pink) 163px 171px);
+}
+
+/* Righe di scansione, e il fantasma di un testo rimasto acceso troppi anni */
+.px.theme-terminal.rq {
+  --tx-black: #000000;
+  --tx-ghost: #062a10;
+  --tx-scan: #020a04;
+  --tx-edge-glass: #0b3a18;
+  background-image:
+    linear-gradient(90deg, var(--tx-edge-glass) 0 2px, transparent 2px calc(100% - 2px), var(--tx-edge-glass) calc(100% - 2px)),
+    repeating-linear-gradient(0deg, var(--tx-black) 0 11px, transparent 11px 14px),
+    repeating-linear-gradient(90deg, var(--tx-black) 0 2px, transparent 2px 8px),
+    repeating-linear-gradient(63deg, transparent 0 83px, var(--tx-black) 83px 127px),
+    repeating-linear-gradient(-41deg, var(--tx-ghost) 0 61px, var(--tx-scan) 61px 83px, var(--tx-ghost) 83px 104px, var(--tx-scan) 104px 171px);
+}

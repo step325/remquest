@@ -1,0 +1,56 @@
+/**
+ * I nomi dei mostri, per scaglione e indice.
+ *
+ * L'indice e' quello salvato nei bestiari: segue l'ordine di src/ui/art/monsters_*.ts.
+ */
+
+export const IT_MONSTERS = {
+  'monster.common:0': 'Melma',
+  'monster.common:1': 'Pipistrello',
+  'monster.common:2': 'Ratto',
+  'monster.common:3': 'Goblin',
+  'monster.common:4': 'Fungo',
+  'monster.common:5': 'Scheletro',
+  'monster.common:6': 'Zombi',
+  'monster.common:7': 'Ragno',
+  'monster.common:8': 'Diavoletto',
+  'monster.common:9': 'Fuoco fatuo',
+  'monster.common:10': 'Serpente',
+  'monster.common:11': 'Corvo',
+  'monster.common:12': 'Granchio',
+  'monster.common:13': 'Pianta carnivora',
+  'monster.common:14': 'Lumaca',
+  'monster.common:15': 'Coboldo',
+  'monster.common:16': 'Calabrone',
+  'monster.common:17': 'Teschio maledetto',
+
+  'monster.uncommon:0': 'Orco',
+  'monster.uncommon:1': 'Troll',
+  'monster.uncommon:2': 'Licantropo',
+  'monster.uncommon:3': 'Fantasma',
+  'monster.uncommon:4': 'Mummia',
+  'monster.uncommon:5': 'Golem',
+  'monster.uncommon:6': 'Gargoilla',
+  'monster.uncommon:7': 'Strega',
+  'monster.uncommon:8': 'Occhio fluttuante',
+  'monster.uncommon:9': 'Elementale di fuoco',
+  'monster.uncommon:10': 'Mimic',
+  'monster.uncommon:11': 'Arpia',
+  'monster.uncommon:12': 'Ciclope',
+  'monster.uncommon:13': 'Vampiro',
+  'monster.uncommon:14': 'Basilisco',
+  'monster.uncommon:15': 'Armatura animata',
+  'monster.uncommon:16': 'Cultista',
+
+  'monster.boss:0': 'Drago',
+  'monster.boss:1': 'Demone',
+  'monster.boss:2': 'Lich',
+  'monster.boss:3': 'Minotauro',
+  'monster.boss:4': 'Cavaliere nero',
+  'monster.boss:5': 'Idra',
+  'monster.boss:6': 'Kraken',
+  'monster.boss:7': 'Fenice oscura',
+  'monster.boss:8': 'Medusa',
+  'monster.boss:9': 'Colosso di cristallo',
+  'monster.boss:10': 'Mietitore',
+} as const;

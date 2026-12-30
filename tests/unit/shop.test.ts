@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import {
   CATALOG,
   buy,
@@ -8,9 +8,11 @@ import {
   itemDescKey,
   itemNameKey,
   nextUnlock,
+  PRICE_BY_RARITY,
   themeClass,
   wear,
 } from '../../src/lib/shop';
+import { RARITIES, THEME_IDS, THEME_RARITY } from '../../src/lib/theme_catalog';
 import { EN } from '../../src/lib/i18n/en';
 import { IT } from '../../src/lib/i18n/it';
 import {
@@ -24,7 +26,7 @@ import {
 } from '../../src/lib/wallet';
 import { MAX_STREAK_TOKENS } from '../../src/lib/gamification';
 import { MISSIONS_PER_DAY } from '../../src/lib/missions';
-import { COMPANIONS, companionSprite } from '../../src/ui/companions';
+import { COMPANION_ART, companionArt } from '../../src/ui/art/companions';
 
 const ricco = (coins: number) => earn(freshWallet(), coins);
 
@@ -44,6 +46,26 @@ test('CATALOG', async (t) => {
       assert.ok(EN[itemNameKey(item.id)], `${item.id} senza nome inglese`);
       assert.ok(EN[itemDescKey(item.id)], `${item.id} senza descrizione inglese`);
     }
+  });
+
+  await t.test('ogni tema e\' in vendita al prezzo della sua rarita\'', () => {
+    for (const id of THEME_IDS) assert.equal(itemById(id)?.price, PRICE_BY_RARITY[THEME_RARITY[id]], id);
+  });
+
+  await t.test('piu\' e\' raro, piu\' costa', () => {
+    const prezzi = RARITIES.map((r) => PRICE_BY_RARITY[r]);
+    assert.deepEqual(prezzi, [...new Set(prezzi)].sort((a, b) => a - b));
+  });
+
+  await t.test('niente di gia\' in vendita e\' rincarato', () => {
+    // C'e' chi sta mettendo da parte le monete per uno di questi: allontanargli
+    // il traguardo a meta' strada sarebbe una presa in giro.
+    const pubblicati = {
+      'theme:gameboy': 300, 'theme:crypt': 300, 'theme:forge': 300, 'theme:parchment': 400,
+      'pet:tome': 250, 'pet:cat': 300, 'pet:owl': 300, 'pet:dragonling': 400, 'pet:ghostling': 250,
+      'pet:golem': 350, 'pet:fire': 350, 'pet:slime': 250, token: 350,
+    };
+    for (const [id, price] of Object.entries(pubblicati)) assert.ok(itemById(id)!.price <= price, id);
   });
 
   await t.test('non si vendono potenziamenti', () => {
@@ -179,7 +201,10 @@ test('themeClass', async (t) => {
 
   await t.test('ogni tema in vendita ha la sua classe nel foglio di stile', () => {
     // Se un tema si vende ma la classe non esiste, si compra il nulla.
-    const css = readFileSync('src/styles/themes.css', 'utf8');
+    const css = readdirSync('src/styles')
+      .filter((f) => f.startsWith('themes'))
+      .map((f) => readFileSync(`src/styles/${f}`, 'utf8'))
+      .join('\n');
     for (const item of CATALOG.filter((i) => i.kind === 'theme')) {
       const classe = `theme-${item.id.slice('theme:'.length)}`;
       assert.ok(css.includes(`.px.${classe}`), `manca lo stile per ${classe}`);
@@ -192,21 +217,14 @@ test('compagni', async (t) => {
     // Senza questo si potrebbe mettere in vendita un compagno che non esiste,
     // e chi lo compra si ritrova con niente accanto al boss.
     for (const item of CATALOG.filter((i) => i.kind === 'companion')) {
-      assert.ok(companionSprite(item.id), `manca lo sprite di ${item.id}`);
+      assert.ok(companionArt(item.id), `manca la figura di ${item.id}`);
     }
   });
 
-  await t.test('ogni sprite disegnato e\' anche in vendita', () => {
-    // Uno sprite senza articolo e' lavoro che nessuno vedra' mai.
-    for (const companion of COMPANIONS) {
-      assert.ok(itemById(companion.id), `${companion.id} non e' in catalogo`);
-    }
-  });
-
-  await t.test('gli sprite hanno la misura del bestiario', () => {
-    for (const companion of COMPANIONS) {
-      assert.equal(companion.sprite.width, 16, `${companion.id} non e' largo 16`);
-      assert.equal(companion.sprite.height, 16, `${companion.id} non e' alto 16`);
+  await t.test('ogni compagno disegnato e\' anche in vendita', () => {
+    // Una figura senza articolo e' lavoro che nessuno vedra' mai.
+    for (const id of Object.keys(COMPANION_ART)) {
+      assert.ok(itemById(id), `${id} non e' in catalogo`);
     }
   });
 
@@ -265,9 +283,12 @@ test('nextUnlock', async (t) => {
 });
 
 test('il ritmo del negozio', async (t) => {
+  /** Quanto incassa in media il profilo regolare, e quanti giorni studia al mese */
+  const MONETE_REGOLARE = 30;
+  const GIORNI_AL_MESE = 28.3;
   // Una giornata perfetta: le tre missioni, il premio del gruppo, la meta' del
-  // boss e il boss abbattuto. Le imprese non contano: sono dodici in tutto e
-  // finiscono.
+  // boss e il boss abbattuto. Le imprese non contano: si prendono una volta
+  // e finiscono.
   const giornataPiena =
     missionCoins(MISSIONS_PER_DAY, MISSIONS_PER_DAY, MISSIONS_PER_DAY) +
     COINS_HALFWAY +
@@ -288,12 +309,13 @@ test('il ritmo del negozio', async (t) => {
     );
   });
 
-  await t.test('il catalogo intero non si esaurisce in un mese', () => {
+  await t.test('il catalogo intero dura circa un anno di ripasso', () => {
+    // Il regolare mette insieme sulle trenta monete per giorno di studio
+    // (scripts/balance_sim.ts). Sotto i nove mesi i pezzi rari arrivano
+    // comunque, sopra i quattordici nessuno vede il fondo dello scaffale.
     const tutto = CATALOG.filter((i) => i.kind !== 'token').reduce((n, i) => n + i.price, 0);
-    assert.ok(
-      tutto / giornataPiena >= 90,
-      `tutto il catalogo costa ${Math.round(tutto / giornataPiena)} giornate piene`
-    );
+    const mesi = tutto / MONETE_REGOLARE / GIORNI_AL_MESE;
+    assert.ok(mesi >= 9 && mesi <= 14, `tutto il catalogo costa ${mesi.toFixed(1)} mesi`);
   });
 
   await t.test('abbattere il boss non vale meno di una missione', () => {

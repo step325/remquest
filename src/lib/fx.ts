@@ -170,17 +170,6 @@ export function recentFx(state: FxState, lastSeq: number, now: number): FxEvent[
   return unseenFx(state, lastSeq).filter((e) => now - e.at < FX_MAX_AGE_MS);
 }
 
-/**
- * Numero di sequenza dell'ultimo colpo al boss, 0 se non ce ne sono.
- * Il boss deve sussultare quando lo colpisci, non quando sali di livello.
- */
-export function lastCombatSeq(state: FxState): number {
-  for (let i = state.events.length - 1; i >= 0; i--) {
-    if (COMBAT_KINDS.has(state.events[i].kind)) return state.events[i].seq;
-  }
-  return 0;
-}
-
 /** Gli eventi che meritano un avviso, fuori dalla striscia della coda */
 const ANNOUNCED_KINDS: ReadonlySet<string> = new Set<FxKind>([
   'levelup', 'mission', 'bossdown', 'halfway', 'streak', 'feat', 'recap',

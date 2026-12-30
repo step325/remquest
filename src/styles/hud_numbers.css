@@ -1,0 +1,124 @@
+/*
+ * I numeri di danno.
+ *
+ * Nascono nel varco fra i due e salgono dentro l'arena: mai sopra le targhe,
+ * dove c'e' la vita del boss. Non intercettano il mouse.
+ */
+
+.rq-fx {
+  position: absolute;
+  /* Il bordo sinistro del mostro: il colpo arriva di li' */
+  right: calc(var(--rq-boss) + 4px);
+  bottom: calc(var(--rq-feet) + var(--rq-boss) * 0.5);
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.rq-arena:not(.has-pet) {
+  padding-inline: 44px;
+}
+
+/* Senza compagno non c'e' varco: i numeri escono dal mostro */
+.rq-arena:not(.has-pet) .rq-fx {
+  right: calc(44px + var(--rq-boss) * 0.6);
+}
+
+.rq-dmg {
+  --rq-lane: 0px;
+  /* Quanto si gonfia un critico appena nato: dove c'e' poco cielo, meno */
+  --rq-pop: 1.5;
+
+  position: absolute;
+  bottom: calc(var(--rq-boss) * 0.1);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  font-family: var(--px-title);
+  line-height: 1;
+  opacity: 0;
+  animation: rq-dmg 0.8s steps(2, end) var(--rq-hit);
+  text-shadow:
+    2px 0 0 var(--px-void), -2px 0 0 var(--px-void),
+    0 2px 0 var(--px-void), 0 -2px 0 var(--px-void),
+    2px 2px 0 var(--px-void), -2px -2px 0 var(--px-void),
+    2px -2px 0 var(--px-void), -2px 2px 0 var(--px-void);
+}
+
+.rq-lane-1 {
+  --rq-lane: -26px;
+}
+.rq-lane-2 {
+  --rq-lane: 22px;
+}
+
+/* I punti vita tolti: e' il numero che conta, quindi e' quello grande */
+.rq-dmg-hit {
+  font-size: 20px;
+  color: var(--px-ink);
+}
+
+/* Gli XP viaggiano insieme al danno ma sono un'altra cosa: piu' piccoli e in
+   oro, come la barra che vanno a riempire */
+.rq-dmg-xp {
+  font-size: 9px;
+  color: var(--px-gold);
+}
+
+.rq-dmg-tag {
+  font-size: 10px;
+  color: var(--px-gold);
+}
+
+.rq-dmg-crit {
+  /* Il critico sta al centro: e' lui la notizia */
+  --rq-lane: 0px;
+
+  bottom: 0;
+  transform-origin: 50% 100%;
+  animation: rq-dmg-crit 0.76s steps(2, end) var(--rq-hit-crit);
+}
+
+.rq-dmg-crit .rq-dmg-hit {
+  font-size: 30px;
+  color: var(--px-flame);
+}
+
+/* Spento: non c'e' niente da festeggiare, ma si deve capire perche' il
+   contatore e' tornato a zero */
+.rq-dmg-miss {
+  /* Sopra le teste: e' una scritta lunga, e in mezzo coprirebbe chi si para */
+  bottom: calc(var(--rq-boss) * 0.45);
+  font-size: 9px;
+  color: var(--px-soft);
+  animation-delay: 0.1s;
+}
+
+/* --- Fotogrammi --- */
+
+@keyframes rq-dmg {
+  0% { transform: translate(calc(-50% + var(--rq-lane)), 10px) scale(0.5); opacity: 1; }
+  14% { transform: translate(calc(-50% + var(--rq-lane)), -6px) scale(1.3); opacity: 1; }
+  28%, 60% { transform: translate(calc(-50% + var(--rq-lane)), -6px) scale(1); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--rq-lane)), -20px) scale(1); opacity: 0; }
+}
+
+@keyframes rq-dmg-crit {
+  0% { transform: translate(-50%, 10px) scale(0.4); opacity: 1; }
+  14% { transform: translate(-50%, 0) scale(var(--rq-pop)) rotate(-6deg); opacity: 1; }
+  24% { transform: translate(-50%, 0) scale(0.95) rotate(3deg); opacity: 1; }
+  34%, 72% { transform: translate(-50%, 0) scale(1.05); opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translate(-50%, -12px) scale(1.05); opacity: 0; }
+}
+
+/* Per chi ha chiesto meno movimento: compare, si legge, se ne va */
+@keyframes rq-dmg-still {
+  0%, 99% { transform: translateX(-50%); opacity: 1; }
+  100% { transform: translateX(-50%); opacity: 0; }
+}

@@ -13,7 +13,6 @@ import { renderWidget, useLocalStorageState, useSyncedStorageState } from '@remn
 import { type FxEvent, type FxKind, announcedFx, freshFxState, normalizeFxState } from '../lib/fx';
 import { KEY_FX, KEY_LANG, KEY_WALLET } from '../lib/storage';
 import { freshWallet, normalizeWallet } from '../lib/wallet';
-import { companionSprite } from '../ui/companions';
 import {
   AUTO_LANG,
   type StringKey,
@@ -22,8 +21,7 @@ import {
   resolveLang,
   translator,
 } from '../lib/i18n/index';
-import { PixelAnim, PixelSprite } from '../ui/pixel_sprite';
-import { CHEST_OPEN, FLAME, SPARK } from '../ui/sprites';
+import { ToastCard } from '../ui/toast_card';
 
 /** Gli eventi che meritano un annuncio, con il loro titolo */
 const ANNOUNCED: Partial<Record<FxKind, StringKey>> = {
@@ -35,18 +33,6 @@ const ANNOUNCED: Partial<Record<FxKind, StringKey>> = {
   feat: 'toast.feat',
   recap: 'toast.recap',
 };
-
-function icon(event: FxEvent, companion: string) {
-  if (event.kind === 'bossdown') return <PixelSprite sprite={CHEST_OPEN} scale={3} />;
-  if (event.kind === 'streak') return <PixelAnim frames={FLAME} frameMs={220} scale={3} />;
-  // Il riepilogo di chiusura parla della giornata passata insieme: se un
-  // compagno c'e', l'icona e' lui, non una scintilla qualunque.
-  if (event.kind === 'recap') {
-    const pet = companionSprite(companion, 'happy');
-    if (pet) return <PixelSprite sprite={pet} scale={3} />;
-  }
-  return <PixelSprite sprite={SPARK} scale={3} />;
-}
 
 /** Il corpo dell'annuncio, che cambia con il tipo di evento */
 function message(t: Translate, event: FxEvent): string {
@@ -84,15 +70,15 @@ function Toast() {
   const { companion } = normalizeWallet(rawWallet);
 
   return (
-    <div className="px px-frame">
+    <div className="px px-frame rq-toasts">
       {events.map((event) => (
-        <div key={event.seq} className="rq-toast">
-          <span className="rq-toast-icon">{icon(event, companion)}</span>
-          <span className="rq-toast-body">
-            <span className="rq-toast-title">{t(ANNOUNCED[event.kind]!)}</span>
-            <span className="rq-toast-text">{message(t, event)}</span>
-          </span>
-        </div>
+        <ToastCard
+          key={event.seq}
+          kind={event.kind}
+          title={t(ANNOUNCED[event.kind]!)}
+          text={message(t, event)}
+          companion={companion}
+        />
       ))}
     </div>
   );

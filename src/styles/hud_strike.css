@@ -1,0 +1,164 @@
+/*
+ * Il colpo normale e la card dimenticata.
+ *
+ * Quattro tempi per tutti: anticipazione, colpo, reazione, ritorno. Il
+ * compagno arriva addosso al mostro esattamente a `--rq-hit`, e da li' partono
+ * taglio, lampo, rinculo e schegge. La key in React rimonta i nodi a ogni card:
+ * un colpo nuovo tronca il precedente invece di sommarsi.
+ */
+
+/* --- Compagno --- */
+
+.rq-pet.is-hit {
+  animation: rq-lunge 0.5s steps(2, end);
+}
+
+.rq-pet.is-miss {
+  animation: rq-dodge 0.6s steps(2, end);
+}
+
+/* --- Mostro --- */
+
+.rq-boss-body.is-hit {
+  animation: rq-recoil 0.4s steps(2, end) var(--rq-hit);
+}
+
+.rq-boss-body.is-miss {
+  animation: rq-parry 0.6s steps(2, end);
+}
+
+.rq-flash {
+  opacity: 0;
+  animation: rq-flash 0.16s linear var(--rq-hit);
+}
+
+/* --- Taglio, contatto, schegge --- */
+
+.rq-strike {
+  z-index: 2;
+}
+
+.rq-frames > svg,
+.rq-contact,
+.rq-shard,
+.rq-coin,
+.rq-guard {
+  opacity: 0;
+}
+
+.rq-slash > .rq-frame-0 {
+  animation: rq-blink 0.05s steps(1, end) var(--rq-hit);
+}
+.rq-slash > .rq-frame-1 {
+  animation: rq-blink 0.11s steps(1, end) calc(var(--rq-hit) + 50ms);
+}
+.rq-slash > .rq-frame-2 {
+  animation: rq-blink 0.09s steps(1, end) calc(var(--rq-hit) + 160ms);
+}
+
+span.rq-strike > .rq-contact {
+  inset: auto auto 24% -14%;
+  width: 52%;
+  height: 52%;
+  animation: rq-contact 0.18s steps(2, end) var(--rq-hit);
+}
+
+.rq-shard,
+.rq-coin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  margin: -8px;
+  pointer-events: none;
+}
+
+.rq-shard {
+  animation: rq-fly 0.5s steps(3, end) calc(var(--rq-hit) + 40ms);
+}
+
+/* --- Scudo --- */
+
+/* Il mostro si para, non infierisce: niente rosso, niente lampo */
+.rq-guard {
+  z-index: 2;
+  inset: auto auto 14% -20%;
+  width: 56%;
+  height: 56%;
+  animation: rq-guard 0.6s steps(2, end);
+}
+
+/* Su un fondo chiaro la luce e' scura: i tagli si girano in negativo */
+.theme-gameboy .rq-strike,
+.theme-gameboy .rq-fall-burst {
+  --art-white: #0f380f;
+  --art-gold-light: #0f380f;
+  --art-gold: #306230;
+  --art-sky-light: #0f380f;
+  --art-sky: #306230;
+}
+
+/* --- Fotogrammi --- */
+
+/* Il 30% di mezzo secondo e' l'istante `--rq-hit` */
+@keyframes rq-lunge {
+  0%, 100% { transform: translate(0, 0); }
+  12%, 20% { transform: translate(-9px, 0) rotate(-9deg) scale(1.08, 0.88); }
+  30%, 48% { transform: translate(var(--rq-reach), -5px) rotate(11deg) scale(1.08, 0.96); }
+  70% { transform: translate(calc(var(--rq-reach) * 0.4), -12px) rotate(-3deg); }
+  90% { transform: translate(0, 0) scale(1.06, 0.92); }
+}
+
+@keyframes rq-recoil {
+  0%, 25% { transform: translate(12px, 0) rotate(7deg) scale(0.92, 1.05); }
+  50% { transform: translate(7px, 0) rotate(3deg); }
+  75% { transform: translate(-4px, 0) rotate(-2deg) scale(1.05, 0.95); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Il compagno scarta all'indietro e torna in guardia: schiva, non subisce */
+@keyframes rq-dodge {
+  0%, 100% { transform: translate(0, 0); }
+  12% { transform: scale(1.08, 0.88); }
+  35% { transform: translate(-12px, -14px) rotate(-7deg) scale(0.95, 1.05); }
+  55%, 75% { transform: translate(-14px, 0) scale(1.06, 0.92); }
+}
+
+@keyframes rq-parry {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(6px, 0) scale(1.04, 0.93); }
+  35%, 65% { transform: translate(-10px, 0) rotate(-4deg) scale(1.04); }
+}
+
+@keyframes rq-guard {
+  0%, 15% { transform: translateX(20px) scale(0.4); opacity: 0; }
+  30% { transform: scale(1.25); opacity: 1; }
+  45%, 80% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.8); opacity: 0; }
+}
+
+/* Un velo solo che sfuma: acceso e spento di scatto, a ogni card, sembrava
+   un'immagine che sfarfalla */
+@keyframes rq-flash {
+  0% { opacity: 0.55; }
+  100% { opacity: 0; }
+}
+
+@keyframes rq-blink {
+  0%, 99% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes rq-contact {
+  0% { transform: scale(0.5); opacity: 1; }
+  50% { transform: scale(1.2) rotate(20deg); opacity: 1; }
+  100% { transform: scale(0.9) rotate(40deg); opacity: 0; }
+}
+
+/* Su in fretta, giu' per gravita' */
+@keyframes rq-fly {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+  45% { transform: translate(calc(var(--dx) * 0.75), var(--dy)) rotate(calc(var(--spin) * 0.5)); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.3), calc(var(--dy) + 34px)) rotate(var(--spin)) scale(0.7); opacity: 0; }
+}

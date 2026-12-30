@@ -16,11 +16,16 @@ export const TIER_BOSS = 'boss';
 
 export type Tier = typeof TIER_COMMON | typeof TIER_UNCOMMON | typeof TIER_BOSS;
 
-/** Quanti mostri contiene ogni scaglione */
+/**
+ * Quanti mostri contiene ogni scaglione.
+ *
+ * Si puo' solo crescere: la posizione e' l'identificativo salvato nel bestiario
+ * di chi gioca, e i mostri nuovi si aggiungono in fondo.
+ */
 export const MONSTER_COUNT: Record<Tier, number> = {
-  [TIER_COMMON]: 10,
-  [TIER_UNCOMMON]: 10,
-  [TIER_BOSS]: 6,
+  [TIER_COMMON]: 18,
+  [TIER_UNCOMMON]: 17,
+  [TIER_BOSS]: 11,
 };
 
 /** Quante creature contiene il bestiario in tutto */
@@ -47,7 +52,7 @@ const MAX_LOAD = 4;
  * Uno vuol dire "come al solito". Le soglie fisse di prima (35 e 120 card)
  * dicevano invece quanto e' pesante una giornata *in assoluto*: chi ne fa
  * centotrenta ogni giorno era sempre oltre il massimo e incontrava soltanto i
- * sei boss, con venti mostri su ventisei irraggiungibili.
+ * boss, con il resto del bestiario irraggiungibile.
  */
 export function loadFactor(cardsPlanned: number, average: number): number {
   const carico = Number.isFinite(cardsPlanned) && cardsPlanned > 0 ? cardsPlanned : 0;
@@ -58,19 +63,20 @@ export function loadFactor(cardsPlanned: number, average: number): number {
 /**
  * Quanto pesa ogni scaglione, prima di guardare la giornata.
  *
- * I comuni sono il fondo del bestiario, i boss un avvenimento: dieci contro
- * uno. E' il peso di *ciascun* mostro, quindi conta anche quanti ce ne sono.
+ * E' il peso di *ciascun* mostro, quindi conta anche quanti ce ne sono. Con
+ * questi, in una giornata normale esce un boss circa una volta su undici: sono
+ * undici da trovare, e con meno il bestiario non si finirebbe in un anno.
  */
 const TIER_WEIGHT: Record<Tier, number> = {
   [TIER_COMMON]: 10,
   [TIER_UNCOMMON]: 5,
-  [TIER_BOSS]: 1,
+  [TIER_BOSS]: 2.2,
 };
 
 /**
  * Come il carico sposta quei pesi.
  *
- * Una giornata leggera schiaccia i boss quasi a zero e gonfia i comuni; una
+ * Una giornata leggera dirada i boss e gonfia i comuni; una
  * pesante fa il contrario, ma senza mai ribaltare la gerarchia: anche nel
  * giorno peggiore un boss resta piu' raro di una creatura comune, altrimenti
  * smetterebbe di essere un avvenimento.
@@ -79,7 +85,7 @@ function loadMultiplier(tier: Tier, load: number): number {
   // 0 = giornata vuota, 1 = come al solito, 4 = quattro volte il normale
   if (tier === TIER_COMMON) return 1.6 - 0.5 * Math.min(load, 2);
   if (tier === TIER_UNCOMMON) return 0.6 + 0.4 * Math.min(load, 2);
-  return 0.15 + 1.2 * load;
+  return 0.7 + 0.5 * load;
 }
 
 /** Le probabilita' dei tre scaglioni, per una giornata di quel peso */
@@ -131,8 +137,8 @@ function roll(seed: string): number {
  *
  * Il carico non decide piu' lo scaglione: ne sposta le probabilita'. Cosi' una
  * giornata pesante *rischia* un boss senza garantirlo, e una leggera puo'
- * comunque riservarne uno ogni tanto — che e' l'unico modo perche' tutti e
- * ventisei i mostri restino raggiungibili.
+ * comunque riservarne uno ogni tanto — che e' l'unico modo perche' tutti
+ * i mostri restino raggiungibili.
  */
 export function monsterForDay(dayKey: string, cardsPlanned: number, average = 0): Monster {
   const odds = tierOdds(loadFactor(cardsPlanned, average));
