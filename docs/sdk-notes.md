@@ -131,7 +131,8 @@ finding it again would cost the same.
   - 1.27 lets an exam sit on a folder, and exams can have several sources. We
     only read `ExamSchedulerDate` off rem with the Deck powerup.
   - 1.29.5 lines up exam countdowns and reviews with the user's *start of day*.
-    We still roll over at midnight, and the SDK has no call for that setting.
+    The SDK has no call for that setting, so ours (`KEY_DAY_START`) is picked by
+    hand and has to match.
 - **`npm audit` flags zod through the SDK, and no upgrade fixes it.** The SDK
   ships its own copy inside `dist/index.js`, so overriding the npm package would
   silence the report without changing a byte of the bundle.

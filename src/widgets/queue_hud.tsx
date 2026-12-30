@@ -29,11 +29,12 @@ import {
   recentFx,
 } from '../lib/fx';
 import { levelProgress } from '../lib/levels';
-import { normalizeDayState, normalizeStreakState } from '../lib/state';
-import { todayKey } from '../lib/dates';
+import { liveDay, normalizeStreakState } from '../lib/state';
+import { normalizeDayStart } from '../lib/dates';
 import {
   KEY_BOSS,
   KEY_DAY,
+  KEY_DAY_START,
   KEY_FX,
   KEY_STREAK,
   KEY_WALLET,
@@ -106,10 +107,10 @@ function useSounds(fx: FxState, enabled: boolean) {
 }
 
 function QueueHud() {
-  const today = todayKey();
-  const [rawDay] = useSyncedStorageState<DayState>(KEY_DAY, freshDayState(today));
+  const [rawDay] = useSyncedStorageState<DayState>(KEY_DAY, freshDayState(''));
+  const [rawDayStart] = useSyncedStorageState<number>(KEY_DAY_START, 0);
   const [rawStreak] = useSyncedStorageState<StreakState>(KEY_STREAK, freshStreakState());
-  const [rawBoss] = useLocalStorageState(KEY_BOSS, freshBossState(today));
+  const [rawBoss] = useLocalStorageState(KEY_BOSS, freshBossState());
   const [rawFx] = useLocalStorageState(KEY_FX, freshFxState());
   const [sound, setSound] = useLocalStorageState<boolean>(KEY_SOUND, false);
   // Il tema comprato vale anche qui: le due schermate devono restare la stessa
@@ -117,8 +118,9 @@ function QueueHud() {
   const [rawWallet] = useSyncedStorageState(KEY_WALLET, freshWallet());
   const [rawLang] = useSyncedStorageState<string>(KEY_LANG, AUTO_LANG);
 
-  const stored = normalizeDayState(rawDay, today);
-  const day = stored.dayKey === today ? stored : freshDayState(today);
+  const dayStart = normalizeDayStart(rawDayStart);
+  const day = liveDay(rawDay, dayStart);
+  const today = day.dayKey;
   const streak = normalizeStreakState(rawStreak);
   const boss = normalizeBossState(rawBoss, today);
   const fx = normalizeFxState(rawFx);

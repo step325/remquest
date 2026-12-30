@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dayKeyOf, todayKey, yesterdayKey, dayBeforeKey } from '../../src/lib/dates';
+import { dayKeyOf, todayKey } from '../../src/lib/dates';
 
 test('dayKeyOf', async (t) => {
   await t.test('formato YYYY-MM-DD con padding', () => {
@@ -16,28 +16,6 @@ test('dayKeyOf', async (t) => {
   });
 });
 
-test('todayKey / yesterdayKey', async (t) => {
-  await t.test('formato valido', () => {
-    assert.match(todayKey(), /^\d{4}-\d{2}-\d{2}$/);
-    assert.match(yesterdayKey(), /^\d{4}-\d{2}-\d{2}$/);
-  });
-
-  await t.test("ieri e' esattamente un giorno prima di oggi", () => {
-    const today = new Date(`${todayKey()}T12:00:00`);
-    const yesterday = new Date(`${yesterdayKey()}T12:00:00`);
-    const deltaDays = Math.round((today.getTime() - yesterday.getTime()) / 86_400_000);
-    assert.equal(deltaDays, 1);
-  });
-
-  await t.test("la streak avanza usando queste chiavi (ieri !== oggi)", () => {
-    assert.notEqual(todayKey(), yesterdayKey());
-  });
-});
-
-test('dayBeforeKey', async (t) => {
-  await t.test("sta un giorno prima di ieri", () => {
-    const ieri = new Date(`${yesterdayKey()}T12:00:00`);
-    ieri.setDate(ieri.getDate() - 1);
-    assert.equal(dayBeforeKey(), dayKeyOf(ieri));
-  });
+test('todayKey', () => {
+  assert.match(todayKey(), /^\d{4}-\d{2}-\d{2}$/);
 });

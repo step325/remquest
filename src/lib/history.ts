@@ -66,7 +66,7 @@ export function withDay(history: History, day: DayState): History {
  * rispetto a quello scritto da un altro dispositivo.
  */
 export function withPastDay(history: History, day: DayState, today: string): History {
-  if (day.dayKey >= today) return history;
+  if (day.dayKey === '' || day.dayKey >= today) return history;
   if (day.cardsDone === 0 && day.totalXp === 0) return history;
   const row = history.find((r) => r.day === day.dayKey);
   if (row && row.cards >= day.cardsDone && row.xp >= day.totalXp && (row.won || !day.queueCleared)) {

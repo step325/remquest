@@ -34,10 +34,11 @@ import {
   translator,
 } from '../lib/i18n/index';
 import { Companion } from '../ui/hud';
-import { normalizeDayState, normalizeStreakState } from '../lib/state';
-import { todayKey } from '../lib/dates';
+import { liveDay, normalizeStreakState } from '../lib/state';
+import { normalizeDayStart } from '../lib/dates';
 import {
   KEY_DAY,
+  KEY_DAY_START,
   KEY_STREAK,
   KEY_BOSS,
   KEY_FX,
@@ -71,10 +72,10 @@ function emptyExamsMessage(t: Translate, state: ExamsState): string {
 }
 
 function Panel() {
-  const today = todayKey();
-  const [rawDay, setDay] = useSyncedStorageState<DayState>(KEY_DAY, freshDayState(today));
+  const [rawDay, setDay] = useSyncedStorageState<DayState>(KEY_DAY, freshDayState(''));
+  const [rawDayStart, setDayStart] = useSyncedStorageState<number>(KEY_DAY_START, 0);
   const [rawStreak, setStreak] = useSyncedStorageState<StreakState>(KEY_STREAK, freshStreakState());
-  const [rawBoss, setBoss] = useLocalStorageState(KEY_BOSS, freshBossState(today));
+  const [rawBoss, setBoss] = useLocalStorageState(KEY_BOSS, freshBossState());
   const [, setFx] = useLocalStorageState(KEY_FX, freshFxState());
   const [rawExams] = useLocalStorageState(KEY_EXAMS, freshExamsState());
   const [rawCollection, setCollection] = useSyncedStorageState(KEY_COLLECTION, freshCollection());
@@ -84,10 +85,11 @@ function Panel() {
   const [rawTab, setTab] = useLocalStorageState<TabId>(KEY_TAB, 'diario');
   const [rawLang, setLang] = useSyncedStorageState<string>(KEY_LANG, AUTO_LANG);
 
-  const stored = normalizeDayState(rawDay, today);
   // Lo stato di ieri non e' quello di oggi: l'azzeramento vero lo fa il motore
   // alla prima azione, qui basta non mostrare numeri vecchi.
-  const day = stored.dayKey === today ? stored : freshDayState(today);
+  const dayStart = normalizeDayStart(rawDayStart);
+  const day = liveDay(rawDay, dayStart);
+  const today = day.dayKey;
   const streak = normalizeStreakState(rawStreak);
   const boss = normalizeBossState(rawBoss, today);
   const examsState = normalizeExamsState(rawExams);
@@ -319,6 +321,8 @@ function Panel() {
           lang={lang}
           chosen={rawLang}
           onLang={setLang}
+          dayStart={dayStart}
+          onDayStart={setDayStart}
           lifetimeXp={streak.lifetimeXp}
           coins={wallet.coins}
           monsters={collected.defeated}

@@ -4,9 +4,11 @@ import { BuiltInPowerupCodes, type RNPlugin } from '@remnote/plugin-sdk';
 import type { RemObject } from '@remnote/plugin-sdk/dist/name_spaces/rem';
 import { type Exam, parseExamDate, daysUntil, upcomingExams } from './exams';
 import { findDecks } from './decks';
+import { dateOfKey } from './dates';
+import { liveDay } from './state';
 import { mapLimit, singleFlight } from './async';
 import { type Lang, translator } from './i18n/index';
-import { KEY_EXAMS, type ExamsState, readLang } from './storage';
+import { KEY_EXAMS, type ExamsState, readDay, readDayStart, readLang } from './storage';
 
 const EXAM_DATE_SLOT = 'ExamSchedulerDate';
 
@@ -38,7 +40,9 @@ async function examOf(plugin: RNPlugin, rem: RemObject, now: Date, lang: Lang): 
 export async function readExams(plugin: RNPlugin): Promise<ExamsState> {
   const { decks, remsSearched } = await findDecks(plugin);
 
-  const now = new Date();
+  // Il conto alla rovescia segue la giornata di studio, come fa RemNote
+  const today = liveDay(await readDay(plugin), await readDayStart(plugin)).dayKey;
+  const now = dateOfKey(today);
   const lang = await readLang(plugin);
   const letti = await mapLimit(decks, PARALLEL_CALLS, (deck) => examOf(plugin, deck, now, lang));
   const exams = letti.filter((exam): exam is Exam => exam !== null);

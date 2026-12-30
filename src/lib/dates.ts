@@ -13,21 +13,37 @@ export function todayKey(): string {
   return dayKeyOf(new Date());
 }
 
-/** Chiave giorno di ieri */
-export function yesterdayKey(): string {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  return dayKeyOf(d);
+/** La data (a mezzanotte locale) di una chiave giorno */
+export function dateOfKey(key: string): Date {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** Sposta una chiave giorno avanti o indietro di qualche giorno */
+export function shiftDay(key: string, days: number): string {
+  const date = dateOfKey(key);
+  date.setDate(date.getDate() + days);
+  return dayKeyOf(date);
+}
+
+/** Le ore a cui puo' cominciare la giornata: oltre, non e' piu' notte */
+export const DAY_START_HOURS = [0, 1, 2, 3, 4, 5, 6] as const;
+
+/** L'ora d'inizio letta dallo storage; mezzanotte se non e' una di quelle */
+export function normalizeDayStart(value: unknown): number {
+  return DAY_START_HOURS.find((hour) => hour === value) ?? 0;
 }
 
 /**
- * Chiave giorno dell'altroieri.
+ * Il giorno in corso per chi studia, che non sempre comincia a mezzanotte.
  *
- * Serve alla protezione della serie: distingue una sola giornata saltata, che
- * un gettone puo' assorbire, da un buco piu' lungo che non si ripara.
+ * `storedKey` e' il giorno gia' scritto nello stato. Se e' quello subito dopo,
+ * vince lui: succede spostando l'ora in avanti di notte (o volando verso
+ * ovest), e tornare a ieri azzererebbe la giornata e spezzerebbe la serie.
+ * Piu' in la' di un giorno invece e' un orologio sbagliato, e non gli si crede.
  */
-export function dayBeforeKey(): string {
-  const d = new Date();
-  d.setDate(d.getDate() - 2);
-  return dayKeyOf(d);
+export function currentDayKey(storedKey: string, startHour: number, now = new Date()): string {
+  const clock = dayKeyOf(now);
+  const key = now.getHours() < startHour ? shiftDay(clock, -1) : clock;
+  return storedKey === shiftDay(key, 1) ? storedKey : key;
 }

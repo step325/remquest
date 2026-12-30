@@ -175,6 +175,9 @@ export const EN: Record<keyof typeof IT, string> = {
   'settings.section': 'Settings',
   'settings.langAuto': 'Same as RemNote ({n})',
   'settings.language': 'Language',
+  'settings.dayStart': 'The day starts at',
+  'settings.dayStartNote':
+    'Pick the hour you use in RemNote: streak, boss and quests start over then.',
   'settings.coffee': 'BUY ME A COFFEE',
   'settings.coffeeNote': 'Remquest is free and stays free.',
   'settings.danger': 'Danger zone',

@@ -10,7 +10,6 @@
 import { AppEvents, type RNPlugin } from '@remnote/plugin-sdk';
 import {
   type DayState,
-  freshDayState,
   xpFromCardReview,
   reviewOutcome,
   bossDamageFrom,
@@ -28,9 +27,11 @@ import { MISSION_REWARD, MISSIONS_PER_DAY, missionReward, missionsForDay } from 
 import { levelFromXp, levelProgress } from './levels';
 import { refreshExams } from './read_exams';
 import { measureBoss, applyBossDamage } from './boss';
-import { dayBeforeKey, todayKey, yesterdayKey } from './dates';
+import { shiftDay } from './dates';
+import { liveDay } from './state';
 import {
   readDay,
+  readDayStart,
   readFx,
   readLang,
   readHistory,
@@ -83,19 +84,19 @@ export function startEngine(plugin: RNPlugin): Engine {
   };
 
   /**
-   * Legge lo stato del giorno, azzerandolo se e' passata la mezzanotte.
+   * Legge lo stato del giorno, azzerandolo se e' cominciato un giorno nuovo.
    *
    * La giornata finita passa nello storico prima di sparire. Da chiamare solo
    * dentro un compito gia' serializzato: in quel caso legge e riscrive.
    */
   const currentDay = async (): Promise<DayState> => {
-    const today = todayKey();
-    const day = await readDay(plugin, today);
-    if (day.dayKey === today) return day;
+    const stored = await readDay(plugin);
+    const day = liveDay(stored, await readDayStart(plugin));
+    if (day.dayKey === stored.dayKey) return day;
     const history = await readHistory(plugin);
-    const next = withPastDay(history, day, today);
+    const next = withPastDay(history, stored, day.dayKey);
     if (next !== history) await writeHistory(plugin, next);
-    return freshDayState(today);
+    return day;
   };
 
   /**
@@ -257,7 +258,8 @@ export function startEngine(plugin: RNPlugin): Engine {
     void serialize(async () => {
       // La streak avanza alla prima card del giorno
       const streak = await readStreak(plugin);
-      const updated = updateStreak(streak, todayKey(), yesterdayKey(), dayBeforeKey());
+      const today = (await currentDay()).dayKey;
+      const updated = updateStreak(streak, today, shiftDay(today, -1), shiftDay(today, -2));
       if (updated === streak) return;
       await writeStreak(plugin, updated);
       // Se un gettone e' stato speso va detto: una serie che continua dopo un

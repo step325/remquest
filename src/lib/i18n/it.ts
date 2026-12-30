@@ -173,6 +173,9 @@ export const IT = {
   'settings.section': 'Impostazioni',
   'settings.langAuto': 'Come RemNote ({n})',
   'settings.language': 'Lingua',
+  'settings.dayStart': 'La giornata comincia alle',
+  'settings.dayStartNote':
+    'Scegli la stessa ora che hai in RemNote: serie, boss e missioni ripartono da lì.',
   'settings.coffee': 'OFFRIMI UN CAFFÈ',
   'settings.coffeeNote': 'Remquest è gratis e resta gratis.',
   'settings.danger': 'Zona pericolosa',

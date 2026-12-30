@@ -11,6 +11,7 @@
 
 import { useState } from 'react';
 import { AUTO_LANG, LANGS, type Lang, type Translate } from '../lib/i18n/index';
+import { DAY_START_HOURS } from '../lib/dates';
 import { Section } from './components';
 
 /** Dove si offre il caffe'. Un indirizzo solo, scritto una volta */
@@ -18,6 +19,42 @@ const COFFEE_URL = 'https://www.buymeacoffee.com/step325';
 
 /** Il nome di una lingua, scritto in quella lingua */
 const LANG_NAMES: Record<Lang, string> = { it: 'Italiano', en: 'English' };
+
+/** Una riga di pulsanti dove uno solo e' quello scelto */
+function Choice<T extends string | number>({
+  label,
+  note,
+  options,
+  chosen,
+  onPick,
+}: {
+  label: string;
+  note?: string;
+  options: readonly { value: T; label: string }[];
+  chosen: T;
+  onPick: (value: T) => void;
+}) {
+  return (
+    <div className="rq-settings-row">
+      <span className="px-label">{label}</span>
+      <div className="rq-settings-actions" role="group" aria-label={label}>
+        {options.map((option) => (
+          <button
+            key={option.value}
+            className="rq-button"
+            type="button"
+            aria-pressed={option.value === chosen}
+            disabled={option.value === chosen}
+            onClick={() => onPick(option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      {note && <p className="rq-settings-note">{note}</p>}
+    </div>
+  );
+}
 
 /**
  * La scelta della lingua, con «Automatica» in testa.
@@ -44,24 +81,28 @@ function LanguagePicker({
     ...LANGS.map((code) => ({ value: code as string, label: LANG_NAMES[code] })),
   ];
 
+  return <Choice label={t('settings.language')} options={options} chosen={chosen} onPick={onPick} />;
+}
+
+/** L'ora a cui comincia la giornata, per chi ripassa dopo mezzanotte */
+function DayStartPicker({
+  chosen,
+  onPick,
+  t,
+}: {
+  chosen: number;
+  onPick: (hour: number) => void;
+  t: Translate;
+}) {
+  const options = DAY_START_HOURS.map((hour) => ({ value: hour as number, label: `${hour}:00` }));
   return (
-    <div className="rq-settings-row">
-      <span className="px-label">{t('settings.language')}</span>
-      <div className="rq-settings-actions">
-        {options.map((option) => (
-          <button
-            key={option.value || 'auto'}
-            className="rq-button"
-            type="button"
-            aria-pressed={option.value === chosen}
-            disabled={option.value === chosen}
-            onClick={() => onPick(option.value)}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-    </div>
+    <Choice
+      label={t('settings.dayStart')}
+      note={t('settings.dayStartNote')}
+      options={options}
+      chosen={chosen}
+      onPick={onPick}
+    />
   );
 }
 
@@ -155,6 +196,8 @@ export function SettingsPanel({
   lang,
   chosen,
   onLang,
+  dayStart,
+  onDayStart,
   lifetimeXp,
   coins,
   monsters,
@@ -164,6 +207,8 @@ export function SettingsPanel({
   lang: Lang;
   chosen: string;
   onLang: (value: string) => void;
+  dayStart: number;
+  onDayStart: (hour: number) => void;
   lifetimeXp: number;
   coins: number;
   monsters: number;
@@ -173,6 +218,7 @@ export function SettingsPanel({
   return (
     <Section title={t('settings.section')}>
       <LanguagePicker lang={lang} chosen={chosen} onPick={onLang} t={t} />
+      <DayStartPicker chosen={dayStart} onPick={onDayStart} t={t} />
       <Coffee t={t} />
       <DangerZone
         lifetimeXp={lifetimeXp}

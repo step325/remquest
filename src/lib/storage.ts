@@ -15,7 +15,7 @@ import { type History, normalizeHistory } from './history';
 import { type Wallet, normalizeWallet } from './wallet';
 import type { Exam } from './exams';
 import { normalizeDayState, normalizeStreakState } from './state';
-import { todayKey } from './dates';
+import { normalizeDayStart, todayKey } from './dates';
 import { MONSTER_COUNT, type Monster, TIERS, monsterForDay } from './bestiary';
 
 /** Stato del giorno corrente (sincronizzato tra dispositivi) */
@@ -60,6 +60,13 @@ export const KEY_PANEL_POS = 'rq_panel_pos';
  * senza un secondo posto da tenere allineato.
  */
 export const KEY_LANG = 'rq_lang';
+
+/** Ora a cui comincia la giornata (sincronizzata, come l'impostazione di RemNote) */
+export const KEY_DAY_START = 'rq_day_start';
+
+export async function readDayStart(plugin: RNPlugin): Promise<number> {
+  return normalizeDayStart(await plugin.storage.getSynced(KEY_DAY_START));
+}
 
 /**
  * La lingua da usare: quella scelta, o quella dell'applicazione.
@@ -174,15 +181,16 @@ export function normalizeExamsState(value: unknown): ExamsState {
   };
 }
 
-export async function readDay(plugin: RNPlugin, day: string = todayKey()): Promise<DayState> {
-  return normalizeDayState(await plugin.storage.getSynced(KEY_DAY), day);
+/** L'ultima giornata scritta, che puo' essere gia' finita: vedi `liveDay` */
+export async function readDay(plugin: RNPlugin): Promise<DayState> {
+  return normalizeDayState(await plugin.storage.getSynced(KEY_DAY), '');
 }
 
 export async function readStreak(plugin: RNPlugin): Promise<StreakState> {
   return normalizeStreakState(await plugin.storage.getSynced(KEY_STREAK));
 }
 
-export async function readBoss(plugin: RNPlugin, day: string = todayKey()): Promise<BossState> {
+export async function readBoss(plugin: RNPlugin, day: string): Promise<BossState> {
   return normalizeBossState(await plugin.storage.getLocal(KEY_BOSS), day);
 }
 

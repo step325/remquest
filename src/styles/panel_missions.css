@@ -285,6 +285,21 @@
   gap: calc(var(--px-unit) * 2);
 }
 
+/* La spiegazione prende una riga intera, sotto ai pulsanti che spiega */
+.rq-settings-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  color: var(--px-dim);
+}
+
+/* Quello scelto e' acceso: spento sembrerebbe una voce non disponibile */
+.rq-settings-actions .rq-button[aria-pressed='true'] {
+  color: var(--px-gold);
+  border-color: var(--px-gold-dark);
+  opacity: 1;
+}
+
 /*
  * Il riquadro dell'azzeramento e' rosso e staccato dal resto.
  *

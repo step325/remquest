@@ -16,7 +16,6 @@ import { bossRemaining, type DayState, crossedHalfway } from './gamification';
 import { planFor, plannedFromQueue } from './boss_plan';
 import type { FxEmitter } from './fx';
 import { averageCards } from './history';
-import { todayKey } from './dates';
 import {
   readBoss,
   readHistory,
@@ -57,8 +56,9 @@ export async function measureBoss(deps: BossDeps): Promise<void> {
   const letto = await deps.plugin.queue.getNumRemainingCards().catch(() => undefined);
   if (typeof letto !== 'number' || !Number.isFinite(letto)) return;
 
-  const today = todayKey();
-  const [boss, day] = [await readBoss(deps.plugin, today), await deps.currentDay()];
+  const day = await deps.currentDay();
+  const today = day.dayKey;
+  const boss = await readBoss(deps.plugin, today);
 
   // La regola sta in boss_plan.ts: il piano non torna mai indietro.
   const { maxHp, cardsPlanned } = planFor(boss, plannedFromQueue(day, letto));
@@ -102,8 +102,8 @@ async function recordSeen(deps: BossDeps, monster: Monster): Promise<void> {
  * studiato. Chi risponde bene invece lo abbatte in anticipo, ed e' voluto.
  */
 export async function applyBossDamage(deps: BossDeps): Promise<void> {
-  const today = todayKey();
-  const [boss, day] = [await readBoss(deps.plugin, today), await deps.currentDay()];
+  const day = await deps.currentDay();
+  const boss = await readBoss(deps.plugin, day.dayKey);
   if (boss.maxHp === 0) return; // il boss non e' ancora stato misurato
 
   const remaining = bossRemaining(boss.maxHp, boss.cardsPlanned, day);
