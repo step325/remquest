@@ -47,13 +47,23 @@ test('la festa allo scrigno', async (t) => {
   });
 });
 
-test('il movimento resta a scatti', async (t) => {
-  await t.test('il tragitto e le zampate usano steps()', () => {
-    // Tutto il gioco si muove a scatti: un movimento fluido a questa scala
-    // sfuma i pixel e li fa sembrare sporchi.
-    const blocco = css.slice(css.indexOf('.rq-pet-wrap.is-at-chest'));
-    assert.ok(/steps\(/.test(blocco.slice(0, 400)), 'il tragitto e\' fluido');
-  });
+// A scatti restano solo gli scambi di disegno (fiamma, lampi del colpo), gli
+// oggetti che scattano davvero (lancette, lampada) e gli sfondi lentissimi.
+const A_SCATTI = new Set([
+  'rq-flicker', 'rq-crackle', 'rq-blink', 'rq-torch', 'rq-dmg-still', 'rq-turn',
+  'rq-sb-flow', 'rq-sb-turn', 'rq-prestige-spark',
+  'rq-hoard-glint', 'rq-cosmos-drift', 'rq-aurora-sway', 'rq-royal-sun',
+]);
+
+test('le figure si muovono fluide, non a scatti', () => {
+  // Con steps(2) respiravano a tre pose al secondo: accanto agli sfondi, che
+  // vanno a 60, sembrava che il gioco rallentasse.
+  const fogli = readdirSync('src/styles').map((f) => readFileSync(`src/styles/${f}`, 'utf8')).join('\n');
+  const aScatti = [...fogli.matchAll(/animation:([^;]*);/g)]
+    .flatMap((m) => m[1].split(/,(?![^(]*\))/))
+    .filter((una) => una.includes('steps('))
+    .map((una) => una.trim().split(/\s/)[0]);
+  assert.deepEqual([...new Set(aScatti)].filter((nome) => !A_SCATTI.has(nome)), []);
 });
 
 test('chi ha chiesto meno animazioni', async (t) => {

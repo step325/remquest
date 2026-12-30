@@ -24,7 +24,7 @@
 }
 
 .rq-aftermath > svg {
-  animation: rq-aftermath-fall var(--rq-aftermath-time) steps(3, end) var(--rq-aftermath-at);
+  animation: rq-aftermath-fall var(--rq-aftermath-time) ease-in-out var(--rq-aftermath-at);
 }
 
 /* Sul Game Boy questi disegni hanno gia' il loro bordo scuro: il negativo che

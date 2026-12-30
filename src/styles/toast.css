@@ -9,7 +9,7 @@
 
 .rq-toasts {
   overflow: hidden;
-  animation: rq-toast-in 0.3s steps(4, end);
+  animation: rq-toast-in 0.3s ease-out;
 }
 
 .rq-toast {
@@ -68,7 +68,7 @@
   position: relative;
   display: flex;
   transform-origin: 50% 94%;
-  animation: rq-toast-land 0.45s steps(2, end) 0.15s backwards;
+  animation: rq-toast-land 0.45s ease-out 0.15s backwards;
 }
 
 .rq-toast-spark {
@@ -76,7 +76,7 @@
   top: 6px;
   right: 6px;
   opacity: 0;
-  animation: rq-toast-gleam 0.4s steps(2, end) 0.6s;
+  animation: rq-toast-gleam 0.4s ease-out 0.6s;
 }
 
 /* In fila, uno dopo l'altro: tre insieme sarebbero un elenco che si apre */

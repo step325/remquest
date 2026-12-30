@@ -9,7 +9,7 @@
   position: relative;
   display: inline-flex;
   transform-origin: 50% 94%;
-  animation: rq-collapse 0.58s steps(2, end) var(--rq-hit) both;
+  animation: rq-collapse 0.58s ease-out var(--rq-hit) both;
 }
 
 .rq-fall-body .rq-flash {
@@ -18,7 +18,7 @@
 
 .rq-fall-burst {
   opacity: 0;
-  animation: rq-burst 0.3s steps(3, end) calc(var(--rq-hit) + 0.44s);
+  animation: rq-burst 0.3s ease-out calc(var(--rq-hit) + 0.44s);
 }
 
 .rq-poof {
@@ -45,11 +45,11 @@
 
 .rq-loot-closed {
   opacity: 0;
-  animation: rq-chest-drop 0.36s steps(2, end) calc(var(--rq-hit) + 0.64s);
+  animation: rq-chest-drop 0.36s ease-out calc(var(--rq-hit) + 0.64s);
 }
 
 .rq-loot-open {
-  animation: rq-chest-open 0.3s steps(2, end) calc(var(--rq-hit) + 1s) backwards;
+  animation: rq-chest-open 0.3s ease-out calc(var(--rq-hit) + 1s) backwards;
 }
 
 /* La luce a gradini dell'emporio, accesa sullo scrigno */
@@ -62,7 +62,7 @@
 }
 
 .rq-loot > .rq-loot-glow {
-  animation: rq-glow 0.3s steps(2, end) calc(var(--rq-hit) + 1s) backwards;
+  animation: rq-glow 0.3s ease-out calc(var(--rq-hit) + 1s) backwards;
 }
 
 .rq-coin {
@@ -71,12 +71,12 @@
 }
 
 .rq-loot > .rq-coin {
-  animation: rq-fly 0.42s steps(3, end) calc(var(--rq-hit) + 1.02s);
+  animation: rq-fly 0.42s ease-out calc(var(--rq-hit) + 1.02s);
 }
 
 /* I colpi in piu', a boss gia' caduto: una spolverata di monete */
 .rq-chest > .rq-coin {
-  animation: rq-fly 0.45s steps(3, end) var(--rq-hit);
+  animation: rq-fly 0.45s ease-out var(--rq-hit);
 }
 
 .rq-chest > .rq-coin:nth-of-type(even) {
@@ -88,13 +88,13 @@
  * scena lo scrigno se ne va e lui torna, o la barra direbbe un'altra cosa.
  */
 .rq-fall.is-rehearsal .rq-loot {
-  animation: rq-leave 0.3s steps(3, end) 2.8s forwards;
+  animation: rq-leave 0.3s ease-out 2.8s forwards;
 }
 
 .rq-fall.is-rehearsal .rq-fall-body {
   animation:
-    rq-collapse 0.58s steps(2, end) var(--rq-hit) both,
-    rq-return 0.3s steps(3, end) 3s forwards;
+    rq-collapse 0.58s ease-out var(--rq-hit) both,
+    rq-return 0.3s ease-out 3s forwards;
 }
 
 /* --- Fotogrammi --- */

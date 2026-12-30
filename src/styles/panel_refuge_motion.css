@@ -86,7 +86,7 @@
 /* Il fuoco si allunga e si piega: non cambia mai luce, quindi non lampeggia */
 .rq-room-fire {
   transform-origin: 188px 147px;
-  animation: rq-hearth 1.6s steps(4, end) infinite alternate;
+  animation: rq-hearth 1.6s ease-in-out infinite alternate;
 }
 
 @keyframes rq-hearth {

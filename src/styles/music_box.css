@@ -21,7 +21,7 @@
 
 /* A tempo lento, sotto la soglia dell'attenzione: dice solo che sta suonando */
 .rq-juke-cover.is-playing {
-  animation: rq-juke-sway 3s steps(2, end) infinite;
+  animation: rq-juke-sway 3s ease-in-out infinite;
 }
 
 .rq-juke-text {

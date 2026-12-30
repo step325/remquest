@@ -28,7 +28,7 @@
 }
 
 .rq-streak.is-lit .rq-flame {
-  animation: rq-flare 0.8s steps(2, end);
+  animation: rq-flare 0.8s ease-out;
 }
 
 .rq-combo {
@@ -36,11 +36,11 @@
   font-size: 12px;
   line-height: 1;
   color: var(--px-gold);
-  animation: rq-rank-up 0.4s steps(2, end);
+  animation: rq-rank-up 0.4s ease-out;
 }
 
 .rq-combo-count {
-  animation: rq-bump 0.2s steps(2, end);
+  animation: rq-bump 0.2s ease-out;
 }
 
 .rq-combo-2 {

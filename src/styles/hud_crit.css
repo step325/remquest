@@ -7,16 +7,16 @@
  */
 
 .rq-pet.is-crit {
-  animation: rq-charge 0.8s steps(2, end);
+  animation: rq-charge 0.8s ease-out;
 }
 
 .rq-pet-echo {
   opacity: 0;
-  animation: rq-echo 0.16s steps(2, end) 0.2s;
+  animation: rq-echo 0.16s ease-out 0.2s;
 }
 
 .rq-boss-body.is-crit {
-  animation: rq-launch 0.7s steps(3, end) var(--rq-hit-crit);
+  animation: rq-launch 0.7s ease-out var(--rq-hit-crit);
 }
 
 .rq-boss-body.is-crit .rq-flash {
@@ -34,14 +34,14 @@
   animation: rq-blink 0.07s steps(1, end) var(--rq-hit-crit);
 }
 .is-crit > .rq-slash > .rq-frame-1 {
-  animation: rq-cross 0.2s steps(2, end) calc(var(--rq-hit-crit) + 70ms);
+  animation: rq-cross 0.2s ease-out calc(var(--rq-hit-crit) + 70ms);
 }
 .is-crit > .rq-slash > .rq-frame-2 {
   animation: rq-blink 0.12s steps(1, end) calc(var(--rq-hit-crit) + 270ms);
 }
 
 .is-crit > .rq-shard {
-  animation: rq-fly 0.65s steps(3, end) calc(var(--rq-hit-crit) + 70ms);
+  animation: rq-fly 0.65s ease-out calc(var(--rq-hit-crit) + 70ms);
 }
 
 /* --- Meta' vita --- */
@@ -49,7 +49,7 @@
 /* Il colpo che l'ha provocata finisce prima: due reazioni insieme sarebbero
    una macchia sola. */
 .is-enraged .rq-boss-roar {
-  animation: rq-roar 0.8s steps(2, end) 0.45s;
+  animation: rq-roar 0.8s ease-in-out 0.45s;
 }
 
 .rq-rage {
@@ -57,7 +57,7 @@
   width: 140%;
   height: 140%;
   opacity: 0;
-  animation: rq-rage 0.8s steps(2, end) 0.45s;
+  animation: rq-rage 0.8s ease-in-out 0.45s;
 }
 
 /* --- Fotogrammi --- */

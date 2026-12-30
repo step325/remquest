@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2
+
+- **The figures move smoothly.** Boss, companion, strikes, falling chest, damage
+  numbers and notices held only two or three poses per movement; they now get a
+  new one on every frame of the screen. Timing and rhythm are unchanged.
+
 ## 0.4.1
 
 - **Security: the page that opens the widgets only loads the plugin's own
