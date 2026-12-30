@@ -45,15 +45,16 @@ export const PLACES: Readonly<Record<PlaceId, Air>> = {
     return wide((side) => times(run(pink(n, roll), filter('band', 300, 0.9)),
       (i) => 0.6 + 0.25 * a(i + side * 3000) * c(i) + 0.18 * b(i + side * 1500)));
   },
-  // La neve scricchiola a grani: ogni passo sono decine di schiocchi minuscoli
+  // Qualcuno passeggia senza fretta, lontano: la neve attutisce ogni passo
   steps: (n, roll) => {
-    const out = walk(n, 3, 0.72, 14, (to, at, force, side) => {
-      for (let g = 0; g < 46; g++) {
-        const late = roll() * 0.13 + (g > 26 ? 0.15 : 0);
-        drop(to, at + late, 0.012, side, (t) => 0.5 * force * noise(roll) * Math.exp(-t / 0.0025));
+    const out = walk(n, 2, 1.35, 12, (to, at, force, side) => {
+      for (let g = 0; g < 60; g++) {
+        const late = roll() * 0.34;
+        const press = Math.sin((Math.PI * late) / 0.34);
+        drop(to, at + late, 0.02, side, (t) => 0.3 * force * press * noise(roll) * Math.exp(-t / 0.004));
       }
     });
-    for (const side of out) run(run(side, filter('band', 2100, 0.6)), filter('low', 4200));
+    for (const side of out) run(run(side, filter('band', 1100, 0.7)), filter('low', 1900));
     return out;
   },
   // Trasformatori che ronzano, e qualcuno che gioca due file piu' in la'
@@ -89,13 +90,17 @@ export const PLACES: Readonly<Record<PlaceId, Air>> = {
     }
     return out;
   },
-  // Un carretto che passa: quattro zoccoli, mai del tutto pari
-  hooves: (n, roll) => walk(n, 2, 0.62, 26, (to, at, force, side) => {
-    for (const late of [0, 0.13, 0.31, 0.44]) {
-      const hz = 420 + roll() * 260;
-      drop(to, at + late + roll() * 0.012, 0.09, side, (t) => 0.13 * force * wood(hz, 0.016)(t));
-    }
-  }),
+  // La pioggia sentita da sotto: il tetto si tiene gli acuti e restano i tonfi
+  roof: (n, roll) => {
+    const [gust, slow] = [cycle(n, 0.06), cycle(n, 0.021)];
+    const bed = wide((side) => times(run(run(pink(n, roll), filter('low', 620)), filter('high', 130)),
+      (i) => 0.8 + 0.16 * gust(i + side * 12000) + 0.12 * slow(i)));
+    const taps = (rate: number, low: number, span: number, force: number, life: number) =>
+      sprinkle(n, roll, { rate, seconds: 0.06, wave: (t, own) =>
+        force * Math.min(1, t / 0.0015) * Math.sin(TAU * (low + own * span) * t) * Math.exp(-t / life) });
+    // Fitte e leggere sulle tegole; piu' rade e piene quelle che cadono dal bordo
+    return join(bed, taps(46, 340, 520, 0.2, 0.006), taps(5, 210, 170, 0.34, 0.013));
+  },
   // La penna d'oca: tratti brevi, a gruppi, con le pause per intingere
   quill: (n, roll) => {
     const out = sprinkle(n, roll, { rate: 0.32, seconds: 1.5, wave: (t, own, r) => {

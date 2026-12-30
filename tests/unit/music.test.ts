@@ -9,7 +9,7 @@ import { TARGET_LUFS, render } from '../../src/lib/music/render';
 import { BARS, chordsOf, score, stepsOf } from '../../src/lib/music/score';
 import { dice, hertz, parseChord, scaleOf, voicing } from '../../src/lib/music/theory';
 import type { AirId } from '../../src/lib/music/types';
-import { VOICES } from '../../src/lib/music/voices';
+import { STRINGS, VOICES } from '../../src/lib/music/voices';
 
 const brani = Object.entries(TRACKS);
 
@@ -51,6 +51,18 @@ test('i brani', async (t) => {
       for (const hit of score(id, track).filter((h) => h.part === 'lead')) {
         const battuta = Math.floor(Math.round(hit.at - 0.3) / stepsOf(track)) % BARS;
         assert.ok(!clashes(hit.midi, accordi[Math.max(0, battuta)]), `${id}: nota ${hit.midi} alla battuta ${battuta}`);
+      }
+    }
+  });
+
+  await t.test('sulle corde nessun accordo ha due note a un semitono', () => {
+    // Su un pianoforte elettrico fa atmosfera, su una chitarra sembra un errore
+    for (const [id, track] of brani) {
+      if (!track.hand || !STRINGS.has(track.hand)) continue;
+      let mano: readonly number[] = [];
+      for (const accordo of chordsOf(track)) {
+        mano = voicing(accordo, mano);
+        for (const a of mano) for (const b of mano) assert.ok(![1, 13].includes(b - a), `${id}: ${mano.join(' ')}`);
       }
     }
   });

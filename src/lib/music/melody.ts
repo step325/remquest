@@ -38,16 +38,15 @@ const CONTOURS: readonly (readonly number[])[] = [
 ];
 
 /** Dove si muove la melodia: sopra gli accordi, sotto il fischio */
-const LOW = 67;
-const HIGH = 84;
+const RANGE = [67, 84] as const;
 
 const pick = <T,>(list: readonly T[], roll: () => number): T =>
   list[Math.floor(roll() * list.length)];
 
 /** Le note della scala che si possono cantare, dalla piu' bassa */
-function ladder(tonic: string): readonly number[] {
+function ladder(tonic: string, [low, high]: readonly [number, number]): readonly number[] {
   const tones = scaleOf(tonic);
-  return Array.from({ length: HIGH - LOW + 1 }, (_, i) => LOW + i).filter((n) => tones.includes(n % 12));
+  return Array.from({ length: high - low + 1 }, (_, i) => low + i).filter((n) => tones.includes(n % 12));
 }
 
 /** Una nota un semitono sopra a una dell'accordo stride: si evita */
@@ -112,9 +111,9 @@ function phrase({ chords, rungs, bar, held }: Stage, ideas: readonly [Idea, Idea
  * La canzone tace nella prima parte, canta nelle due di mezzo, accenna
  * nell'ultima. Il respiro lungo invece non lascia mai la scena.
  */
-export function melody(id: string, { tonic, tune = 'song' }: Track, chords: readonly Chord[], bar: 12 | 16): readonly Hit[] {
+export function melody(id: string, { tonic, tune = 'song', range = RANGE }: Track, chords: readonly Chord[], bar: 12 | 16): readonly Hit[] {
   const roll = dice(`${id}:melodia`);
-  const rungs = ladder(tonic);
+  const rungs = ladder(tonic, range);
   const idea = (): Idea => ({ rhythm: pick((tune === 'song' ? RHYTHMS : BREATHS)[bar], roll), contour: pick(CONTOURS, roll) });
   const [a, b, c] = [idea(), idea(), idea()];
   const middle = Math.floor(rungs.length / 2);

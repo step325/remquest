@@ -93,11 +93,13 @@ export const VOICES: Readonly<Record<VoiceId, (hz: number) => Float32Array>> = {
   // Feltro sui martelletti: poche armoniche, e le alte muoiono subito
   piano: struck(4, [[1, 0.55, 1.6], [2.002, 0.26, 0.9], [3.006, 0.12, 0.5], [4.014, 0.06, 0.3], [5.03, 0.03, 0.2], [7.9, 0.03, 0.03]]),
   guitar: plucked({ pick: 0.3, soft: 1.55, life: 0.95, seconds: 4 }),
+  // La chitarra da jazz: corde lisce, tono chiuso, quasi un pianoforte
+  jazz: plucked({ pick: 0.4, soft: 2.3, life: 1.25, seconds: 4 }),
   lute: plucked({ pick: 0.16, soft: 1.25, life: 0.6, seconds: 3 }),
   harp: plucked({ pick: 0.45, soft: 1.8, life: 1.3, seconds: 5 }),
   koto: plucked({ pick: 0.11, soft: 1.1, life: 0.8, seconds: 4 }),
   organ: blown({ harmonics: [0.6, 0.28, 0.1, 0.1], breath: 0.1, attack: 0.09, vibrato: 0.3 }),
-  vibes: struck(4, [[1, 0.6, 1.9], [3.98, 0.13, 0.5], [10.1, 0.04, 0.09]]),
+  vibes: struck(4, [[1, 0.6, 1.9], [4, 0.13, 0.5], [10, 0.04, 0.09]]),
   flute: blown({ harmonics: [0.75, 0.2, 0.07, 0.02], breath: 0.5, attack: 0.07, vibrato: 1 }),
   recorder: blown({ harmonics: [0.8, 0.07, 0.17, 0.02, 0.05], breath: 0.3, attack: 0.04, vibrato: 0.45 }),
   panflute: blown({ harmonics: [0.8, 0.05, 0.11], breath: 1.3, attack: 0.05, vibrato: 0.6 }),
@@ -105,6 +107,9 @@ export const VOICES: Readonly<Record<VoiceId, (hz: number) => Float32Array>> = {
   musicbox: struck(3, [[1, 0.5, 1.1], [3.01, 0.14, 0.45], [6.2, 0.06, 0.14]]),
   chip: struck(2, [[1, 0.5, 0.5], [3, 0.16, 0.35], [5, 0.08, 0.25]]),
 };
+
+/** Le corde: un nastro che ondeggia le fa sembrare scordate */
+export const STRINGS: ReadonlySet<VoiceId> = new Set<VoiceId>(['guitar', 'jazz', 'lute', 'harp', 'koto']);
 
 /** Il tappeto: tre seghe scordate e filtrate, che da sole non si notano */
 export const pad = (hz: number): Float32Array => {

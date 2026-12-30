@@ -1,7 +1,7 @@
 /** Come si scrive un brano: dati, non audio. A suonarli ci pensa render.ts. */
 
 export type VoiceId =
-  | 'rhodes' | 'piano' | 'guitar' | 'lute' | 'harp' | 'koto' | 'organ' | 'vibes'
+  | 'rhodes' | 'piano' | 'guitar' | 'jazz' | 'lute' | 'harp' | 'koto' | 'organ' | 'vibes'
   | 'flute' | 'recorder' | 'panflute' | 'kalimba' | 'musicbox' | 'chip';
 export type CompId = 'hold' | 'half' | 'lazy' | 'push' | 'arp' | 'waltz' | 'jig'
   | 'travis' | 'cascade' | 'bloom' | 'pond' | 'koto' | 'sway';
@@ -9,7 +9,7 @@ export type BassId = 'long' | 'root' | 'walk' | 'drone';
 export type DrumsId = 'boom' | 'lazy' | 'brush' | 'rim' | 'heart' | 'hush' | 'waltz' | 'frame' | 'tavern';
 /** I suoni che appartengono a un luogo preciso (air_places.ts) */
 export type PlaceId =
-  | 'purr' | 'flame' | 'steps' | 'arcade' | 'cups' | 'clock' | 'hooves' | 'quill' | 'bamboo';
+  | 'purr' | 'flame' | 'steps' | 'arcade' | 'cups' | 'clock' | 'roof' | 'quill' | 'bamboo';
 export type AirId =
   | PlaceId
   | 'vinyl' | 'rain' | 'drops' | 'thunder' | 'waves' | 'stream' | 'fire' | 'wind'
@@ -42,6 +42,8 @@ export interface Track {
   lead: VoiceId | null;
   /** `song` canta e poi tace; `breath` tiene note lunghe dall'inizio alla fine */
   tune?: 'song' | 'breath';
+  /** Fra che note si muove la melodia, se non va bene il solito registro */
+  range?: readonly [low: number, high: number];
   /** Ritocchi al volume di una parte sola: 1 e' com'e' */
   mix?: Partial<Record<'hand' | 'lead' | 'pad' | 'bass', number>>;
   bass: BassId | null;

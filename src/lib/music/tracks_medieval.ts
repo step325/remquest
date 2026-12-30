@@ -18,7 +18,7 @@ export const MEDIEVAL_TRACKS: Readonly<Record<string, Track>> = {
   'music:minstrel': {
     ...MEDIEVAL, bpm: 66, tonic: 'Gdor', comp: 'jig', drums: 'frame',
     verse: 'Gm F Gm Dm', bridge: 'Bb F C Gm',
-    air: { hooves: 1.1, birds: 0.25 },
+    air: { birds: 0.35, wind: 0.06 },
   },
   'music:castle': {
     ...MEDIEVAL, bpm: 58, tonic: 'Edor', hand: 'harp', comp: 'waltz', lead: 'flute', drums: null,
@@ -28,7 +28,7 @@ export const MEDIEVAL_TRACKS: Readonly<Record<string, Track>> = {
   'music:market': {
     ...MEDIEVAL, bpm: 84, tonic: 'Cdor', comp: 'travis', drums: 'boom', bass: 'root',
     verse: 'Cm Bb F Cm', bridge: 'Eb Bb F Gm', swing: 0.22, tone: 3600,
-    air: { birds: 0.4, hooves: 0.9, cups: 0.7 },
+    air: { birds: 0.45, cups: 0.8 },
   },
   'music:campfire': {
     ...MEDIEVAL, bpm: 70, tonic: 'Am', comp: 'arp', lead: 'panflute', drums: null, bass: 'long',

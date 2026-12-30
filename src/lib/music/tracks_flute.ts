@@ -13,7 +13,7 @@ export const FLUTE_TRACKS: Readonly<Record<string, Track>> = {
   'music:valley': {
     ...FLUTE, bpm: 56, tonic: 'D', hand: 'harp', comp: 'bloom', lead: 'flute', tune: 'breath',
     verse: 'Dadd9 A Bm7 G', bridge: 'Gmaj7 A F#m7 Bm7',
-    air: { wind: 0.14, stream: 0.1 }, mix: { hand: 0.55, lead: 1.5 },
+    air: { wind: 0.14, stream: 0.1 }, mix: { hand: 0.55, lead: 1.35 }, range: [62, 76],
   },
   'music:moonpond': {
     ...FLUTE, bpm: 58, tonic: 'Em', hand: 'kalimba', comp: 'pond', lead: 'flute', drums: 'heart',

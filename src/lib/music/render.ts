@@ -6,7 +6,7 @@ import { drumKit } from './drums';
 import { BARS, type Hit, type Part, score, stepsOf } from './score';
 import { dice, hertz, tonicOf } from './theory';
 import type { AirId, Track } from './types';
-import { VOICES, bass, note, pad } from './voices';
+import { STRINGS, VOICES, bass, note, pad } from './voices';
 
 /** Tutti i brani suonano forte uguale, e piano: stanno sotto ai pensieri */
 export const TARGET_LUFS = -21;
@@ -131,7 +131,7 @@ export async function render(id: string, track: Track, breathe: Breathe = async 
   await breathe();
   const mix = stereo(length);
   for (const s of [0, 1]) {
-    const tape = track.genre === 'nature' ? 6 : track.genre === 'lofi' ? 26 : 13;
+    const tape = track.genre === 'nature' || (track.hand && STRINGS.has(track.hand)) ? 6 : track.genre === 'lofi' ? 26 : 13;
     const warm = wow(run(run(bus.music[s], filter('low', track.tone, 0.6)), filter('high', 45)), tape);
     for (let i = 0; i < length; i++) mix[s][i] = warm[i] + bus.drums[s][i] * 0.8 + echo[s][i] * 0.5;
     await breathe();

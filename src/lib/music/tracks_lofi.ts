@@ -8,7 +8,7 @@ export const LOFI_TRACKS: Readonly<Record<string, Track>> = {
   'music:rooftop': {
     ...LOFI, bpm: 74, tonic: 'Am', hand: 'rhodes', comp: 'lazy', lead: 'piano', drums: 'lazy',
     verse: 'Dm9 G13 Cmaj9 Am9', bridge: 'Fmaj9 Em7 Dm9 E7b9',
-    air: { rain: 0.16, drops: 0.4 },
+    air: { roof: 0.3 },
   },
   'music:library': {
     ...LOFI, bpm: 68, tonic: 'Gm', hand: 'piano', comp: 'half', lead: 'rhodes', drums: 'hush', bass: 'walk',
@@ -17,7 +17,7 @@ export const LOFI_TRACKS: Readonly<Record<string, Track>> = {
   },
   'music:cat': {
     ...LOFI, bpm: 78, tonic: 'D', hand: 'guitar', comp: 'push', lead: 'vibes', drums: 'boom',
-    verse: 'Dmaj9 Bm9 Em9 A13', bridge: 'Gmaj9 F#m7 Em9 A13', pad: 0.2,
+    verse: 'Dmaj7 Bm7 Em7 Asus9', bridge: 'Gmaj7 F#m7 Em7 A7', pad: 0.2,
     air: { purr: 0.35 },
   },
   'music:train': {
@@ -37,7 +37,7 @@ export const LOFI_TRACKS: Readonly<Record<string, Track>> = {
   },
   'music:coffee': {
     ...LOFI, bpm: 82, tonic: 'C', hand: 'guitar', comp: 'push', lead: 'rhodes', drums: 'rim', bass: 'walk',
-    verse: 'Cmaj9 Am9 Dm9 G13', bridge: 'Fmaj9 Fm6 Em7 A7b9', pad: 0.12, swing: 0.1,
+    verse: 'Cmaj7 Am7 Dm7 Gsus9', bridge: 'Fmaj7 Fm6 Em7 A7', pad: 0.12, swing: 0.1,
     air: { cups: 1.3 }, focus: { kind: 'pulse', hz: 16 },
   },
   'music:arcade': {
