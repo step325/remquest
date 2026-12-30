@@ -51,6 +51,7 @@ import { COINS_PER_FEAT, earn, missionCoins } from './wallet';
 import { itemById, itemNameKey } from './shop';
 import { recapBody, recapFor } from './recap';
 import { Notifier } from './notifier';
+import { QueueSession, isCardReview } from './queue_session';
 import { translator } from './i18n/index';
 
 /** Ogni quanto rileggere le date d'esame */
@@ -203,6 +204,7 @@ export function startEngine(plugin: RNPlugin): Engine {
 
   // --- Card completata: XP di ripasso, danno al boss, bonus, streak ---
   const onCompleteCard = (payload: unknown) => {
+    if (!isCardReview(payload)) return;
     const outcome = reviewOutcome(payload);
     // Il caso sta qui e non dentro le regole: quelle restano funzioni pure e
     // verificabili, il tiro di dado lo fa chi le chiama.
@@ -359,16 +361,23 @@ export function startEngine(plugin: RNPlugin): Engine {
       notifier.now();
     });
 
-  const onQueueExit = () => {
+  const session = new QueueSession(() => {
     void recordHistory();
     void refreshExams(plugin);
     void announceRecap();
+  });
+  const onLoadCard = () => {
+    session.cardLoaded();
+    void planBoss();
   };
+  const onQueueExit = () => session.exited();
+  const onUrlChange = (payload: unknown) => session.urlChanged(payload);
 
   plugin.event.addListener(AppEvents.QueueCompleteCard, undefined, onCompleteCard);
   plugin.event.addListener(AppEvents.EditorTextEdited, undefined, onEdit);
   plugin.event.addListener(AppEvents.QueueExit, undefined, onQueueExit);
-  plugin.event.addListener(AppEvents.QueueLoadCard, undefined, planBoss);
+  plugin.event.addListener(AppEvents.QueueLoadCard, undefined, onLoadCard);
+  plugin.event.addListener(AppEvents.URLChange, undefined, onUrlChange);
 
   void refreshExams(plugin);
   // Il conto alla rovescia degli esami va rifatto almeno quando scatta la
@@ -386,7 +395,8 @@ export function startEngine(plugin: RNPlugin): Engine {
       plugin.event.removeListener(AppEvents.QueueCompleteCard, undefined, onCompleteCard);
       plugin.event.removeListener(AppEvents.EditorTextEdited, undefined, onEdit);
       plugin.event.removeListener(AppEvents.QueueExit, undefined, onQueueExit);
-      plugin.event.removeListener(AppEvents.QueueLoadCard, undefined, planBoss);
+      plugin.event.removeListener(AppEvents.QueueLoadCard, undefined, onLoadCard);
+      plugin.event.removeListener(AppEvents.URLChange, undefined, onUrlChange);
     },
   };
 }

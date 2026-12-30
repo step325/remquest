@@ -5,6 +5,8 @@ import {
   FX_BUFFER,
   FX_KINDS,
   FX_MAX_AGE_MS,
+  type FxInput,
+  announcedFx,
   comboTier,
   freshFxState,
   isPopupFx,
@@ -296,5 +298,30 @@ test('isPopupFx', async (t) => {
 
   await t.test('un tipo inventato non finisce a schermo', () => {
     assert.equal(isPopupFx('boh'), false);
+  });
+});
+
+test('announcedFx', async (t) => {
+  const conEventi = (...eventi: [FxInput['kind'], number][]) =>
+    eventi.reduce((stato, [kind, at]) => pushFx(stato, { kind }, at), freshFxState());
+
+  await t.test('boss abbattuto e impresa insieme si vedono tutti e due', () => {
+    // L'impresa copriva la caduta del boss, che e' il momento migliore
+    const stato = conEventi(['hit', 1000], ['bossdown', 1010], ['feat', 1020]);
+    assert.deepEqual(announcedFx(stato).map((e) => e.kind), ['bossdown', 'feat']);
+  });
+
+  await t.test('un annuncio vecchio non torna su con quello nuovo', () => {
+    const stato = conEventi(['levelup', 1000], ['mission', 60_000]);
+    assert.deepEqual(announcedFx(stato).map((e) => e.kind), ['mission']);
+  });
+
+  await t.test('al massimo tre, i piu\' recenti', () => {
+    const stato = conEventi(['streak', 1], ['levelup', 2], ['bossdown', 3], ['feat', 4]);
+    assert.deepEqual(announcedFx(stato).map((e) => e.kind), ['levelup', 'bossdown', 'feat']);
+  });
+
+  await t.test('i colpi non si annunciano', () => {
+    assert.deepEqual(announcedFx(conEventi(['hit', 1], ['crit', 2])), []);
   });
 });

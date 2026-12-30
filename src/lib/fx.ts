@@ -181,6 +181,30 @@ export function lastCombatSeq(state: FxState): number {
   return 0;
 }
 
+/** Gli eventi che meritano un avviso, fuori dalla striscia della coda */
+const ANNOUNCED_KINDS: ReadonlySet<string> = new Set<FxKind>([
+  'levelup', 'mission', 'bossdown', 'halfway', 'streak', 'feat', 'recap',
+]);
+
+/** Annunci distanti meno di cosi' sono figli della stessa card */
+const ANNOUNCE_TOGETHER_MS = 1_500;
+
+/** Oltre tre l'avviso diventa un elenco che nessuno legge in tempo */
+const ANNOUNCE_MAX = 3;
+
+/**
+ * Gli annunci da mostrare insieme, dal piu' vecchio.
+ *
+ * Una card sola puo' abbattere il boss e sbloccare un'impresa: mostrando solo
+ * l'ultimo, la caduta del boss non si vedeva mai.
+ */
+export function announcedFx(state: FxState): FxEvent[] {
+  const all = state.events.filter((e) => ANNOUNCED_KINDS.has(e.kind));
+  const last = all[all.length - 1];
+  if (!last) return [];
+  return all.filter((e) => last.at - e.at <= ANNOUNCE_TOGETHER_MS).slice(-ANNOUNCE_MAX);
+}
+
 /** Scaglione di combo, per decidere quanto insistere con l'effetto */
 export function comboTier(combo: number): 0 | 1 | 2 | 3 {
   if (combo >= 20) return 3;

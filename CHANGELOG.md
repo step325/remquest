@@ -6,6 +6,12 @@
   0:00 to 6:00, so reviews done at one in the morning still count for the evening
   before. Set it to the same hour you use in RemNote; plugins cannot read it.
 
+- **RemNote's redesigned queue no longer confuses the count.** Its goal and setup
+  screens were taken for cards: 8 XP and a hit on the boss each time. And
+  leaving with *Done For Today* went unnoticed, so that session had no recap and
+  no entry in the chronicle.
+- "Boss down" is no longer covered by the deed it unlocks: announcements from
+  the same card are shown together.
 - Two announcements landing on the same card (a level up and a quest, say) could
   leave a toast on screen for good. Only one is ever open now.
 - A boss already at zero the first time the queue was measured fell without

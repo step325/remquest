@@ -5,12 +5,12 @@
  * RemNote e non si puo' toccare. Questo invece e' un widget fluttuante: e'
  * roba nostra, quindi ha la cornice, il font e i colori del resto del gioco.
  *
- * Chi lo apre e chi lo chiude e' il motore: qui si legge soltanto l'ultimo
- * evento degno di annuncio e lo si disegna.
+ * Chi lo apre e chi lo chiude e' il motore: qui si leggono soltanto
+ * gli ultimi eventi degni di annuncio e li si disegna.
  */
 
 import { renderWidget, useLocalStorageState, useSyncedStorageState } from '@remnote/plugin-sdk';
-import { type FxEvent, type FxKind, freshFxState, normalizeFxState } from '../lib/fx';
+import { type FxEvent, type FxKind, announcedFx, freshFxState, normalizeFxState } from '../lib/fx';
 import { KEY_FX, KEY_LANG, KEY_WALLET } from '../lib/storage';
 import { freshWallet, normalizeWallet } from '../lib/wallet';
 import { companionSprite } from '../ui/companions';
@@ -35,14 +35,6 @@ const ANNOUNCED: Partial<Record<FxKind, StringKey>> = {
   feat: 'toast.feat',
   recap: 'toast.recap',
 };
-
-/** L'ultimo evento da annunciare presente nell'anello */
-function lastAnnounced(events: readonly FxEvent[]): FxEvent | null {
-  for (let i = events.length - 1; i >= 0; i--) {
-    if (ANNOUNCED[events[i].kind]) return events[i];
-  }
-  return null;
-}
 
 function icon(event: FxEvent, companion: string) {
   if (event.kind === 'bossdown') return <PixelSprite sprite={CHEST_OPEN} scale={3} />;
@@ -87,16 +79,21 @@ function Toast() {
   const [rawLang] = useSyncedStorageState<string>(KEY_LANG, AUTO_LANG);
   const [rawWallet] = useSyncedStorageState(KEY_WALLET, freshWallet());
   const t = translator(resolveLang(rawLang, appLocale()));
-  const event = lastAnnounced(normalizeFxState(rawFx).events);
-  if (!event) return null;
+  const events = announcedFx(normalizeFxState(rawFx));
+  if (events.length === 0) return null;
+  const { companion } = normalizeWallet(rawWallet);
 
   return (
-    <div className="px rq-toast px-frame">
-      <span className="rq-toast-icon">{icon(event, normalizeWallet(rawWallet).companion)}</span>
-      <span className="rq-toast-body">
-        <span className="rq-toast-title">{t(ANNOUNCED[event.kind]!)}</span>
-        <span className="rq-toast-text">{message(t, event)}</span>
-      </span>
+    <div className="px px-frame">
+      {events.map((event) => (
+        <div key={event.seq} className="rq-toast">
+          <span className="rq-toast-icon">{icon(event, companion)}</span>
+          <span className="rq-toast-body">
+            <span className="rq-toast-title">{t(ANNOUNCED[event.kind]!)}</span>
+            <span className="rq-toast-text">{message(t, event)}</span>
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
