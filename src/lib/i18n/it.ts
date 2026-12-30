@@ -44,6 +44,8 @@ export const IT = {
   'exams.error': 'Lettura degli esami non riuscita: {n}',
   'exams.noDecks': 'Nessun deck trovato nella knowledge base.{n}',
   'exams.noDates': 'Nessuna data d\'esame nei {a} rem controllati.{b}',
+  'exams.unnamed': 'Esame senza nome',
+  'exams.searched': '{n} rem cercati',
   'exams.unknownDate': 'data da controllare',
   'exams.today': 'oggi',
   'exams.tomorrow': 'domani',

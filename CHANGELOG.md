@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- Two announcements landing on the same card (a level up and a quest, say) could
+  leave a toast on screen for good. Only one is ever open now.
+- A boss already at zero the first time the queue was measured fell without
+  paying: no announcement, no coins, no bestiary entry.
+- Closing RemNote with the queue still open lost the last cards of that day from
+  the chronicle. The day is now filed before the counters start over.
+- Exams are looked up with far fewer calls to RemNote, several at a time, and
+  never by two scans at once.
+- Exam dates and the name of an untitled exam follow the plugin's language
+  instead of always being Italian.
+
 ## 0.3.1
 
 This page now has a link of its own on the plugin's page: the changelog was in

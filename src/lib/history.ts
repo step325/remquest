@@ -54,12 +54,34 @@ export function withDay(history: History, day: DayState): History {
   return aggiornato.slice(-HISTORY_DAYS);
 }
 
+/**
+ * Mette in salvo una giornata finita prima che lo stato si azzeri.
+ *
+ * Lo storico si scrive a fine sessione e a intervalli: chi chiudeva RemNote con
+ * la coda aperta perdeva le ultime card, perche' il mattino dopo lo stato di
+ * ieri veniva buttato senza passare di qui.
+ *
+ * Restituisce la stessa lista se non c'e' niente da aggiungere. Una riga gia'
+ * piu' ricca vince: all'avvio lo stato locale puo' essere rimasto indietro
+ * rispetto a quello scritto da un altro dispositivo.
+ */
+export function withPastDay(history: History, day: DayState, today: string): History {
+  if (day.dayKey >= today) return history;
+  if (day.cardsDone === 0 && day.totalXp === 0) return history;
+  const row = history.find((r) => r.day === day.dayKey);
+  if (row && row.cards >= day.cardsDone && row.xp >= day.totalXp && (row.won || !day.queueCleared)) {
+    return history;
+  }
+  const next = withDay(history, day);
+  // Piu' vecchia di tutte quelle conservate: il taglio l'ha gia' tolta
+  return next.some((r) => r.day === day.dayKey) ? next : history;
+}
+
 /** Quante giornate con almeno una card, fra quelle conservate */
 export function activeDays(history: History): number {
   return history.filter((r) => r.cards > 0).length;
 }
 
-/** Il numero di card della giornata piu' piena: serve a scalare le colonnine */
 /**
  * Le card di una giornata tipo: la media dei giorni in cui hai studiato.
  *
@@ -76,6 +98,7 @@ export function averageCards(history: History): number {
   return attive.reduce((n, record) => n + record.cards, 0) / attive.length;
 }
 
+/** Il numero di card della giornata piu' piena: serve a scalare le colonnine */
 export function busiestDay(history: History): number {
   return history.reduce((max, r) => Math.max(max, r.cards), 0);
 }

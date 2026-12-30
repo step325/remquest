@@ -12,16 +12,21 @@
 
 import { BuiltInPowerupCodes, type RNPlugin } from '@remnote/plugin-sdk';
 import type { RemObject } from '@remnote/plugin-sdk/dist/name_spaces/rem';
+import { mapLimit } from './async';
+import { withSiblings } from './deck_siblings';
 
 /** Parole cosi' frequenti da comparire in quasi ogni titolo */
 const SEED_TERMS = ['a', 'e', 'i', 'o', 'di', 'la', 'il', 'the', 'of', 'esame', 'exam'];
 
 const RESULTS_PER_TERM = 50;
 
+/** Chiamate a RemNote in corso nello stesso momento */
+const PARALLEL_CALLS = 8;
+
 async function collectBySearch(plugin: RNPlugin): Promise<Map<string, RemObject>> {
   const found = new Map<string, RemObject>();
 
-  for (const term of SEED_TERMS) {
+  await mapLimit(SEED_TERMS, PARALLEL_CALLS, async (term) => {
     try {
       const results = await plugin.search.search([term], undefined, {
         numResults: RESULTS_PER_TERM,
@@ -30,31 +35,14 @@ async function collectBySearch(plugin: RNPlugin): Promise<Map<string, RemObject>
     } catch {
       // Un termine che non da' risultati non deve fermare gli altri
     }
-  }
+  });
 
   return found;
 }
 
-/** Aggiunge i fratelli dei deck trovati: gli esami stanno spesso vicini */
-async function withSiblings(decks: RemObject[]): Promise<RemObject[]> {
-  const all = new Map(decks.map((deck) => [deck._id, deck]));
-
-  for (const deck of decks) {
-    try {
-      const parent = await deck.getParentRem();
-      if (!parent) continue;
-      for (const sibling of await parent.getChildrenRem()) {
-        if (!all.has(sibling._id) && (await sibling.hasPowerup(BuiltInPowerupCodes.Deck))) {
-          all.set(sibling._id, sibling);
-        }
-      }
-    } catch {
-      // Deck senza genitore accessibile: si tiene solo lui
-    }
-  }
-
-  return [...all.values()];
-}
+/** Un rem che non risponde vale come «non e' un deck»: gli altri proseguono */
+const isDeck = (rem: RemObject): Promise<boolean> =>
+  rem.hasPowerup(BuiltInPowerupCodes.Deck).catch(() => false);
 
 export interface DeckSearch {
   decks: RemObject[];
@@ -64,11 +52,12 @@ export interface DeckSearch {
 
 export async function findDecks(plugin: RNPlugin): Promise<DeckSearch> {
   const candidates = await collectBySearch(plugin);
+  const rems = [...candidates.values()];
+  const esiti = await mapLimit(rems, PARALLEL_CALLS, isDeck);
+  const decks = rems.filter((_, i) => esiti[i]);
 
-  const decks: RemObject[] = [];
-  for (const rem of candidates.values()) {
-    if (await rem.hasPowerup(BuiltInPowerupCodes.Deck)) decks.push(rem);
-  }
-
-  return { decks: await withSiblings(decks), remsSearched: candidates.size };
+  return {
+    decks: await withSiblings(decks, new Set(candidates.keys()), isDeck, PARALLEL_CALLS),
+    remsSearched: candidates.size,
+  };
 }

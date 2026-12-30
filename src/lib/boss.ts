@@ -107,9 +107,12 @@ export async function applyBossDamage(deps: BossDeps): Promise<void> {
   if (boss.maxHp === 0) return; // il boss non e' ancora stato misurato
 
   const remaining = bossRemaining(boss.maxHp, boss.cardsPlanned, day);
-  if (remaining === boss.remaining) return;
+  // Un boss a terra senza premio va comunque pagato: la misura puo' averlo
+  // trovato gia' a zero e averlo scritto prima che si passasse di qui.
+  const daPremiare = remaining === 0 && day.queueCleared === 0;
+  if (remaining === boss.remaining && !daPremiare) return;
 
-  await writeBoss(deps.plugin, { ...boss, remaining });
+  if (remaining !== boss.remaining) await writeBoss(deps.plugin, { ...boss, remaining });
 
   // Traguardo di meta' strada: riempie il vuoto fra l'inizio e la caduta del
   // boss, che in una sessione lunga sono venti minuti senza niente in mezzo.
@@ -120,7 +123,7 @@ export async function applyBossDamage(deps: BossDeps): Promise<void> {
     deps.notifier.now();
   }
 
-  if (remaining === 0 && day.queueCleared === 0) {
+  if (daPremiare) {
     await writeDay(deps.plugin, { ...day, queueCleared: 1 });
     // Prima l'evento, poi l'avviso: quest'ultimo legge l'ultimo evento
     // scritto, quindi deve trovarcelo gia'.

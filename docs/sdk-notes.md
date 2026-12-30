@@ -122,6 +122,19 @@ finding it again would cost the same.
   new versions automatically and only leaves alone the plugins they disabled.
   An update to an already-approved plugin went live the same day (0.1.0 →
   0.3.0), so whatever review happens for updates did not hold it back.
+- **Checked against RemNote 1.30.29 (December 2026): the SDK has not moved.**
+  0.0.46 is still the latest on npm. What changed is the app around it, and
+  these points are read from its changelog, not yet tried in RemNote:
+  - 1.29 brings an optional redesigned queue ("Beautiful Queue"). Both
+    `WidgetLocation.QueueBelowTopBar` (the HUD) and the `.rn-queue` selectors of
+    the full-screen setting were only ever tested on the classic one.
+  - 1.27 lets an exam sit on a folder, and exams can have several sources. We
+    only read `ExamSchedulerDate` off rem with the Deck powerup.
+  - 1.29.5 lines up exam countdowns and reviews with the user's *start of day*.
+    We still roll over at midnight, and the SDK has no call for that setting.
+- **`npm audit` flags zod through the SDK, and no upgrade fixes it.** The SDK
+  ships its own copy inside `dist/index.js`, so overriding the npm package would
+  silence the report without changing a byte of the bundle.
 
 ## Support
 

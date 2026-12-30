@@ -8,6 +8,7 @@ import {
   freshHistory,
   normalizeHistory,
   withDay,
+  withPastDay,
 } from '../../src/lib/history';
 import { freshDayState } from '../../src/lib/gamification';
 
@@ -122,5 +123,29 @@ test('averageCards', async (t) => {
 
   await t.test('nessuna giornata attiva vale come nessuno storico', () => {
     assert.equal(averageCards(storia(0, 0, 0)), 0);
+  });
+});
+
+test('withPastDay', async (t) => {
+  const oggi = '2026-08-02';
+  const ieri = giornata('2026-08-01', 40, 320, true);
+
+  await t.test('mette in salvo la giornata prima che si azzeri', () => {
+    assert.deepEqual(withPastDay(freshHistory(), ieri, oggi), [
+      { day: '2026-08-01', cards: 40, xp: 320, won: true },
+    ]);
+  });
+
+  await t.test('completa una riga rimasta indietro', () => {
+    const h = withDay(freshHistory(), giornata('2026-08-01', 10));
+    assert.equal(withPastDay(h, ieri, oggi)[0].cards, 40);
+  });
+
+  await t.test('non riscrive se non c\'e\' niente di nuovo', () => {
+    const h = withDay(freshHistory(), ieri);
+    assert.equal(withPastDay(h, ieri, oggi), h);
+    assert.equal(withPastDay(h, giornata('2026-08-01', 10), oggi), h);
+    assert.equal(withPastDay(h, giornata('2026-07-31', 0), oggi), h);
+    assert.equal(withPastDay(h, giornata(oggi, 5), oggi), h);
   });
 });

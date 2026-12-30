@@ -45,8 +45,8 @@ import {
   writeTotals,
 } from './storage';
 import { newlyEarned, type Totals } from './feats';
-import { withDay } from './history';
-import { COINS_PER_BOSS, COINS_PER_FEAT, earn, missionCoins } from './wallet';
+import { withDay, withPastDay } from './history';
+import { COINS_PER_FEAT, earn, missionCoins } from './wallet';
 import { itemById, itemNameKey } from './shop';
 import { recapBody, recapFor } from './recap';
 import { Notifier } from './notifier';
@@ -82,11 +82,20 @@ export function startEngine(plugin: RNPlugin): Engine {
     return next;
   };
 
-  /** Legge lo stato del giorno, azzerandolo se e' passata la mezzanotte */
+  /**
+   * Legge lo stato del giorno, azzerandolo se e' passata la mezzanotte.
+   *
+   * La giornata finita passa nello storico prima di sparire. Da chiamare solo
+   * dentro un compito gia' serializzato: in quel caso legge e riscrive.
+   */
   const currentDay = async (): Promise<DayState> => {
     const today = todayKey();
     const day = await readDay(plugin, today);
-    return day.dayKey === today ? day : freshDayState(today);
+    if (day.dayKey === today) return day;
+    const history = await readHistory(plugin);
+    const next = withPastDay(history, day, today);
+    if (next !== history) await writeHistory(plugin, next);
+    return freshDayState(today);
   };
 
   /**
@@ -371,6 +380,7 @@ export function startEngine(plugin: RNPlugin): Engine {
     refreshExams: async () => void (await refreshExams(plugin)),
     stop: () => {
       clearInterval(timer);
+      void notifier.close();
       plugin.event.removeListener(AppEvents.QueueCompleteCard, undefined, onCompleteCard);
       plugin.event.removeListener(AppEvents.EditorTextEdited, undefined, onEdit);
       plugin.event.removeListener(AppEvents.QueueExit, undefined, onQueueExit);

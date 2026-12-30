@@ -46,6 +46,8 @@ export const EN: Record<keyof typeof IT, string> = {
   'exams.error': 'Could not read the exams: {n}',
   'exams.noDecks': 'No deck found in the knowledge base.{n}',
   'exams.noDates': 'No exam date in the {a} rem checked.{b}',
+  'exams.unnamed': 'Untitled exam',
+  'exams.searched': '{n} rem searched',
   'exams.unknownDate': 'date to check',
   'exams.today': 'today',
   'exams.tomorrow': 'tomorrow',

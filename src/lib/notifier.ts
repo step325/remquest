@@ -19,26 +19,47 @@ const TOAST_MS = 3_600;
 const POSITION = { top: 72, right: 24 };
 
 export class Notifier {
+  private readonly plugin: RNPlugin;
   /** Identificativo dell'avviso aperto, per poterlo chiudere */
   private open: string | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
+  /**
+   * Aperture e chiusure in fila, una per volta.
+   *
+   * Aprire un riquadro richiede un giro fino a RemNote: un secondo annuncio
+   * arrivato nel mezzo ne apriva un altro, l'identificativo del primo andava
+   * perso e quello restava a schermo per sempre.
+   */
+  private line: Promise<void> = Promise.resolve();
+  /** C'e' gia' un'apertura in attesa: mostrera' anche l'evento appena scritto */
+  private waiting = false;
 
-  constructor(private readonly plugin: RNPlugin) {}
+  constructor(plugin: RNPlugin) {
+    this.plugin = plugin;
+  }
 
   /**
    * Mostra l'avviso. Il testo non si passa: il widget legge l'ultimo evento
    * dallo stesso canale degli effetti, ed e' gia' stato scritto da chi chiama.
    */
   now(): void {
-    void this.show();
+    if (this.waiting) return;
+    this.waiting = true;
+    this.line = this.line.then(() => {
+      this.waiting = false;
+      return this.show();
+    });
   }
 
   /** Chiude l'avviso aperto, se c'e' */
-  async close(): Promise<void> {
-    if (this.timer) {
-      clearTimeout(this.timer);
-      this.timer = null;
-    }
+  close(): Promise<void> {
+    this.line = this.line.then(() => this.closeOpen());
+    return this.line;
+  }
+
+  private async closeOpen(): Promise<void> {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
     const id = this.open;
     this.open = null;
     if (id) await this.plugin.window.closeFloatingWidget(id).catch(() => undefined);
@@ -47,13 +68,12 @@ export class Notifier {
   private async show(): Promise<void> {
     // Un annuncio alla volta: se ne arriva un altro mentre il primo e' ancora
     // a schermo, il secondo prende il suo posto invece di accavallarcisi.
-    await this.close();
+    await this.closeOpen();
     try {
       this.open = await this.plugin.window.openFloatingWidget('toast', POSITION);
     } catch {
       // Se il widget fluttuante non si apre, l'evento resta comunque scritto
       // nel Remquest: meglio nessun avviso che un errore in faccia.
-      this.open = null;
       return;
     }
     this.timer = setTimeout(() => void this.close(), TOAST_MS);

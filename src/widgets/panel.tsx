@@ -83,10 +83,6 @@ function Panel() {
   const [rawWallet, setWallet] = useSyncedStorageState(KEY_WALLET, freshWallet());
   const [rawTab, setTab] = useLocalStorageState<TabId>(KEY_TAB, 'diario');
   const [rawLang, setLang] = useSyncedStorageState<string>(KEY_LANG, AUTO_LANG);
-  const [rawStreakForTokens, setStreakForTokens] = useSyncedStorageState<StreakState>(
-    KEY_STREAK,
-    freshStreakState()
-  );
 
   const stored = normalizeDayState(rawDay, today);
   // Lo stato di ieri non e' quello di oggi: l'azzeramento vero lo fa il motore
@@ -108,10 +104,9 @@ function Panel() {
     if ('refused' in esito) return; // il pulsante e' gia' disabilitato
     setWallet(esito.wallet);
     if (esito.tokens > 0) {
-      const corrente = normalizeStreakState(rawStreakForTokens);
-      setStreakForTokens({
-        ...corrente,
-        tokens: Math.min(MAX_STREAK_TOKENS, corrente.tokens + esito.tokens),
+      setStreak({
+        ...streak,
+        tokens: Math.min(MAX_STREAK_TOKENS, streak.tokens + esito.tokens),
       });
     }
   };
