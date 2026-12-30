@@ -5,7 +5,7 @@ import { TRACKS } from '../lib/music/index';
 import { type JukeState, VOLUMES } from '../lib/music/jukebox';
 import { itemNameKey } from '../lib/shop';
 import { ArtSprite } from './art/art_sprite';
-import { ITEM_ART } from './art/items';
+import { MUSIC_ITEM_ART } from './art/goods_music';
 import { SIGNS_C } from './art/shop_signs_c';
 
 /** I simboli dei pulsanti, su una griglia di dieci: quelli del font sono storti */
@@ -68,7 +68,7 @@ export function MusicBox({ t, track, state, volume, owned, ...on }: MusicBoxProp
   return (
     <div className="rq-juke">
       <span className={`rq-juke-cover is-${state}`}>
-        <ArtSprite art={ITEM_ART[track] ?? SIGNS_C.musica} size={56} />
+        <ArtSprite art={MUSIC_ITEM_ART[track] ?? SIGNS_C.musica} size={56} />
       </span>
       <div className="rq-juke-text">
         <strong>{name}</strong>
